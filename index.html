@@ -537,11 +537,35 @@ html.cardmode #wdbtn{display:none!important}
 .railrow[hidden]{display:none!important}
 .brand .ttl{flex:none;white-space:nowrap}
 @media (max-width:640px){#aikey{font-size:0!important;padding:0 9px}#aikey::before{content:"🔑";font-size:15px}.brand #ver{font-size:10.5px}#sybtn,#rlbtn,#aikey{padding:0 7px!important}.brand{gap:4px!important}.daychip{padding:3px 8px;font-size:12.5px}}
+/* (v0.12.91) 누적 복습 */
+.day.mock.rv{border-color:var(--warn);color:var(--warn)}
+.day.mock.rv.on{background:var(--warn);color:var(--card)}
+.hwx-q{margin:0 0 6px;font-size:14px;line-height:1.45;color:var(--sub);font-weight:600}
+.cardmode #main .card.rvsec{min-height:0}
+.rvsec h3{margin:0 0 6px;font-size:18px}
+.rvsec .note{margin:4px 0 10px}
+.rvopt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.rvopt>span{font-size:13px;color:var(--sub);min-width:34px}
+.rvopt .b{min-height:38px;padding:0 12px;font-size:14px}
+.rvopt .b.on,.rvmark .b.on{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
+.rvstat{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.rvstat span{font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper)}
+.rvlog{list-style:none;padding:0;margin:0}
+.rvlog li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rvlog li .t{flex:1 1 100%;font-weight:600}
+.rvlog li small{color:var(--sub)}
+.rvlog .b{min-height:34px;padding:0 10px;font-size:13px}
+.rvweak{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.rvweak a{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.rvq .rvwait{font-weight:700;color:var(--teal)}
+.rvscript{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:15px;line-height:1.6}
+.rvmark{display:flex;gap:8px;margin:6px 0 12px}.rvmark .b{flex:1;font-size:16px}
+.rvq audio{width:100%;margin:6px 0}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1><img class="logo" alt="" src="data:image/png;base64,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"><span class="ttl">Miri Notes <small class="ttl2">(OPIc)</small></span><button type="button" id="daychip" class="daychip" aria-expanded="false" aria-controls="rail" title="일차 바꾸기">Day 1 ▾</button><small id="ver">v0.12.90</small></h1><button type="button" id="aikey" class="b sm" aria-label="AI 발음 분석 API 키 설정">🔑 API</button><button type="button" id="wdbtn" class="b sm" aria-label="카드 2단 보기" title="카드 2단 보기 / 넓은 한 단">▦</button><button type="button" id="sybtn" class="b sm" aria-label="기기 간 동기화" title="기기 간 동기화">☁️</button><button type="button" id="rlbtn" class="b sm" aria-label="새로고침" title="새로고침 (최신 버전 불러오기)">↻</button></div>
+  <div class="brand"><h1><img class="logo" alt="" src="data:image/png;base64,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"><span class="ttl">Miri Notes <small class="ttl2">(OPIc)</small></span><button type="button" id="daychip" class="daychip" aria-expanded="false" aria-controls="rail" title="일차 바꾸기">Day 1 ▾</button><small id="ver">v0.12.91</small></h1><button type="button" id="aikey" class="b sm" aria-label="AI 발음 분석 API 키 설정">🔑 API</button><button type="button" id="wdbtn" class="b sm" aria-label="카드 2단 보기" title="카드 2단 보기 / 넓은 한 단">▦</button><button type="button" id="sybtn" class="b sm" aria-label="기기 간 동기화" title="기기 간 동기화">☁️</button><button type="button" id="rlbtn" class="b sm" aria-label="새로고침" title="새로고침 (최신 버전 불러오기)">↻</button></div>
   <div class="railrow" id="railrow" hidden><span class="raillab">Day</span><nav id="rail" aria-label="일차 선택"></nav></div>
 </header>
 <main id="main"></main>
@@ -3561,12 +3585,17 @@ function mockChip(k, cur) {
   const ready = mockReady(k);
   return `<button class="day mock${cur === k ? " on" : ""}${ready ? "" : " soon"}" data-mock="${k}" aria-label="모의테스트 ${MOCK_INFO[k].n} (${k === "m1" ? "8" : "13"}일차 후)">모의${MOCK_INFO[k].n}</button>`;
 }
+/* (v0.12.91) 누적 복습: 5일차 뒤 · 10일차 뒤 · 13일차 뒤 */
+const RV_INFO = { r1: { n: 1, limit: 5, range: "1~5일차" }, r2: { n: 2, limit: 10, range: "1~10일차" }, r3: { n: 3, limit: 13, range: "1~13일차" } };
+function rvChip(k, cur) { return `<button class="day mock rv${cur === k ? " on" : ""}" data-rv="${k}" aria-label="누적 복습 ${RV_INFO[k].n} (${RV_INFO[k].range})">복습${RV_INFO[k].n}</button>`; }
 function renderRail(cur) {
   const parts = [];
   DAYS.forEach(d => {
     parts.push(`<button class="day${d.n === cur ? " on" : ""}${d.groups.length ? "" : " soon"}" data-day="${d.n}" title="${esc(d.title)}" aria-label="${d.n}일차 ${esc(d.title)}">${d.n}</button>`);
+    if (d.n === 5) parts.push(rvChip("r1", cur));
     if (d.n === 8) parts.push(mockChip("m1", cur));
-    if (d.n === 13) parts.push(mockChip("m2", cur));
+    if (d.n === 10) parts.push(rvChip("r2", cur));
+    if (d.n === 13) { parts.push(rvChip("r3", cur)); parts.push(mockChip("m2", cur)); }
   });
   $("#rail").innerHTML = parts.join("");
 }
@@ -3605,8 +3634,8 @@ function pendingHTML(p) {
   return `<article class="card pending"><h4>${esc(p.title)}</h4><p class="hint" style="margin:0">아래 내용을 알려주시면 3콤보 스크립트로 만들어 이 자리에 넣어 드려요.</p><ul>${p.ask.map(a => `<li>${esc(a)}</li>`).join("")}</ul></article>`;
 }
 function renderDay(n, auto) {
-  if (typeof n === "string") return renderMock(n);
-  hideReader(); TTSX.stopAll(); mockCleanup();
+  if (typeof n === "string") return /^r\d/.test(n) ? renderReview(n) : renderMock(n);
+  hideReader(); TTSX.stopAll(); mockCleanup(); if (window.RV) RV.cleanup();
   const d = DAYS.find(x => x.n === n) || DAYS[0];
   renderRail(d.n);
   try { localStorage.setItem("opic13_day", String(d.n)); } catch (e) {}
@@ -5386,7 +5415,7 @@ function mockCleanup() {
   M = null;
 }
 function renderMock(k) {
-  hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup();
+  hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup(); if (window.RV) RV.cleanup();
   renderRail(k);
   const info = MOCK_INFO[k], prev = (store._mock || {})[k];
   let html = `<section class="dayhead"><div class="dnum">M${info.n}</div><div><h2>${info.title}</h2><p class="goal">${info.range}에서 ${k === "m2" ? 11 : 8}문항을 뽑아 실제 시험처럼 풀어 보는 모의테스트예요.</p></div></section>`;
@@ -5525,6 +5554,8 @@ document.addEventListener("click", e => {
   if (hwo) { HW_ONLY = !HW_ONLY; saveHW(); const d = +(localStorage.getItem("opic13_day") || 1); renderDay(DAYS.some(x => x.n === d) ? d : 1); return; }
   const dayBtn = e.target.closest("[data-day]");
   if (dayBtn) { ttsStop(); stopTest(true); renderDay(+dayBtn.dataset.day, true); return; }
+  const rvBtn = e.target.closest("[data-rv]");
+  if (rvBtn) { renderReview(rvBtn.dataset.rv); return; }
   const mockBtn = e.target.closest("[data-mock]");
   if (mockBtn) { renderMock(mockBtn.dataset.mock); return; }
   const mb = e.target.closest("[data-m]");
@@ -5701,7 +5732,7 @@ window.HWPL=(function(){
     if(curId===id && ov.querySelector(".hwx")){ const n=ov.querySelector(".hwx-nav"); if(n) n.outerHTML=nav; const pg=ov.querySelector(".upx-prog i"); if(pg) pg.style.width=Math.round(it.k/it.of*100)+"%"; return; }
     curId=id; const ss=sentences(c.text||"");
     ov.innerHTML=`<div class="hwx"><div class="hwx-top"><b>🌙 전체듣기</b><span class="hwx-n">${it.k} / ${it.of}</span><button type="button" class="b sm hwfirst${HWFIRST?" on":""}" data-ul="first" aria-pressed="${HWFIRST}" title="첫 글자만 보기">🔤 첫글자</button><button type="button" class="b sm" data-ul="close">✕ 닫기</button></div>
-      <div class="upx-prog"><i style="width:${Math.round(it.k/it.of*100)}%"></i></div><p class="hwx-tag">${esc(c.tag||"")}</p>
+      <div class="upx-prog"><i style="width:${Math.round(it.k/it.of*100)}%"></i></div><p class="hwx-tag">${esc(c.tag||"")}</p>${WQ?`<p class="hwx-q">Q. ${esc(c.q||"")}</p>`:""}
       <div class="hwx-text" id="hwxbox">${ss.map((x,si)=>`<span class="sts" data-si="${si}">${ws(x).map((w,wi)=>`<span class="stw" data-w="${wi}">${esc(w)}</span>`).join(" ")}</span>`).join(" ")}</div>${nav}</div>`;
     ov.hidden=false; document.documentElement.style.overflow="hidden";
     const box=ov.querySelector("#hwxbox"); if(HWFIRST) applyFirst(); requestAnimationFrame(()=>{ fitFont(box); box.scrollTop=0; });
@@ -5743,8 +5774,19 @@ window.HWPL=(function(){
     else if(a==="loop"){ mode=mode===2?1:2; label(); }
     else if(a==="first"){ HWFIRST=!HWFIRST; try{ localStorage.setItem("opic_hw_first",HWFIRST?"1":"0"); }catch(er){} applyFirst(); }
     else if(a==="rate"){ HWRATE=HWRATE===1?0.8:HWRATE===0.8?0.5:1; try{ localStorage.setItem("opic_hw_rate",String(HWRATE)); }catch(er){} try{ if(kind==="all") A.playbackRate=HWRATE; }catch(er){} b.textContent=HWRATE.toFixed(1)+"x"; }
-    else if(a==="pause"){ if(gapping&&HWGAP===2&&!paused){ hwCont(); return; } gapping=false; clearTimeout(gapT2); hwWait(false); if(!paused){ paused=true; clearTimeout(gapT); A.pause(); label(); } else { paused=false; if(A.src&&A.currentTime>0&&!A.ended&&A.currentTime<(A.duration||1e9)-0.05){ const p=A.play(); if(p&&p.catch) p.catch(()=>{}); label(); } else next(); } } });
-  function play(){ const it=list[i]; if(!it){ stop(); return; } paused=false; hwLast=null; gapping=false; hwEndDone=false; clearTimeout(gapT2); hwWait(false); A.src=it.src; try{ A.playbackRate=kind==="all"?HWRATE:((typeof TS!=="undefined"&&TS.rate)||1); try{ A.preservesPitch=true; A.webkitPreservesPitch=true; }catch(e){} }catch(e){} const p=A.play(); if(p&&p.catch) p.catch(()=>{}); label(); }
+    else if(a==="pause"){ if(gapping&&HWGAP===2&&!paused){ hwCont(); return; } gapping=false; clearTimeout(gapT2); hwWait(false); if(!paused){ paused=true; clearTimeout(gapT); A.pause(); try{ if(list[i]&&list[i].say) speechSynthesis.cancel(); }catch(er){} label(); } else { paused=false; if(list[i]&&list[i].say){ play(); } else if(A.src&&A.currentTime>0&&!A.ended&&A.currentTime<(A.duration||1e9)-0.05){ const p=A.play(); if(p&&p.catch) p.catch(()=>{}); label(); } else next(); } } });
+  /* (v0.12.91) 복습 전체듣기: 질문도 같이 — mp3가 있으면 mp3, 없으면 기기 음성 · 잠금화면 이전/다음 */
+  let WQ=false;
+  function sayQ(it){ try{ A.pause(); speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(it.say); u.lang="en-US"; u.rate=HWRATE; if(typeof TS!=="undefined"&&TS.voice){ u.voice=TS.voice; u.lang=TS.voice.lang; }
+      u.onend=()=>{ if(list[i]===it&&mode&&!paused) next(); }; u.onerror=e=>{ if(e.error==="canceled"||e.error==="interrupted") return; if(list[i]===it&&mode&&!paused) next(); };
+      (window.__hwU=window.__hwU||[]).push(u); speechSynthesis.speak(u); }catch(e){ next(); } }
+  function media(it){ try{ if(!("mediaSession" in navigator)||!window.MediaMetadata) return; const c=CARDS[it.id]||{};
+      navigator.mediaSession.metadata=new MediaMetadata({title:(c.tag||it.label||"Miri Notes"),artist:"Miri Notes (OPIc)",album:kind==="up"?"표현듣기":"전체듣기 "+it.k+"/"+it.of}); }catch(e){} }
+  try{ if("mediaSession" in navigator){ const ms=navigator.mediaSession;
+      ms.setActionHandler("nexttrack",()=>{ if(mode) jump(1); }); ms.setActionHandler("previoustrack",()=>{ if(mode) jump(-1); });
+      ms.setActionHandler("pause",()=>{ if(mode&&!paused){ paused=true; clearTimeout(gapT); A.pause(); try{speechSynthesis.cancel();}catch(e){} label(); } });
+      ms.setActionHandler("play",()=>{ if(mode&&paused){ paused=false; const it=list[i]; if(it&&!it.say&&A.src&&A.currentTime>0&&!A.ended){ const p=A.play(); if(p&&p.catch) p.catch(()=>{}); label(); } else play(); } }); } }catch(e){}
+  function play(){ const it=list[i]; if(!it){ stop(); return; } paused=false; hwLast=null; gapping=false; hwEndDone=false; clearTimeout(gapT2); hwWait(false); media(it); if(it.say){ label(); sayQ(it); return; } A.src=it.src; try{ A.playbackRate=kind==="all"?HWRATE:((typeof TS!=="undefined"&&TS.rate)||1); try{ A.preservesPitch=true; A.webkitPreservesPitch=true; }catch(e){} }catch(e){} const p=A.play(); if(p&&p.catch) p.catch(()=>{}); label(); }
   function next(){ if(!mode||paused) return; const g=(list[i]&&list[i].gap)||1000; i++; if(i>=list.length){ if(mode===2) i=0; else { stop(); return; } } gapT=setTimeout(play,g); }
   A.addEventListener("ended",()=>{ const it=list[i];   // (v0.12.55) 마지막 문장도 끝나면 쉬기/말하고 톡 → 다음(반복이면 첫 문장으로)
     if(kind==="all"&&HWGAP&&mode&&!paused&&it&&!it.cue&&!hwEndDone){ hwEndDone=true; gapping=true;
@@ -5756,18 +5798,20 @@ window.HWPL=(function(){
   A.addEventListener("playing",()=>{ const g=list[i]; if(g&&!g.cue) hwErr=0; });
   function build(ids,k){ const L=[];
     if(k==="up"){ const it=upItems(ids); it.forEach((x,j)=>{ L.push({src:x.src,gap:900,label:`${x.en} — ${x.ko}`,k:j+1,of:it.length,x}); L.push({src:x.src,gap:2000,label:`${x.en} — ${x.ko}`,k:j+1,of:it.length,x}); }); }
-    else ids.forEach((id,j)=>{ const c=CARDS[id]; L.push({src:"audio/cue.mp3",gap:250,label:`${c.tag}`,k:j+1,of:ids.length,id,cue:true}); L.push({src:recSrc(id),gap:2200,label:`${c.tag} · 답변`,k:j+1,of:ids.length,id}); });   // 카드마다 띵 → 스크립트만
+    else ids.forEach((id,j)=>{ const c=CARDS[id];
+      if(WQ){ if(typeof MP3!=="undefined"&&MP3[id]) L.push({src:`audio/${id}-q.mp3`,gap:900,label:`${c.tag} · 질문`,k:j+1,of:ids.length,id,cue:true}); else L.push({say:c.q,gap:900,label:`${c.tag} · 질문`,k:j+1,of:ids.length,id,cue:true}); }
+      else L.push({src:"audio/cue.mp3",gap:250,label:`${c.tag}`,k:j+1,of:ids.length,id,cue:true}); L.push({src:recSrc(id),gap:2200,label:`${c.tag} · 답변`,k:j+1,of:ids.length,id}); });   // 카드마다 띵 → 스크립트만
     return L; }
   let hwErr=0, hwLastErr="";
-  function start(ids,k){ hwErr=0; try{ if(typeof TTSX!=="undefined") TTSX.stopAll(); }catch(e){} try{ if(typeof AUD!=="undefined") AUD.pause(); }catch(e){}
+  function start(ids,k,wq){ hwErr=0; WQ=!!wq&&k==="all"; try{ if(typeof TTSX!=="undefined") TTSX.stopAll(); }catch(e){} try{ if(typeof AUD!=="undefined") AUD.pause(); }catch(e){}
     if(k==="all"){ const ok=ids.filter(id=>CARDS[id]&&useRec("a",id)), miss=ids.length-ok.length;   // (v0.12.83) 음성(mp3·Gemini) 없는 카드는 띵만 울리고 넘어가던 문제 → 빼고 재생
       if(!ok.length){ miniToast("🔇 이 카드들은 아직 음성이 없어요 — 카드의 ✨ Gem 버튼으로 먼저 만들어 주세요"); return; }
       if(miss) miniToast("🔇 음성 없는 카드 "+miss+"개는 건너뛰어요 (✨ Gem으로 만들면 같이 들려요)"); ids=ok; }
     clearTimeout(gapT); list=build(ids,k); kind=k; i=0; mode=k==="all"?2:1; play(); }   // 전체듣기는 기본 무한 반복
-  function stop(){ mode=0; paused=false; clearTimeout(gapT); clearTimeout(gapT2); gapping=false; hwEndDone=false; hwWait(false); A.pause(); label(); }
+  function stop(){ mode=0; paused=false; clearTimeout(gapT); clearTimeout(gapT2); gapping=false; hwEndDone=false; hwWait(false); A.pause(); try{ if(WQ) speechSynthesis.cancel(); }catch(e){} label(); }
   document.addEventListener("click",e=>{ const b=e.target.closest("[data-hwpl]"); if(!b) return; e.preventDefault(); e.stopPropagation();
     const k=b.dataset.kind||"all";
-    if(mode===0||kind!==k) start(b.dataset.hwpl.split(",").filter(Boolean),k);
+    if(mode===0||kind!==k) start(b.dataset.hwpl.split(",").filter(Boolean),k,b.dataset.wq==="1");
     else if(mode===1){ mode=2; label(); }
     else stop(); },true);
   return { stop:()=>{ if(mode) stop(); }, audio:A };
@@ -5856,9 +5900,10 @@ window.HWPL=(function(){
   const chip=document.getElementById("daychip"), row=document.getElementById("railrow");
   function setHdr(){ const t=document.querySelector("header.top"); const sticky=t&&getComputedStyle(t).position==="sticky"; H.style.setProperty("--hdr",(sticky?t.offsetHeight:0)+"px"); }
   function curDay(){ try{ return +(localStorage.getItem("opic13_day")||1); }catch(e){ return 1; } }
-  function paintChip(){ const d=DAYS.find(x=>x.n===curDay()); if(chip) chip.textContent=`Day ${d?d.n:1} ${row&&!row.hidden?"▴":"▾"}`; }
+  function paintChip(){ const d=DAYS.find(x=>x.n===curDay()), rv=window.RV&&RV.k&&RV_INFO[RV.k]; if(chip) chip.textContent=`${rv?"복습 "+rv.n:"Day "+(d?d.n:1)} ${row&&!row.hidden?"▴":"▾"}`; }
+  window.paintChip=paintChip;
   if(chip) chip.addEventListener("click",()=>{ row.hidden=!row.hidden; chip.setAttribute("aria-expanded",String(!row.hidden)); paintChip(); setHdr(); });
-  document.addEventListener("click",e=>{ if(e.target.closest("#rail [data-day],#rail [data-mock]")&&row){ row.hidden=true; if(chip) chip.setAttribute("aria-expanded","false"); setTimeout(()=>{ paintChip(); setHdr(); },0); } },true);
+  document.addEventListener("click",e=>{ if(e.target.closest("#rail [data-day],#rail [data-mock],#rail [data-rv]")&&row){ row.hidden=true; if(chip) chip.setAttribute("aria-expanded","false"); setTimeout(()=>{ paintChip(); setHdr(); },0); } },true);
   function decorate(){                                   // 주제 제목·Set 안내를 그 주제 첫 카드 안으로, 카드마다 위치 표시
     const m=document.getElementById("main"); if(!m) return;
     const dh=m.querySelector(".dayhead"); if(dh&&!dh.closest(".dayhead-wrap")){ const w=document.createElement("section"); w.className="dayhead-wrap"; dh.parentNode.insertBefore(w,dh); let n=dh; const move=[]; while(n&&!(n.classList&&(n.classList.contains("topic")||n.classList.contains("cgrid")||n.classList.contains("dayfoot")))){ move.push(n); n=n.nextElementSibling; } move.forEach(x=>w.appendChild(x)); }
@@ -5879,10 +5924,10 @@ window.HWPL=(function(){
     toast.innerHTML=`Day ${D.n}<small>${esc(D.title)}</small>`; toast.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>toast.classList.remove("on"),900); }
   let sx=0, sy=0, st=0, ok=false;
   document.addEventListener("touchstart",e=>{ const t=e.touches[0]; ok=e.touches.length===1&&!!e.target.closest("#main")&&!e.target.closest("input,textarea,audio,select,#rail,.expr,.jump,pre"); sx=t.clientX; sy=t.clientY; st=Date.now(); },{passive:true});
-  document.addEventListener("touchend",e=>{ if(!ok) return; ok=false; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+  document.addEventListener("touchend",e=>{ if(!ok) return; ok=false; if(window.RV&&RV.k) return;   // 복습 화면에서는 스와이프로 일차가 바뀌지 않게 const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&Date.now()-st<700&&!(window.getSelection&&String(getSelection()).length)) go(dx<0?1:-1); },{passive:true});
   document.addEventListener("keydown",e=>{ if(e.target.closest&&e.target.closest("input,textarea,select,[contenteditable]")) return; const ovs=["#study","#reader","#upl","#upx"].some(q=>{ const o=document.querySelector(q); return o&&!o.hidden&&getComputedStyle(o).display!=="none"; }); if(ovs) return;
-    if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1); });
+    if(window.RV&&RV.k) return; if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1); });
   window.addEventListener("resize",setHdr);
   /* (v0.12.38) 카드 맞춤: 스크롤이 멈췄을 때 다음 카드 머리가 화면 위쪽 절반에 걸쳐 있으면 그 카드를 헤더 바로 아래(위쪽)에 붙임 */
   let snapT=0, touching=false, snapping=false;
@@ -5898,6 +5943,289 @@ window.HWPL=(function(){
   decorate(); paintChip(); setHdr();
   { const f=document.querySelector("#main .dayhead-wrap")||document.querySelector("#main .card"); if(f) window.scrollTo(0,f.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(H).getPropertyValue("--hdr"))||0)); }
 })();
+</script>
+<script>
+/* ===== (v0.12.91) 📚 누적 복습: 🎧 전체듣기 + 🎲 무작위 질문(콤보) + 🗂 기록(☁️ 동기화로 세 기기 공유) ===== */
+window.RV = (function () {
+  const R = { k: null, S: null };
+  const MARKS = { o: "⭕", t: "△", x: "❌" }, MARKW = { x: 4, t: 3, o: 1 };
+  const P = { scope: "hw", order: "day", wq: true, mode: "combo" };
+  try { Object.assign(P, JSON.parse(localStorage.getItem("opic_rv_opt") || "{}")); } catch (e) {}
+  const saveOpt = () => { try { localStorage.setItem("opic_rv_opt", JSON.stringify(P)); } catch (e) {} };
+  const db0 = () => { store._rv = store._rv || {}; store._rv.c = store._rv.c || {}; store._rv.log = store._rv.log || []; return store._rv; };
+  const markOf = id => ((db0().c[id] || {}).m) || "";
+  const cardsIn = lim => Object.values(CARDS).filter(c => c.day <= lim && c.q && c.text);
+  const weight = c => (MARKW[markOf(c.id)] || 2) * (isHW(c.id) ? 2 : 1);   // 과제 카드 · ❌△ 카드가 더 자주 나옴
+  const wpick = arr => { const tot = arr.reduce((a, x) => a + x.w, 0); let r = Math.random() * tot; for (const x of arr) { r -= x.w; if (r <= 0) return x; } return arr[arr.length - 1]; };
+  const stageOf = c => { const t = c.tag; for (const [re, n] of [[/^콤보1/, 1], [/^콤보2/, 2], [/^콤보3/, 3], [/^Q14/, 4], [/^Q15/, 5], [/^Q11/, 11], [/^Q12/, 12], [/^Q13/, 13]]) if (re.test(t)) return n; return 6; };
+  const when = at => { const t = new Date(at), p = n => String(n).padStart(2, "0"); return `${t.getMonth() + 1}/${t.getDate()} ${p(t.getHours())}:${p(t.getMinutes())}`; };
+
+  /* ---------- 녹음 보관: 기기(IndexedDB) + ☁️ 동기화가 켜져 있으면 본인 비공개 Gist(녹음 하나당 하나, 최근 40개) ---------- */
+  const REC = {
+    MAX: 40,
+    db() { if (this._d) return this._d; return this._d = new Promise((ok, no) => { try { const r = indexedDB.open("mirinote_rv", 1); r.onupgradeneeded = () => r.result.createObjectStore("r"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); },
+    async put(k, blob) { try { const d = await this.db(); await new Promise(ok => { const tx = d.transaction("r", "readwrite"); tx.objectStore("r").put({ blob, at: Date.now() }, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) {} },
+    async get(k) { try { const d = await this.db(); return await new Promise(ok => { const q = d.transaction("r").objectStore("r").get(k); q.onsuccess = () => ok(q.result ? q.result.blob : null); q.onerror = () => ok(null); }); } catch (e) { return null; } },
+    async mp3(blob) {                                  // 16kHz · 32kbps mono mp3 (1분 ≈ 240KB)
+      await loadLame();
+      const wav = await toWav16k(blob), ab = await wav.arrayBuffer(), pcm = new Int16Array(ab, 44);
+      const enc = new lamejs.Mp3Encoder(1, 16000, 32), out = [];
+      for (let i = 0; i < pcm.length; i += 1152) { const m = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (m.length) out.push(new Uint8Array(m)); }
+      const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
+      return new Blob(out, { type: "audio/mpeg" });
+    },
+    async keep(e, blob) {                              // e = 기록 한 줄
+      let b = blob; try { b = await this.mp3(blob); } catch (er) {}
+      await this.put(e.k, b);
+      if (!SYNC.token()) return;
+      try {
+        const g = await SYNC.api("/gists", { method: "POST", body: JSON.stringify({ description: "mirinote-rec " + e.k + " (미리노트 복습 녹음)", public: false, files: { [e.k + ".b64"]: { content: (b.type || "audio/mpeg") + "\n" + await b64(b) } } }) });
+        const f = g.files && g.files[e.k + ".b64"];
+        const L = db0().log, me = L.find(x => x.k === e.k); if (me && f) { me.g = g.id; me.u = f.raw_url; }
+        const up = L.filter(x => x.g).sort((a, b2) => b2.at - a.at), old = up.slice(this.MAX);
+        for (const x of old) { try { await SYNC.api("/gists/" + x.g, { method: "DELETE" }); } catch (er) {} delete x.g; delete x.u; }
+        save();
+      } catch (er) { miniToast("☁️ 녹음 공유 실패: " + er.message); }
+    },
+    async load(e) {
+      let b = await this.get(e.k); if (b) return b;
+      if (!e.u) return null;
+      const txt = await (await fetch(e.u, { cache: "force-cache" })).text(), nl = txt.indexOf("\n");
+      const type = nl > 0 && nl < 40 ? txt.slice(0, nl) : "audio/mpeg", data = nl > 0 && nl < 40 ? txt.slice(nl + 1) : txt;
+      const bin = atob(data.replace(/\s/g, "")), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      b = new Blob([u], { type }); await this.put(e.k, b); return b;
+    }
+  };
+
+  /* ---------- 공용 소리: 질문(mp3 → 없으면 기기 음성) · 모범답안 · 내 녹음 ---------- */
+  const QA = new Audio(); QA.preload = "auto";
+  let sayTok = 0;
+  function quiet() { sayTok++; try { QA.pause(); } catch (e) {} try { synth && synth.cancel(); } catch (e) {} try { HWPL.stop(); } catch (e) {} try { TTSX.stopAll(); } catch (e) {} }
+  function speakList(list, done) {                    // 문장 단위로 읽기(긴 글 끊김 방지)
+    const my = ++sayTok; let i = 0;
+    const one = () => { if (my !== sayTok) return; if (i >= list.length) { done && done(); return; }
+      const u = new SpeechSynthesisUtterance(list[i++]); u.lang = "en-US"; u.rate = TS.rate || 1; if (TS.voice) { u.voice = TS.voice; u.lang = TS.voice.lang; }
+      u.onend = () => one(); u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") one(); };
+      (window.__rvU = window.__rvU || []).push(u); synth.speak(u); };
+    try { synth.cancel(); } catch (e) {} one();
+  }
+  function playQ(c, done) {
+    quiet(); const my = sayTok;
+    if (typeof MP3 !== "undefined" && MP3[c.id]) {
+      QA.src = "audio/" + c.id + "-q.mp3"; QA.playbackRate = 1;
+      QA.onended = () => { if (my === sayTok) done && done(); }; QA.onerror = () => { if (my === sayTok) speakList([c.q], done); };
+      const p = QA.play(); if (p && p.catch) p.catch(() => { if (my === sayTok) speakList([c.q], done); });
+    } else if (synth) speakList([c.q], done);
+    else done && done();
+  }
+  function playModel(c, btn) {
+    if (btn.dataset.on === "1") { quiet(); btn.dataset.on = "0"; btn.textContent = "🔊 모범답안 듣기"; return; }
+    quiet(); const my = sayTok; btn.dataset.on = "1"; btn.textContent = "■ 그만 듣기";
+    const end = () => { if (my === sayTok) { btn.dataset.on = "0"; btn.textContent = "🔊 모범답안 듣기"; } };
+    if (useRec("a", c.id)) { QA.src = recSrc(c.id); QA.playbackRate = TS.rate || 1; QA.onended = end; QA.onerror = end; const p = QA.play(); if (p && p.catch) p.catch(end); }
+    else if (synth) speakList(sentences(c.text), end); else end();
+  }
+
+  /* ---------- 🏠 복습 홈 ---------- */
+  function listIds(lim) {
+    let cs = cardsIn(lim); if (P.scope === "hw") { const hw = cs.filter(c => isHW(c.id)); if (hw.length) cs = hw; }
+    const sc = c => ({ x: 0, t: 1, "": 2, o: 3 })[markOf(c.id)];
+    if (P.order === "mix") cs = shuffle(cs); else if (P.order === "weak") cs = cs.slice().sort((a, b) => sc(a) - sc(b) || a.day - b.day);
+    return cs.map(c => c.id);
+  }
+  function opt(key, val, text) { return `<button type="button" class="b${P[key] === val ? " on" : ""}" data-rvo="${key}" data-v="${val}">${text}</button>`; }
+  function home() {
+    const k = R.k, info = RV_INFO[k], lim = info.limit, all = cardsIn(lim), ids = listIds(lim);
+    const withV = ids.filter(id => useRec("a", id)), mins = Math.round(withV.reduce((a, id) => a + ((recMeta(id) || {}).dur || estSec(CARDS[id].text)) + (P.wq ? 6 : 1), 0) / 60);
+    const cnt = { o: 0, t: 0, x: 0, n: 0 }; all.forEach(c => { const m = markOf(c.id); cnt[m || "n"]++; });
+    const weak = all.filter(c => ["x", "t"].includes(markOf(c.id))).sort((a, b) => (markOf(a.id) === "x" ? 0 : 1) - (markOf(b.id) === "x" ? 0 : 1));
+    const log = db0().log.filter(e => CARDS[e.id] && CARDS[e.id].day <= lim).slice(-15).reverse();
+    $("#main").innerHTML = `<section class="dayhead dh1"><h2><span class="dn">복습 ${info.n}</span> ${info.range} 누적</h2></section>
+    <article class="card rvsec c1st"><h3>🎧 전체듣기</h3><p class="note">그동안 배운 스크립트를 한 번에 이어서 들어요. 화면을 꺼도 계속 나오고, 잠금화면에서 이전·다음 카드로 넘길 수 있어요.</p>
+      <div class="rvopt"><span>범위</span>${opt("scope", "hw", "📌 과제 카드")}${opt("scope", "all", "전체 카드")}</div>
+      <div class="rvopt"><span>순서</span>${opt("order", "day", "일차순")}${opt("order", "mix", "섞기")}${opt("order", "weak", "❌△ 먼저")}</div>
+      <div class="rvopt"><span>질문</span>${opt("wq", true, "❓ 질문 → 답변")}${opt("wq", false, "답변만")}</div>
+      <p class="note">카드 ${ids.length}개 · 음성 있는 카드 ${withV.length}개 · 약 ${mins}분${withV.length < ids.length ? ` <br>음성 없는 카드 ${ids.length - withV.length}개는 건너뛰어요 (카드의 ✨ Gem으로 만들면 같이 들려요)` : ""}</p>
+      <div class="hwbar"><button type="button" class="b sm hwpl" data-hwpl="${ids.join(",")}" data-kind="all" data-wq="${P.wq ? "1" : "0"}" data-state="0">🌙 전체듣기</button><button type="button" class="b sm hwpl" data-hwpl="${ids.join(",")}" data-kind="up" data-state="0">🌙 표현듣기</button></div></article>
+    <article class="card rvsec"><h3>🎲 무작위 질문</h3><p class="note">질문만 듣고 바로 대답해요. 스크립트는 안 보이고, 다시 듣기는 시험처럼 1번만 돼요. 📌 과제 카드와 ❌·△ 카드가 더 자주 나와요.</p>
+      <div class="rvopt"><span>방식</span>${opt("mode", "combo", "🔗 콤보 (같은 주제 3문제)")}${opt("mode", "one", "1문제씩")}</div>
+      <div class="rvstat"><span>⭕ ${cnt.o}</span><span>△ ${cnt.t}</span><span>❌ ${cnt.x}</span><span>안 해 본 카드 ${cnt.n}</span></div>
+      <div class="acts"><button class="b test" data-rvx="start">▶ 시작하기</button></div>
+      ${weak.length ? `<p class="note" style="margin-top:12px">❌·△ 카드 바로가기</p><div class="rvweak">${weak.slice(0, 12).map(c => `<a href="#" data-rvgo="${c.id}">${MARKS[markOf(c.id)]} D${c.day} ${esc(c.tag.split(" · ").slice(1).join(" · ") || c.tag)}</a>`).join("")}</div>` : ""}</article>
+    <article class="card rvsec"><h3>🗂 기록</h3><p class="note">${SYNC.token() ? "☁️ 동기화가 켜져 있어서 기록과 녹음(최근 40개)이 아이폰·아이패드·컴퓨터에 같이 보여요." : "☁️ 동기화를 켜면 기록과 녹음이 세 기기에 같이 보여요. (지금은 이 기기에만 저장)"}</p>
+      ${log.length ? `<ul class="rvlog">${log.map(e => { const c = CARDS[e.id]; return `<li><span class="t">${MARKS[e.m] || "·"} D${c.day} ${esc(c.tag)}</span><small>${when(e.at)} · ${fmt(e.sec || 0)}${e.h ? " · 💡힌트" : ""}${e.lv ? " · 🤖 " + esc(e.lv) : ""}</small>${(e.u || e.k) ? `<button class="b" data-rvplay="${e.k}">▶ 내 녹음</button>` : ""}<button class="b" data-rvgo="${e.id}">카드 보기</button></li>`; }).join("")}</ul>` : `<div class="empty">아직 기록이 없어요. 🎲 무작위 질문을 해 보세요.</div>`}
+      <audio id="rvlogpl" hidden controls></audio></article>`;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 🎲 문제 만들기 ---------- */
+  function comboQs(lim, avoid) {
+    const groups = [];
+    DAYS.filter(d => d.n <= lim).forEach(d => d.groups.forEach(g => { const cs = (g.cards || []).filter(c => c.q && c.text); if (cs.length >= 2) groups.push({ topic: g.topic, cs, rp: d.n === 13 }); }));
+    const pool = groups.filter(g => g.topic !== avoid); const G = wpick((pool.length ? pool : groups).map(g => ({ g, w: g.cs.reduce((a, c) => a + weight(c), 0) / Math.sqrt(g.cs.length) }))).g;
+    const by = {}; G.cs.forEach(c => { (by[stageOf(c)] = by[stageOf(c)] || []).push(c); });
+    let st = Object.keys(by).map(Number).sort((a, b) => a - b);
+    if (st.length > 3) { const first = st[0], rest = st.slice(1); const pick = []; while (pick.length < 2 && rest.length) { const x = wpick(rest.map(s => ({ s, w: Math.max(...by[s].map(weight)) }))).s; pick.push(x); rest.splice(rest.indexOf(x), 1); } st = [first, ...pick].sort((a, b) => a - b); }
+    let qs = st.map(s => wpick(by[s].map(c => ({ c, w: weight(c) }))).c);
+    if (qs.length < 3) { const more = shuffle(G.cs.filter(c => !qs.includes(c))).slice(0, 3 - qs.length); qs = qs.concat(more).sort((a, b) => stageOf(a) - stageOf(b)); }
+    return { topic: G.topic, qs };
+  }
+  function oneQ(lim, recent) {
+    const cs = cardsIn(lim), pool = cs.filter(c => !recent.includes(c.id));
+    const c = wpick((pool.length ? pool : cs).map(c => ({ c, w: weight(c) }))).c;
+    const g = DAYS.find(d => d.n === c.day).groups.find(g => (g.cards || []).includes(c));
+    return { topic: g ? g.topic : "", qs: [c] };
+  }
+
+  /* ---------- 🎲 진행 ---------- */
+  function newSet() {
+    const S = R.S, lim = RV_INFO[R.k].limit;
+    const set = P.mode === "combo" ? comboQs(lim, S.lastTopic) : oneQ(lim, S.recent);
+    S.topic = String(set.topic || "").split(" — ")[0]; S.qs = set.qs; S.i = 0; S.res = []; S.lastTopic = set.topic; showQ();
+  }
+  function stopRec() { const r = R.S && R.S.rec; if (!r) return; clearInterval(r.timer); try { r.mr.onstop = null; if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) {} try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} R.S.rec = null; }
+  function clearWait() { const S = R.S; if (S) { clearInterval(S.waitT); S.waitT = 0; } }
+  function showQ() {
+    const S = R.S, c = S.qs[S.i]; S.replays = 1; S.hint = false; S.phase = "q"; clearWait();
+    $("#main").innerHTML = `<section class="mock rvq"><p class="progress">${P.mode === "combo" ? "🔗 콤보" : "🎲 1문제"} · ${esc(S.topic)} · 문제 ${S.i + 1} / ${S.qs.length}</p>
+      <div class="card"><p class="q${S.showText ? "" : " blur"}" id="rvqt">${esc(c.q)}</p>
+        <div class="acts" style="margin-bottom:10px"><button class="b sm" data-rvx="replay">🔊 다시 듣기 (1번)</button><button class="b sm" data-rvx="txt">${S.showText ? "👁 글자 보임" : "🙈 글자 숨김"}</button><button class="b sm" data-rvx="hint">💡 흐름 힌트</button></div>
+        <div class="hint" id="rvhint" hidden><b>흐름</b> ${koHTML(c.ko)}</div>
+        <div class="clock" data-clock><b data-time>0:00</b><span>/ 2:00 (최대)</span></div>
+        <div class="tbar" data-bar><i data-fill></i></div>
+        <div class="tlegend"><span>0:00</span><span>1:00 ~ 1:20 목표</span><span>2:00</span></div>
+        <p class="live" data-live>🔊 질문을 듣는 중…</p>
+        <div class="acts"><button class="b test" id="rvans" data-rvx="ans">🎤 바로 답변 시작</button><button class="b" data-rvx="skip">건너뛰기</button><button class="b" data-rvx="quit">그만하기</button></div></div></section>`;
+    window.scrollTo(0, 0);
+    playQ(c, afterQ);
+  }
+  function afterQ() {                                   // 시험처럼: 질문이 끝나고 5초 안에만 다시 듣기 → 그다음 자동 녹음
+    const S = R.S; if (!S || S.phase !== "q") return;
+    let left = 5; const lv = $("[data-live]");
+    const paint = () => { if (lv) lv.innerHTML = `<span class="rvwait">${left}초 뒤 녹음이 시작돼요.</span> ${S.replays ? "지금 다시 들을 수 있어요." : ""}`; };
+    paint(); clearWait();
+    S.waitT = setInterval(() => { left--; if (left <= 0) { clearWait(); startRec(); } else paint(); }, 1000);
+  }
+  async function startRec() {
+    const S = R.S; if (!S || S.phase !== "q") return; clearWait(); quiet(); S.phase = "rec";
+    const lv = $("[data-live]"), b = $("#rvans");
+    if (!navigator.mediaDevices || !window.MediaRecorder) { if (lv) lv.textContent = "이 브라우저는 녹음을 지원하지 않아요."; S.phase = "q"; return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { if (lv) lv.textContent = "마이크 권한이 필요해요. 브라우저 설정에서 허용한 뒤 '바로 답변 시작'을 눌러 주세요."; S.phase = "q"; return; }
+    if (R.S !== S || S.phase !== "rec") { stream.getTracks().forEach(t => t.stop()); return; }
+    const mime = pickMime(), mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream), chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const r = { mr, stream, chunks, mime: mr.mimeType || mime, t0: Date.now() }; S.rec = r;
+    r.timer = setInterval(() => {
+      const sec = (Date.now() - r.t0) / 1000, el = $("[data-time]"); if (el) el.textContent = fmt(Math.min(sec, EXAMMAX));
+      const f = $("[data-fill]"); if (f) f.style.width = Math.min(100, sec / EXAMMAX * 100) + "%";
+      const ck = $("[data-clock]"); if (ck) { ck.classList.toggle("warn", sec > GOODMAX && sec < EXAMMAX); ck.classList.toggle("over", sec >= EXAMMAX); }
+      if (sec >= EXAMMAX) finishRec();
+    }, 250);
+    mr.start(1000);
+    if (b) { b.classList.add("rec"); b.textContent = "■ 답변 끝내기"; }
+    const rp = $('[data-rvx="replay"]'); if (rp) rp.disabled = true;
+    if (lv) lv.textContent = "🔴 녹음 중… 흐름만 생각하면서 자연스럽게 말해 보세요.";
+  }
+  function finishRec() {
+    const S = R.S, r = S && S.rec; if (!r) return;
+    clearInterval(r.timer); const sec = Math.min(EXAMMAX, (Date.now() - r.t0) / 1000);
+    const lv = $("[data-live]"); if (lv) lv.textContent = "🎧 녹음을 정리하고 있어요…";
+    r.mr.onstop = () => { try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} S.rec = null;
+      const blob = new Blob(r.chunks, { type: (r.mime || "audio/webm").split(";")[0] });
+      if (R.S === S) showDone(blob, sec); };
+    try { r.mr.stop(); } catch (e) { r.mr.onstop(); }
+  }
+  function showDone(blob, sec) {
+    const S = R.S, c = S.qs[S.i]; S.phase = "done";
+    const url = URL.createObjectURL(blob); S.cur = { blob, sec, url, k: "rv" + Date.now().toString(36), m: "", e: null };
+    $("#main").innerHTML = `<section class="mock rvq"><p class="progress">${P.mode === "combo" ? "🔗 콤보" : "🎲 1문제"} · ${esc(S.topic)} · 문제 ${S.i + 1} / ${S.qs.length}</p>
+      <div class="card"><p class="q">${esc(c.q)}</p>
+        <p class="note">⏱ ${fmt(sec)} ${sec < GOODMIN ? "(조금 짧아요 · 목표 1:00~1:20)" : sec > GOODMAX ? "(조금 길어요 · 목표 1:00~1:20)" : "(목표 구간 👍)"}${S.hint ? " · 💡 힌트 봄" : ""}</p>
+        <p class="note" style="margin:0">🎤 내 녹음</p><audio controls src="${url}"></audio>
+        <div class="acts"><button class="b" data-rvx="model">🔊 모범답안 듣기</button><button class="b" data-rvx="script">📄 스크립트 보기</button><button class="b" data-rvx="ai">🤖 AI 채점</button></div>
+        <div class="rvscript" id="rvscript" hidden><p style="margin:0 0 8px"><b>흐름</b> ${koHTML(c.ko)}</p>${sentences(c.text).map(x => esc(x)).join(" ")}</div>
+        <div id="rvai"></div>
+        <p style="margin:14px 0 0"><b>스스로 체크</b> 흐름이 어땠나요?</p>
+        <div class="rvmark"><button class="b" data-rvm="o">⭕ 술술</button><button class="b" data-rvm="t">△ 버벅</button><button class="b" data-rvm="x">❌ 막힘</button></div>
+        <div class="acts"><button class="b test" data-rvx="next" disabled>${S.i + 1 < S.qs.length ? "다음 문제 →" : "결과 보기 →"}</button><button class="b" data-rvx="redo">🔁 다시 답하기</button></div></div></section>`;
+    window.scrollTo(0, 0);
+  }
+  function mark(m) {
+    const S = R.S, c = S.qs[S.i], cur = S.cur; if (!cur) return;
+    document.querySelectorAll("[data-rvm]").forEach(b => b.classList.toggle("on", b.dataset.rvm === m));
+    const D = db0(); cur.m = m;
+    if (!cur.e) {
+      cur.e = { k: cur.k, id: c.id, at: Date.now(), sec: Math.round(cur.sec), m, h: S.hint ? 1 : 0 };
+      if (cur.lv) cur.e.lv = cur.lv;
+      D.log.push(cur.e); if (D.log.length > 300) D.log.splice(0, D.log.length - 300);
+      const p = D.c[c.id] || { n: 0 }; D.c[c.id] = { m, at: cur.e.at, n: (p.n || 0) + 1 };
+      save(); REC.keep(cur.e, cur.blob);
+    } else { cur.e.m = m; D.c[c.id] = Object.assign(D.c[c.id] || {}, { m }); save(); }
+    const nx = $('[data-rvx="next"]'); if (nx) nx.disabled = false;
+    S.res[S.i] = { c, m, sec: cur.sec, h: S.hint };
+  }
+  async function grade(btn) {
+    const S = R.S, c = S.qs[S.i], cur = S.cur, box = $("#rvai"); if (!cur || !box) return;
+    if (!AI.keys().length) { alert("AI 채점은 Gemini API 키가 필요해요. 🔑 버튼에서 키를 넣어 주세요."); openKeyBox(); return; }
+    btn.disabled = true; box.innerHTML = `<div class="ai"><b>🤖 AI가 녹음을 듣고 채점하는 중이에요…</b><p class="note">보통 10~30초 걸려요.</p></div>`;
+    try {
+      const wav = await toWav16k(cur.blob).catch(() => null), data = await b64(wav || cur.blob);
+      const txt = await geminiCall([{ text: aiPrompt(c, cur.sec) }, { inlineData: { mimeType: wav ? "audio/wav" : (cur.blob.type || "audio/webm"), data } }], true);
+      const res = JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim());
+      if (R.S !== S || S.cur !== cur) return;
+      box.innerHTML = aiHTML(res, cur.url, AI_LASTMODEL);
+      cur.lv = res.level || ""; if (cur.e) { cur.e.lv = cur.lv; save(); }
+    } catch (e) { box.innerHTML = `<div class="ai"><b>채점하지 못했어요.</b><p class="note">${esc(e.message || e)}</p></div>`; btn.disabled = false; }
+  }
+  function showEnd() {
+    const S = R.S, rs = S.res.filter(Boolean);
+    $("#main").innerHTML = `<section class="mock rvq"><div class="card"><h3 style="margin:0 0 8px">${P.mode === "combo" ? "🔗 콤보 끝!" : "🎲 끝!"} · ${esc(S.topic)}</h3>
+      ${rs.length ? `<ul class="rvlog">${rs.map(x => `<li><span class="t">${MARKS[x.m]} ${esc(x.c.tag)}</span><small>${fmt(x.sec)}${x.h ? " · 💡힌트" : ""}</small><button class="b" data-rvgo="${x.c.id}">카드 보기</button></li>`).join("")}</ul>` : `<p class="note">체크한 문제가 없어요.</p>`}
+      <p class="note" style="margin-top:10px">❌·△ 카드는 다음 무작위 질문에 더 자주 나와요.</p>
+      <div class="acts"><button class="b test" data-rvx="again">${P.mode === "combo" ? "▶ 다음 콤보" : "▶ 다음 문제"}</button><button class="b" data-rvx="home">복습 홈</button></div></div></section>`;
+    window.scrollTo(0, 0);
+  }
+  function action(b) {
+    const a = b.dataset.rvx, S = R.S;
+    if (a === "start") { quiet(); R.S = { recent: [], lastTopic: "", showText: false }; newSet(); return; }
+    if (a === "home") { cleanup(true); home(); return; }
+    if (!S) return;
+    const c = S.qs && S.qs[S.i];
+    if (a === "replay") { if (S.phase !== "q" || !S.replays) return; S.replays = 0; b.disabled = true; clearWait(); const lv = $("[data-live]"); if (lv) lv.textContent = "🔊 질문을 다시 듣는 중…"; playQ(c, afterQ); }
+    else if (a === "txt") { S.showText = !S.showText; const q = $("#rvqt"); if (q) q.classList.toggle("blur", !S.showText); b.textContent = S.showText ? "👁 글자 보임" : "🙈 글자 숨김"; }
+    else if (a === "hint") { const h = $("#rvhint"); if (h) { h.hidden = !h.hidden; if (!h.hidden) S.hint = true; } }
+    else if (a === "ans") { if (S.phase === "rec") finishRec(); else if (S.phase === "q") startRec(); }
+    else if (a === "skip") { stopRec(); clearWait(); quiet(); next(); }
+    else if (a === "quit") { cleanup(true); home(); }
+    else if (a === "model") playModel(c, b);
+    else if (a === "script") { const s = $("#rvscript"); if (s) { s.hidden = !s.hidden; b.textContent = s.hidden ? "📄 스크립트 보기" : "📄 스크립트 접기"; } }
+    else if (a === "ai") grade(b);
+    else if (a === "redo") { quiet(); showQ(); }
+    else if (a === "next") { quiet(); next(); }
+    else if (a === "again") newSet();
+  }
+  function next() { const S = R.S; S.recent = [...S.recent, S.qs[S.i].id].slice(-6); if (S.i + 1 < S.qs.length) { S.i++; showQ(); } else showEnd(); }
+  function cleanup(keepK) { clearWait(); stopRec(); quiet(); R.S = null; if (!keepK) { R.k = null; try { window.paintChip && paintChip(); } catch (e) {} } }
+
+  document.addEventListener("click", async e => {
+    if (!R.k) return;
+    const o = e.target.closest("[data-rvo]"); if (o) { const k = o.dataset.rvo, v = o.dataset.v; P[k] = v === "true" ? true : v === "false" ? false : v; saveOpt(); try { HWPL.stop(); } catch (er) {} home(); return; }
+    const x = e.target.closest("[data-rvx]"); if (x) { action(x); return; }
+    const m = e.target.closest("[data-rvm]"); if (m) { mark(m.dataset.rvm); return; }
+    const g = e.target.closest("[data-rvgo]"); if (g) { e.preventDefault(); const id = g.dataset.rvgo, c = CARDS[id]; cleanup(); renderDay(c.day); setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: "start" }); }, 60); return; }
+    const pl = e.target.closest("[data-rvplay]"); if (pl) {
+      const en = db0().log.find(z => z.k === pl.dataset.rvplay), au = $("#rvlogpl"); if (!en || !au) return;
+      pl.disabled = true; const t0 = pl.textContent; pl.textContent = "불러오는 중…";
+      try { const bl = await REC.load(en); if (!bl) { pl.textContent = "녹음이 없어요"; return; } quiet(); au.hidden = false; au.src = URL.createObjectURL(bl); const p = au.play(); if (p && p.catch) p.catch(() => {}); pl.textContent = t0; }
+      catch (er) { pl.textContent = "불러오지 못했어요"; } finally { pl.disabled = false; }
+    }
+  });
+  R.open = k => { hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup(); cleanup(); try { HWPL.stop(); } catch (e) {} R.k = k; renderRail(k); try { window.paintChip && paintChip(); } catch (e) {} home(); };
+  R.cleanup = () => cleanup();
+  return R;
+})();
+function renderReview(k) { RV.open(RV_INFO[k] ? k : "r1"); }
 </script>
 </body>
 </html>

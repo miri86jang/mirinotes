@@ -6552,5 +6552,59 @@
   },
   "voice": "Leda",
   "at": 1796073298707
+ },
+ "d8-g3#u": {
+  "h": "kx5idg",
+  "f": {
+   "e0": "d8-g3-u-kx5idg-e0.mp3",
+   "e1": "d8-g3-u-kx5idg-e1.mp3",
+   "e2": "d8-g3-u-kx5idg-e2.mp3",
+   "e3": "d8-g3-u-kx5idg-e3.mp3",
+   "e4": "d8-g3-u-kx5idg-e4.mp3",
+   "e5": "d8-g3-u-kx5idg-e5.mp3",
+   "e6": "d8-g3-u-kx5idg-e6.mp3",
+   "e7": "d8-g3-u-kx5idg-e7.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073341557
+ },
+ "d8-g4#u": {
+  "h": "iyczeh",
+  "f": {
+   "e0": "d8-g4-u-iyczeh-e0.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073341557
+ },
+ "d8-g5#u": {
+  "h": "r1t533",
+  "f": {
+   "e0": "d8-g5-u-r1t533-e0.mp3",
+   "t0": "d8-g5-u-r1t533-t0.mp3",
+   "e1": "d8-g5-u-r1t533-e1.mp3",
+   "e2": "d8-g5-u-r1t533-e2.mp3",
+   "e3": "d8-g5-u-r1t533-e3.mp3",
+   "t3": "d8-g5-u-r1t533-t3.mp3",
+   "e4": "d8-g5-u-r1t533-e4.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073341557
+ },
+ "d8-g6#u": {
+  "h": "1a785kw",
+  "f": {
+   "e0": "d8-g6-u-1a785kw-e0.mp3",
+   "t0": "d8-g6-u-1a785kw-t0.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073341557
+ },
+ "d8-b1#u": {
+  "h": "yla3il",
+  "f": {
+   "e0": "d8-b1-u-yla3il-e0.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073341557
  }
 }

@@ -6413,5 +6413,83 @@
   },
   "voice": "Leda",
   "at": 1796073191019
+ },
+ "d7-dc2#u": {
+  "h": "nui2ea",
+  "f": {
+   "e0": "d7-dc2-u-nui2ea-e0.mp3",
+   "e1": "d7-dc2-u-nui2ea-e1.mp3",
+   "t1": "d7-dc2-u-nui2ea-t1.mp3",
+   "e2": "d7-dc2-u-nui2ea-e2.mp3",
+   "e3": "d7-dc2-u-nui2ea-e3.mp3",
+   "e4": "d7-dc2-u-nui2ea-e4.mp3",
+   "e5": "d7-dc2-u-nui2ea-e5.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073254618
+ },
+ "d7-dc3#u": {
+  "h": "8gefmp",
+  "f": {
+   "e0": "d7-dc3-u-8gefmp-e0.mp3",
+   "e1": "d7-dc3-u-8gefmp-e1.mp3",
+   "e2": "d7-dc3-u-8gefmp-e2.mp3",
+   "e3": "d7-dc3-u-8gefmp-e3.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073254618
+ },
+ "d7-ap1#u": {
+  "h": "15rk1y1",
+  "f": {
+   "e0": "d7-ap1-u-15rk1y1-e0.mp3",
+   "t0": "d7-ap1-u-15rk1y1-t0.mp3",
+   "e1": "d7-ap1-u-15rk1y1-e1.mp3",
+   "t1": "d7-ap1-u-15rk1y1-t1.mp3",
+   "e2": "d7-ap1-u-15rk1y1-e2.mp3",
+   "e3": "d7-ap1-u-15rk1y1-e3.mp3",
+   "e4": "d7-ap1-u-15rk1y1-e4.mp3",
+   "e5": "d7-ap1-u-15rk1y1-e5.mp3",
+   "e6": "d7-ap1-u-15rk1y1-e6.mp3",
+   "e7": "d7-ap1-u-15rk1y1-e7.mp3",
+   "e8": "d7-ap1-u-15rk1y1-e8.mp3",
+   "e9": "d7-ap1-u-15rk1y1-e9.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073254618
+ },
+ "d7-ap2#u": {
+  "h": "tutuxt",
+  "f": {
+   "e0": "d7-ap2-u-tutuxt-e0.mp3",
+   "t0": "d7-ap2-u-tutuxt-t0.mp3",
+   "e1": "d7-ap2-u-tutuxt-e1.mp3",
+   "t1": "d7-ap2-u-tutuxt-t1.mp3",
+   "e2": "d7-ap2-u-tutuxt-e2.mp3",
+   "t2": "d7-ap2-u-tutuxt-t2.mp3",
+   "e3": "d7-ap2-u-tutuxt-e3.mp3",
+   "e4": "d7-ap2-u-tutuxt-e4.mp3",
+   "e5": "d7-ap2-u-tutuxt-e5.mp3",
+   "e6": "d7-ap2-u-tutuxt-e6.mp3",
+   "e7": "d7-ap2-u-tutuxt-e7.mp3",
+   "e8": "d7-ap2-u-tutuxt-e8.mp3",
+   "e9": "d7-ap2-u-tutuxt-e9.mp3",
+   "e10": "d7-ap2-u-tutuxt-e10.mp3",
+   "e11": "d7-ap2-u-tutuxt-e11.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073254618
+ },
+ "d7-se1#u": {
+  "h": "1myq9jk",
+  "f": {
+   "e0": "d7-se1-u-1myq9jk-e0.mp3",
+   "t0": "d7-se1-u-1myq9jk-t0.mp3",
+   "e1": "d7-se1-u-1myq9jk-e1.mp3",
+   "e2": "d7-se1-u-1myq9jk-e2.mp3",
+   "e3": "d7-se1-u-1myq9jk-e3.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073254618
  }
 }

@@ -6332,5 +6332,86 @@
   },
   "voice": "Leda",
   "at": 1796073116967
+ },
+ "d6-f6#u": {
+  "h": "7x2z4r",
+  "f": {
+   "e0": "d6-f6-u-7x2z4r-e0.mp3",
+   "t0": "d6-f6-u-7x2z4r-t0.mp3",
+   "e1": "d6-f6-u-7x2z4r-e1.mp3",
+   "t1": "d6-f6-u-7x2z4r-t1.mp3",
+   "e2": "d6-f6-u-7x2z4r-e2.mp3",
+   "e3": "d6-f6-u-7x2z4r-e3.mp3",
+   "t3": "d6-f6-u-7x2z4r-t3.mp3",
+   "e4": "d6-f6-u-7x2z4r-e4.mp3",
+   "t4": "d6-f6-u-7x2z4r-t4.mp3",
+   "e5": "d6-f6-u-7x2z4r-e5.mp3",
+   "t5": "d6-f6-u-7x2z4r-t5.mp3",
+   "e6": "d6-f6-u-7x2z4r-e6.mp3",
+   "e7": "d6-f6-u-7x2z4r-e7.mp3",
+   "t7": "d6-f6-u-7x2z4r-t7.mp3",
+   "e8": "d6-f6-u-7x2z4r-e8.mp3",
+   "t8": "d6-f6-u-7x2z4r-t8.mp3",
+   "e9": "d6-f6-u-7x2z4r-e9.mp3",
+   "e10": "d6-f6-u-7x2z4r-e10.mp3",
+   "e11": "d6-f6-u-7x2z4r-e11.mp3",
+   "e12": "d6-f6-u-7x2z4r-e12.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073191019
+ },
+ "d7-hs1#u": {
+  "h": "67onny",
+  "f": {
+   "e0": "d7-hs1-u-67onny-e0.mp3",
+   "t0": "d7-hs1-u-67onny-t0.mp3",
+   "e1": "d7-hs1-u-67onny-e1.mp3",
+   "e2": "d7-hs1-u-67onny-e2.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073191019
+ },
+ "d7-hs2#u": {
+  "h": "4wp3fg",
+  "f": {
+   "e0": "d7-hs2-u-4wp3fg-e0.mp3",
+   "e1": "d7-hs2-u-4wp3fg-e1.mp3",
+   "e2": "d7-hs2-u-4wp3fg-e2.mp3",
+   "t2": "d7-hs2-u-4wp3fg-t2.mp3",
+   "e3": "d7-hs2-u-4wp3fg-e3.mp3",
+   "e4": "d7-hs2-u-4wp3fg-e4.mp3",
+   "e5": "d7-hs2-u-4wp3fg-e5.mp3",
+   "e6": "d7-hs2-u-4wp3fg-e6.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073191019
+ },
+ "d7-hs3#u": {
+  "h": "y5eplg",
+  "f": {
+   "e0": "d7-hs3-u-y5eplg-e0.mp3",
+   "t0": "d7-hs3-u-y5eplg-t0.mp3",
+   "e1": "d7-hs3-u-y5eplg-e1.mp3",
+   "e2": "d7-hs3-u-y5eplg-e2.mp3",
+   "t2": "d7-hs3-u-y5eplg-t2.mp3",
+   "e3": "d7-hs3-u-y5eplg-e3.mp3",
+   "e4": "d7-hs3-u-y5eplg-e4.mp3",
+   "e5": "d7-hs3-u-y5eplg-e5.mp3",
+   "e6": "d7-hs3-u-y5eplg-e6.mp3",
+   "e7": "d7-hs3-u-y5eplg-e7.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073191019
+ },
+ "d7-dc1#u": {
+  "h": "67onny",
+  "f": {
+   "e0": "d7-dc1-u-67onny-e0.mp3",
+   "t0": "d7-dc1-u-67onny-t0.mp3",
+   "e1": "d7-dc1-u-67onny-e1.mp3",
+   "e2": "d7-dc1-u-67onny-e2.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796073191019
  }
 }

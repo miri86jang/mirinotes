@@ -23,3 +23,6 @@
 .script .v2b{display:block;margin:3px 0 6px;color:#1A5FD1;font-weight:700;line-height:1.55}
 .script .v2b.v2new{color:#1A5FD1}
 @media (prefers-color-scheme:dark){.v2memo{background:#1d2b44;color:#b9cdf3}.script .v2b{color:#7FB0FF}}
+
+/* 카드 녹음 기록(최고 기록 줄)은 v2에서 안 보이게 (2026-12-10 요청) */
+#main .bestline,#reader .bestline{display:none!important}

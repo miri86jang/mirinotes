@@ -15,7 +15,7 @@
    v1(../index.html)을 그대로 불러와서 일차 데이터만 세트 데이터(V2.build)로 바꿔 끼운다.
    → 카드·Gemini 음성·녹음·전체화면 등 v1 기능은 v1을 고치면 v2에도 자동 반영 */
 (async function () {
-  const V = "2.0.7", T = Date.now();
+  const V = "2.0.8", T = Date.now();
   const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 2</b>불러오기 실패: " + m + "<br><a href=\"../\">v1 미리노트 열기</a>"; };
   try {
     const r = await fetch("../index.html?t=" + Date.now(), { cache: "no-store" });
@@ -39,6 +39,7 @@
     // (2.0.6) 전체듣기 창: 🔤 첫글자 버튼 → En/Ko 흐름 버튼, 흐름 = En(카드별 키워드) / Ko(기존 한글 흐름), 메모는 숨김
     rep('<button type="button" class="b sm hwfirst${HWFIRST?" on":""}" data-ul="first" aria-pressed="${HWFIRST}" title="첫 글자만 보기">🔤 첫글자</button>', '${V2.hwLangBtn()}');
     rep('${(!c.ko&&!c.kw)?"":(fsOn()?fsHead(c):(c.ko?`<div class="hwx-flow"><span class="rd-flow-t">흐름</span>${koHTML(c.ko)}</div>`:""))}', '${V2.hwFlow(c,(!c.ko&&!c.kw)?"":(fsOn()?fsHead(c):(c.ko?`<div class="hwx-flow"><span class="rd-flow-t">흐름</span>${koHTML(c.ko)}</div>`:"")))}');
+    rep("const H=box.clientHeight; m.textContent=ref;", "const H=box.clientHeight+((V2.flowH&&V2.flowH())||0); m.textContent=ref;");   // (2.0.8) 본문 글씨 크기는 흐름(En/Ko) 길이와 상관없이 그대로
     rep('try{ HWFIRST=localStorage.getItem("opic_hw_first")==="1"; }catch(e){}', '');   // 첫글자 모드는 v2에서 안 씀
     h = h.replace(/<small id="ver">v[\d.]+</, `<small id="ver" title="카드 데이터는 v1 미리노트">v${V}<`);   // 화면 위 버전 = v2 버전
     const L = h.split("\n"), i = L.findIndex(x => x.startsWith("const DAYS = "));

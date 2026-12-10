@@ -12,6 +12,7 @@
   let LANG = "en"; try { if (localStorage.getItem("opic_v2_flow") === "ko") LANG = "ko"; } catch (e) {}
   const paintLang = () => { document.documentElement.classList.toggle("v2en", LANG === "en"); document.querySelectorAll("[data-ul='v2lang']").forEach(b => { b.textContent = LANG === "en" ? "En" : "Ko"; b.classList.toggle("on", LANG === "en"); }); };
   V2.hwLangBtn = () => `<button type="button" class="b sm v2lang${LANG === "en" ? " on" : ""}" data-ul="v2lang" title="흐름: En(키워드) ↔ Ko(한글 흐름)">${LANG === "en" ? "En" : "Ko"}</button>`;
+  V2.flowH = () => { const f = document.querySelector("#upl .v2flow"); return f ? f.offsetHeight : 0; };
   V2.hwFlow = (c, ko) => {
     const K = window.V2KW || {}, kw = (c.v2slot && K[c.v2slot]) || K[c.v2orig] || K[c.aud] || "";
     const en = kw ? `<div class="v2kw">${E(kw)}</div>` : "";

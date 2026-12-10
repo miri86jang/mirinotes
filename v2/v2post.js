@@ -96,6 +96,13 @@
   /* <base href="../"> 때문에 #링크가 v1으로 넘어가지 않게 */
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const id = a.getAttribute("href").slice(1); const el = id && document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, true);
 
+  /* PC: 선택줄 가로 스크롤 — 마우스 휠(세로 → 가로) + 마우스로 끌기 */
+  document.addEventListener("wheel", e => { const r = e.target.closest && e.target.closest("#rail .v2r"); if (!r || r.scrollWidth <= r.clientWidth) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return; e.preventDefault(); r.scrollLeft += d; }, { passive: false });
+  { let dr = null;
+    document.addEventListener("mousedown", e => { const r = e.button === 0 && e.target.closest && e.target.closest("#rail .v2r"); if (r && r.scrollWidth > r.clientWidth) dr = { r, x: e.clientX, s: r.scrollLeft, moved: false }; });
+    document.addEventListener("mousemove", e => { if (!dr) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 5) dr.moved = true; if (dr.moved) { dr.r.scrollLeft = dr.s - dx; dr.r.classList.add("drag"); } });
+    document.addEventListener("mouseup", () => { if (dr && dr.moved) { const r = dr.r; const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; r.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => r.removeEventListener("click", stop, { capture: true }), 0); r.classList.remove("drag"); } dr = null; }); }
+
   /* 처음 화면 다시 그리기 (위 덮어쓰기 반영) */
   try { const n = cur(); renderDay(dayOf(n) ? n : VD()[0].n, true); } catch (e) { console.warn(e); }
 })();

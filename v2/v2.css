@@ -28,3 +28,5 @@
 
 /* 카드 녹음 기록(최고 기록 줄)은 v2에서 안 보이게 (2026-12-10 요청) */
 #main .bestline,#reader .bestline{display:none!important}
+/* PC: 가로 스크롤바 얇게 보이기 + 끌기 */
+@media (hover:hover) and (pointer:fine){.v2r{scrollbar-width:thin;padding-bottom:3px;cursor:grab}.v2r::-webkit-scrollbar{display:block;height:5px}.v2r::-webkit-scrollbar-thumb{background:#c5cdda;border-radius:9px}.v2r.drag{cursor:grabbing;user-select:none}}

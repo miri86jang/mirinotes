@@ -51,8 +51,10 @@
         const sib = VD().filter(x => x.tab === d.tab && x.topic === d.topic), k = sib.findIndex(x => x.n === n) + 1;
         const bar = document.createElement("div"); bar.className = "v2bar";
         const s5 = ids(x => x.star >= 5 && x.full), s3 = ids(x => x.star >= 3 && x.full);
+        const tp = ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부
+        const pl = (list, label, title) => `<button type="button" class="b sm hwpl" data-hwpl="${list.join(",")}" data-kind="all" data-wq="1" data-label="${label}" data-state="0" title="${title}">${label}</button>`;
         bar.innerHTML = `<p class="v2crumb">${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span></p>
-          <p class="v2pl"><button type="button" class="b sm hwpl" data-hwpl="${ids(x => x.n === n).join(",")}" data-kind="all" data-wq="1" data-label="이 세트 듣기" data-state="0" title="이 세트 질문 → 답변 이어서 듣기">이 세트 듣기</button><button type="button" class="b sm hwpl" data-hwpl="${s5.join(",")}" data-kind="all" data-wq="1" data-label="★5 빈출듣기" data-state="0" title="★5 주제 세트 전부 질문 → 답변 이어서">★5 빈출듣기</button><button type="button" class="b sm hwpl" data-hwpl="${s3.join(",")}" data-kind="all" data-wq="1" data-label="★3 이상 빈출듣기" data-state="0" title="★3 이상 주제 세트 전부 질문 → 답변 이어서">★3 이상 빈출듣기</button></p>`;
+          <p class="v2pl">${pl(tp, "주제전체듣기", "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★5 빈출듣기", "★5 주제 세트 전부 질문 → 답변 이어서")}${pl(s3, "★3 빈출듣기", "★3 이상 주제 세트 전부 질문 → 답변 이어서")}</p>`;
         const h = document.querySelector("#main .dayhead"); if (h) h.after(bar);
         const hb = document.querySelector("#main .hwbar"); if (hb) hb.remove();
         document.querySelectorAll("#main .ofill").forEach(x => { if (!V2.fillHTML) V2.fillHTML = x.innerHTML; });

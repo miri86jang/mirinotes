@@ -15,7 +15,7 @@
    v1(../index.html)을 그대로 불러와서 일차 데이터만 세트 데이터(V2.build)로 바꿔 끼운다.
    → 카드·Gemini 음성·녹음·전체화면 등 v1 기능은 v1을 고치면 v2에도 자동 반영 */
 (async function () {
-  const V = "2.0.4", T = Date.now();
+  const V = "2.0.5", T = Date.now();
   const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 2</b>불러오기 실패: " + m + "<br><a href=\"../\">v1 미리노트 열기</a>"; };
   try {
     const r = await fetch("../index.html?t=" + Date.now(), { cache: "no-store" });

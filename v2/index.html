@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miri Notes 2 (OPIc Set)</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="../icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미리노트2"><meta name="theme-color" content="#162A45">
+<style>
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F4F6FA;color:#162A45;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px}.v{color:#7a8699;font-size:13px}.box{background:#fff;border-radius:12px;padding:16px;margin-top:16px;line-height:1.6;font-size:15px}
+.ok{color:#1a8a4a;font-weight:600}.err{color:#c0392b;font-weight:600}
+</style></head><body>
+<h1>Miri Notes 2 (OPIc Set)</h1><div class="v">v2.0.0 · 준비 중 — 세트 구성 작업 전</div>
+<div class="box" id="st">v1 카드 불러오는 중…</div>
+<script>
+// v1(mirinotes) 카드 데이터를 그대로 읽어 옴 — v1을 고치면 v2에 자동 반영
+const V1 = '../index.html';
+async function loadV1(){
+  const html = await (await fetch(V1 + '?t=' + Date.now(), {cache:'no-store'})).text();
+  const line = html.split('\n').find(l => l.startsWith('const DAYS = '));
+  if(!line) throw new Error('v1에서 카드 데이터를 찾지 못함');
+  return JSON.parse(line.slice('const DAYS = '.length).replace(/;\s*$/, ''));
+}
+loadV1().then(days => {
+  let n = 0; days.forEach(d => (d.groups||[]).forEach(g => n += (g.cards||[]).length));
+  document.getElementById('st').innerHTML =
+    '<span class="ok">✓ v1 연동 확인</span><br>일차 ' + days.length + '개 · 카드 ' + n + '장을 v1에서 불러왔어요.';
+}).catch(e => { document.getElementById('st').innerHTML = '<span class="err">✗ 연동 실패</span><br>' + e.message; });
+</script>
+</body></html>

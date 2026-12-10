@@ -31,6 +31,11 @@
     rep("const ns=DAYS.map(x=>x.n)", "const ns=DAYS.filter(x=>!x.hid).map(x=>x.n)");
     rep('"Day "+(d?d.n:1)', '(d?(d.short||d.title):"")');
     rep("toast.innerHTML=`Day ${D.n}<small>", "toast.innerHTML=`${esc(D.short||\"\")}<small>");
+    // 세트용 질문이 원래 카드와 다르면: 질문 Gemini 음성을 v2에서 만들어 공유할 수 있게 (답변 음성은 원본 연결 그대로)
+    rep('ids = ids.filter(id => !(CARDS[id] && CARDS[id].aud) && this.map[id] && this.map[id].blob && this.map[id].ps && !(GEM.remote[id + "#q"]', 'ids = ids.filter(id => !(CARDS[id] && CARDS[id].aud && !CARDS[id].v2origQ) && this.map[id] && this.map[id].blob && this.map[id].ps && !(GEM.remote[id + "#q"]');
+    // 밤 음성 만들기: v2에서는 '세트용 새 질문'의 질문 음성만 (답변 음성은 v1 원본 그대로 연결)
+    rep("const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud);", "const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud), vq = Object.values(CARDS).filter(c => c.v2origQ && c.q && !QV.has(c.id));");
+    rep("q: cs.filter(c => c.q && !QV.has(c.id)).map(c => c.id),", "q: cs.filter(c => c.q && !QV.has(c.id)).map(c => c.id).concat(vq.map(c => c.id)),");
     const L = h.split("\n"), i = L.findIndex(x => x.startsWith("const DAYS = "));
     if (i < 0) return fail("v1 카드 데이터(const DAYS)를 찾지 못함");
     L[i] = "const DAYS = V2.build(" + L[i].slice("const DAYS = ".length).replace(/;\s*$/, "") + ");";

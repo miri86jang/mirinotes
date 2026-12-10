@@ -30,3 +30,12 @@
 #main .bestline,#reader .bestline{display:none!important}
 /* PC: 가로 스크롤바 얇게 보이기 + 끌기 */
 @media (hover:hover) and (pointer:fine){.v2r{scrollbar-width:thin;padding-bottom:3px;cursor:grab}.v2r::-webkit-scrollbar{display:block;height:5px}.v2r::-webkit-scrollbar-thumb{background:#c5cdda;border-radius:9px}.v2r.drag{cursor:grabbing;user-select:none}}
+/* 듣기 버튼 3개 한 줄 (모바일) · FILLER 연습 */
+.v2pl{flex-wrap:nowrap;gap:5px}
+.v2pl .b{flex:1 1 0;min-width:0;padding:6px 4px;font-size:12.5px;white-space:nowrap;text-align:center}
+#main .hwbar,#main .omist,#main .omsyn{display:none!important}
+.v2fill{line-height:1.7}
+.v2fill ol,.v2fill ul{padding-left:20px;margin:6px 0 10px}
+.v2fill li{margin:4px 0}
+.v2fill .ok{display:inline-block;margin:2px 0;padding:1px 7px;border-radius:7px;background:#E8F5EE;color:#11633C;font-weight:700;cursor:pointer}
+.v2fill .fillh{margin:14px 0 4px;font-weight:800}

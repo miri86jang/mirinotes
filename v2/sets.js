@@ -223,3 +223,115 @@
 
   window.V2SETS = { T, RP_STAR5, PEND: P };
 })();
+
+/* ===== 세트 자리별 영어 질문 (강의안 사진의 한글 질문에 맞춤, 2026-12-10)
+   카드 원래 질문과 뜻이 다른 자리만 적음. 키 = "주제|Set 번호|Q번호" (여러 키는 / 로) ===== */
+(function () {
+  const EN = {
+    "집|2/3/4|Q1": "Tell me about your favorite room in your home. What does it look like, and why do you like it?",
+    "집|3|Q3": "Tell me about one change you have made to your home. What did you change, and how did it make a difference?",
+    "집|4|Q2": "Tell me about the home and the neighborhood you lived in when you were a child. What were they like?",
+    "집|4|Q3": "Tell me about a special memory you have with your family at home. What happened, and why was it memorable?",
+    "집|5|Q2": "Tell me about your routine at home. What do you usually do at home during the week and on weekends?",
+    "집|8|Q14": "How has housing in your country changed over the past five to ten years? What were homes like in the past, and what are they like now?",
+    "집|8|Q15": "Tell me about a recent news story about the housing market in your country. What was the issue, and why were people talking about it?",
+    "집에서 휴가|1|Q1": "When you have a vacation at home, who do you want to see? Tell me about the people you like to meet.",
+    "집에서 휴가|1|Q2": "What do you like to do with the people you meet during your vacation at home?",
+    "음식|1|Q2": "How do you shop for healthy food? What do you do to cook healthy meals?",
+    "음식|2|Q3": "Tell me about the last time you ate healthy food. Where were you, and what did you eat?",
+    "음식|3|Q1": "What are some typical foods in your country? What dishes are popular, and why?",
+    "음식|3|Q2": "What do you usually eat on a regular day? Tell me about your typical meals.",
+    "음식|3|Q3": "Tell me about a memorable experience you had with food. What did you eat, and why was it so memorable?",
+    "음식|4|Q14": "How has the way people buy groceries changed over the past 20 years? What was it like in the past, and what is it like now?",
+    "날씨|1/2|Q2": "Tell me about the weather where you are today. What is it like outside right now?",
+    "날씨|1|Q3/날씨|3|Q3": "Tell me about a time when you experienced extreme weather. What happened, and how did you deal with it?",
+    "날씨|2|Q3/날씨|3|Q2": "How was the weather when you were a child different from the weather these days?",
+    "날씨|4|Q14": "Tell me about climate change in your country. How has the weather changed compared to the past?",
+    "명절|1/2|Q1": "Tell me about the holidays in your country. What are the major holidays, and how do people celebrate them?",
+    "명절|1|Q2": "Choose one of the holidays you mentioned. Tell me everything people do on that holiday.",
+    "명절|3|Q14": "What kinds of holidays are there in your country, and what do people usually do on those holidays?",
+    "명절|3|Q15": "What concerns or worries do people have about holidays in your country? Why do they worry about these things?",
+    "지형|2|Q3/지형|3|Q3": "Tell me about a memorable place you visited in your country. What did it look like, and what did you do there?",
+    "지형|3|Q2": "What do people in your country do when they have free time? What activities do they enjoy outdoors?",
+    "가구|1|Q2": "How do you use the furniture in your home on a typical day?",
+    "건강|1|Q1": "What kinds of food do healthy people eat? Why are those foods good for them?",
+    "건강|1|Q2": "What do you usually do to stay healthy? Tell me about your daily habits for your health.",
+    "건강|1|Q3/건강|3|Q3": "How have people's ideas about health and the way they exercise changed compared to the past?",
+    "건강|2|Q3": "What have you tried to improve your health? Why did you start exercising?",
+    "건강|5|Q14": "How have the ways people stay healthy changed compared to the past?",
+    "건강|5|Q15": "Tell me about something related to health that happened recently. What happened, and how did it affect people?",
+    "국내여행|2|Q3/국내여행|3|Q2": "Tell me about a trip you took when you were a child. Where did you go, and what do you remember about it?",
+    "국내여행|4|Q14": "Most people say that traveling has become more difficult in the past five years. Tell me what types of changes you have observed and how these changes have affected the travel experience.",
+    "해외여행|1/2|Q1": "Tell me about a country or city you have visited abroad. What was it like, and what were the people there like?",
+    "해외여행|1|Q2": "What do you usually do when you travel to another country?",
+    "해외여행|4|Q3": "What do tourists from your country usually do when they travel abroad?",
+    "해외여행|5|Q14": "How has traveling to other countries changed over the years? Describe what traveling was like in the past and what changes you have seen.",
+    "해외여행|5|Q15": "When people travel abroad, what are they interested in doing or seeing? Why are these things important to travelers?",
+    "기술|1/2|Q1": "What kinds of technology do people in your country commonly use? Tell me about the technology you use every day.",
+    "기술|1|Q2": "Tell me about a memorable piece of technology. Why was it so memorable?",
+    "기술|1|Q3": "Tell me about a new technology that disappointed people when it came out. What was the problem?",
+    "기술|3|Q14": "Tell me about one recent technology in detail. What is it, and how has it changed people's lives?",
+    "인터넷|2|Q3": "How has the way you surf the internet changed compared to the past?",
+    "인터넷|3|Q1": "What devices do you use when you go online? Tell me about them.",
+    "인터넷|3|Q3": "Tell me about a project that required research. How did you use the internet to get it done?",
+    "인터넷|4|Q1": "What kinds of videos do you usually watch online? Tell me about them.",
+    "인터넷|5|Q14": "How has the internet changed over the years? What was it like in the past, and what is it like now?",
+    "인터넷|5|Q15/인터넷|6|Q14": "What concerns or issues do people have about the internet these days?",
+    "은행|1/2|Q1": "Tell me about the banks in your country. What are they like?",
+    "은행|1|Q2": "What do you usually do at the bank? Tell me how to open a new bank account in detail.",
+    "은행|2|Q3": "Tell me about a problem you had with banking. What happened, and how did you solve it?",
+    "업무환경|1|Q1": "Can you describe common work places in your country? What are they like?",
+    "업무환경|1|Q2": "Could you tell me about your early work experience? What kind of work did you do back then? What were your responsibilities?",
+    "업무환경|1|Q3": "Many professions have changed over the years. What are the latest trends in professions compared to the past? Perhaps it has to do with the development of technology such as AI.",
+    "음식점|6|Q14": "Many take-out and delivery restaurants are now offering healthy choices. What changes have you noticed, and why do you think this change has come about?",
+    "예약|1|Q2": "What do you do when you make appointments? Tell me exactly how you make them.",
+    "예약|2|Q2": "Tell me about an appointment you had when you were a child. What was it for, who made it, and what happened?",
+    "예약|2|Q3": "Tell me about a memorable experience you had with an appointment. What happened?",
+    "호텔|1|Q2": "Describe a hotel you have stayed at in detail. What do you do when you arrive, and when do you usually stay at hotels?",
+    "호텔|1|Q3/호텔|2|Q2": "Tell me about a memorable hotel. What was it like, and why was it so memorable?",
+    "호텔|2|Q3": "When was the last time you stayed at a hotel? Tell me about your experience in as much detail as possible.",
+    "패션|1|Q2": "What kind of clothes do you like to wear? Tell me about your fashion style.",
+    "패션|1|Q3/패션|2|Q2/패션|4|Q3": "How was the fashion when you were young different from fashion today?",
+    "패션|2|Q3/패션|3|Q3": "Tell me about a time you went shopping for clothes. Did you have any problems?",
+    "패션|3|Q2": "Tell me about your shopping habits. Where do you usually shop for clothes?",
+    "패션|4|Q2": "What do you usually do when you go shopping for clothes?",
+    "재활용|1|Q2/재활용|3|Q1": "What kinds of things do you recycle? Tell me about them.",
+    "재활용|2|Q2": "What do you do to protect the environment?",
+    "재활용|2|Q3/재활용|3|Q2": "How did you recycle when you were a child?",
+    "재활용|4|Q14": "How has the way recycling is collected changed compared to the past?",
+    "재활용|5|Q14": "How have people's attitudes toward recycling changed over the years?",
+    "산업|1|Q3": "How has the company you mentioned changed over the years? Or tell me about a product from that company that did not meet people's expectations.",
+    "산업|2|Q2": "Tell me about a product from that industry that you often use in your daily life.",
+    "산업|3|Q1": "What companies do young people in your country want to work for these days? Why?",
+    "산업|4|Q14": "Tell me about an industry you are interested in. How has it changed compared to three years ago?",
+    "산업|4|Q15": "Tell me about a product or service in that industry that did not meet people's expectations. What happened?",
+    "산업|5|Q14": "How have the efforts people make for their careers changed compared to five years ago?",
+    "모임|2|Q1": "Tell me about the community events or festivals in your neighborhood.",
+    "모임|2|Q2": "Tell me about a holiday party you went to recently. What did you do there?",
+    "모임|4|Q14": "Compare gatherings in small towns and big cities. What are the differences?",
+    "가족·친구|1/2/3|Q1": "Tell me about a family member or friend you see often. What is the person like?",
+    "가족·친구|1|Q2": "What do you usually do when you meet your family or friends?",
+    "가족·친구|1|Q3/가족·친구|2|Q2/가족·친구|3|Q2": "Tell me about something you did recently with your family or friends.",
+    "가족·친구|2|Q3": "Tell me about a special event or holiday you spent with your family or friends.",
+    "가족·친구|3|Q3/가족·친구|4|Q3": "Tell me about the last time you visited a friend's or a family member's home. When was it, and what did you do there?",
+    "가족·친구|4|Q1": "When you visit your friends' or family members' homes, what do you usually do there? Tell me in detail.",
+    "가족·친구|5|Q14": "Compare two of your friends or family members. What are the similarities and differences?",
+    "영화|1|Q2": "Who do you usually go to the movies with? What do you do before and after the movie?",
+    "영화|1|Q3/영화|2|Q2/영화|3|Q2": "Tell me about the last time you went to the movies. What did you do before and after the movie?",
+    "영화|2|Q3": "Tell me about a memorable movie. What was it about, and why did you enjoy it?"
+  };
+  const map = {};
+  Object.keys(EN).forEach(k => k.split("/").reduce((acc, part) => {   // "주제|1/2|Q1" 또는 "주제|1|Q3/주제|3|Q3"
+    const seg = part.split("|");
+    if (seg.length === 3) { acc.topic = seg[0]; acc.q = seg[2]; map[`${seg[0]}|${seg[1]}|${seg[2]}`] = EN[k]; }
+    else if (seg.length === 1 && acc.topic) { map[`${acc.topic}|${seg[0]}|${acc.q}`] = EN[k]; }
+    return acc;
+  }, {}));
+  /* "집|2/3/4|Q1" 같은 꼴: 가운데 칸의 / 를 위 reduce가 나눠 처리 → 남은 조각 보정 */
+  Object.keys(EN).forEach(k => { const m = k.match(/^([^|/]+)\|([\d/]+)\|(Q\d+)$/); if (m) m[2].split("/").forEach(n => { map[`${m[1]}|${n}|${m[3]}`] = EN[k]; }); });
+  window.V2SETS.T.forEach(t => ["basic", "f1415"].forEach(tab => (t[tab] || []).forEach(s => {
+    const no = (s.label.match(/\d+/) || [""])[0];
+    s.qs.forEach(x => { const qn = x.k.split(" ")[0], e = map[`${t.name}|${no}|${qn}`]; if (e) x.en = e; });
+  })));
+  window.V2SETS.EN_MAP = map;
+})();

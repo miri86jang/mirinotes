@@ -3,7 +3,9 @@
    - 세트 카드는 원본 카드 복사본(새 id) + aud = 원본 → v1의 음성 연결(alias)로 Gemini 음성 그대로
    - v1 원본 카드는 숨은 일차(n=999)에 그대로 둠 (음성 연결에 필요) */
 (function () {
-  const TABS = [["basic", "기본 Set"], ["rp", "롤플레이"], ["f1415", "14·15번 Set"]];
+  const TABS = [["basic", "기본"], ["rp", "롤플레이"], ["f1415", "14·15번"]];
+  /* 카드 번호를 세트 순서와 상관없이 고정 (질문 Gemini 음성이 번호에 묶이므로) */
+  const CODE = { "음악": "mu", "집": "ho", "집에서 휴가": "va", "음식": "fo", "날씨": "we", "명절": "hd", "지형": "ge", "가구": "fu", "건강": "he", "국내여행": "dt", "해외여행": "ot", "미용실": "hs", "기술": "te", "인터넷": "in", "은행": "ba", "치과": "de", "업무환경": "wp", "음식점": "re", "예약": "ap", "호텔": "ht", "패션": "fa", "재활용": "rc", "산업": "id", "모임": "ga", "교통": "tr", "여가시간": "ft", "가족·친구": "ff", "카페": "ca", "영화": "mv", "해변": "be" };
   const V2 = window.V2 = { TABS, days: [], byTopic: {}, pend: [] };
   V2.build = function (V1) {
     const ALL = {};
@@ -21,7 +23,9 @@
           day.groups.push({ topic: x.k, cards: [], pending: { title: "🆕 " + (x.pend || ("카드 없음: " + x.id)), ask: ["새 카드를 v1 미리노트에 넣으면 여기에 자동으로 나타나요."] } });
           return;
         }
-        const c = copy(ALL[x.id], `v2-${n}-${j}-${x.id}`, { v2ops: x.ops || null, v2k: x.k });
+        const no = (s.label.match(/\d+/) || ["0"])[0], code = CODE[t.name] || ("t" + T.indexOf(t));
+        const c = copy(ALL[x.id], `v2-${code}-${tab === "basic" ? "b" : "f"}${no}-q${j + 1}`, { v2ops: x.ops || null, v2k: x.k });
+        if (x.en) { c.v2origQ = c.q; c.q = x.en; }   // 세트 자리 질문 = 강의안 사진 질문
         delete c.ts; delete c.tslot; delete c.tl;
         day.groups.push({ topic: x.k, cards: [c] });
       });
@@ -38,7 +42,7 @@
         const name = g.topic.replace(/^Set\s*\d+\s*·\s*/, "").replace(/⭐/g, "").replace(/\s+/g, " ").trim();
         const star = st5.includes(no) ? 5 : 0;
         const day = { n, tab: "rp", topic: name, icon: "🎭", star, set: "Set " + no, title: `🎭 ${name} · Set ${no}`, short: `롤플레이 ${name}`, full: true, groups: [] };
-        day.groups.push({ topic: "롤플레이 Q11 → Q12 → Q13", cards: g.cards.map(o => { const c = copy(o, `v2-${n}-${o.id}`); if (c.ts) c.ts = `v2-${n}-${c.ts}`; return c; }) });
+        day.groups.push({ topic: "롤플레이 Q11 → Q12 → Q13", cards: g.cards.map(o => { const c = copy(o, `v2-rp${no}-${o.id}`); if (c.ts) c.ts = `v2-rp${no}-${c.ts}`; return c; }) });
         out.push(day);
       });
     }

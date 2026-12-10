@@ -11,10 +11,10 @@
     const d = dayOf(typeof curN === "number" ? curN : cur()) || VD()[0];
     const tab = d.tab, topics = [];
     VD().filter(x => x.tab === tab).forEach(x => { if (!topics.some(t => t.topic === x.topic)) topics.push(x); });
-    const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab${k === tab ? " on" : ""}" data-day="${f.n}">${label}</button>` : ""; }).join("");
+    const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab${k === tab && typeof curN === "number" ? " on" : ""}" data-day="${f.n}">${label}</button>` : ""; }).join("");
     const tps = topics.map(t => `<button class="day v2tp${t.topic === d.topic ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.n}">${t.tab === "rp" ? "" : t.icon + " "}${E(t.topic)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
     const sets = VD().filter(x => x.tab === tab && x.topic === d.topic).map(x => `<button class="day v2set${x.n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${x.n}">${E(x.set)}</button>`).join("");
-    $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}</div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
+    $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
     requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
   };
   const lab = document.querySelector("#railrow .raillab"); if (lab) lab.remove();
@@ -52,9 +52,11 @@
         const bar = document.createElement("div"); bar.className = "v2bar";
         const s5 = ids(x => x.star >= 5 && x.full), s3 = ids(x => x.star >= 3 && x.full);
         bar.innerHTML = `<p class="v2crumb">${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span></p>
-          <p class="v2pl"><button type="button" class="b sm hwpl" data-hwpl="${s5.join(",")}" data-kind="all" data-label="🌙 ★5 빈출듣기" data-state="0" title="★5 주제 세트 전부 이어서">🌙 ★5 빈출듣기</button><button type="button" class="b sm hwpl" data-hwpl="${s3.join(",")}" data-kind="all" data-label="🌙 ★3 이상 빈출듣기" data-state="0" title="★3 이상 주제 세트 전부 이어서">🌙 ★3 이상 빈출듣기</button></p>`;
+          <p class="v2pl"><button type="button" class="b sm hwpl" data-hwpl="${ids(x => x.n === n).join(",")}" data-kind="all" data-wq="1" data-label="이 세트 듣기" data-state="0" title="이 세트 질문 → 답변 이어서 듣기">이 세트 듣기</button><button type="button" class="b sm hwpl" data-hwpl="${s5.join(",")}" data-kind="all" data-wq="1" data-label="★5 빈출듣기" data-state="0" title="★5 주제 세트 전부 질문 → 답변 이어서">★5 빈출듣기</button><button type="button" class="b sm hwpl" data-hwpl="${s3.join(",")}" data-kind="all" data-wq="1" data-label="★3 이상 빈출듣기" data-state="0" title="★3 이상 주제 세트 전부 질문 → 답변 이어서">★3 이상 빈출듣기</button></p>`;
         const h = document.querySelector("#main .dayhead"); if (h) h.after(bar);
-        const sb = document.querySelector("#main .hwbar [data-label='🌙 전체듣기']"); if (sb) { sb.dataset.label = "🌙 이 세트 듣기"; sb.textContent = "🌙 이 세트 듣기"; }
+        const hb = document.querySelector("#main .hwbar"); if (hb) hb.remove();
+        document.querySelectorAll("#main .ofill").forEach(x => { if (!V2.fillHTML) V2.fillHTML = x.innerHTML; });
+        document.querySelectorAll("#main .omist, #main .omsyn").forEach(x => x.remove());
         document.title = `${d.short} · Miri Notes 2`;
       }
       if (typeof paintChip === "function") paintChip();
@@ -102,6 +104,19 @@
     document.addEventListener("mousedown", e => { const r = e.button === 0 && e.target.closest && e.target.closest("#rail .v2r"); if (r && r.scrollWidth > r.clientWidth) dr = { r, x: e.clientX, s: r.scrollLeft, moved: false }; });
     document.addEventListener("mousemove", e => { if (!dr) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 5) dr.moved = true; if (dr.moved) { dr.r.scrollLeft = dr.s - dx; dr.r.classList.add("drag"); } });
     document.addEventListener("mouseup", () => { if (dr && dr.moved) { const r = dr.r; const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; r.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => r.removeEventListener("click", stop, { capture: true }), 0); r.classList.remove("drag"); } dr = null; }); }
+
+  /* ===== 🗣 FILLER 연습 (v1 'Filler 표현' 박스를 탭 한 화면으로) ===== */
+  V2.showFill = function () {
+    try { hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup(); } catch (e) {}
+    renderRail("fill");
+    const body = V2.fillHTML ? V2.fillHTML.replace(/<summary>[\s\S]*?<\/summary>/, "") : "<p>Filler 표현을 불러오지 못했어요. 세트 화면을 한 번 연 뒤 다시 눌러 주세요.</p>";
+    $("#main").innerHTML = `<section class="dayhead"><div><h2>🗣 FILLER 연습</h2><p class="goal">막힐 때 쓰는 표현이에요. 표현을 누르면 소리로 들려줘요.</p></div></section><article class="card v2fill">${body}</article>`;
+    window.scrollTo(0, 0); try { if (typeof paintChip === "function") paintChip(); } catch (e) {}
+  };
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-v2fill]"); if (b) { e.preventDefault(); V2.showFill(); return; }
+    const o = e.target.closest && e.target.closest(".v2fill .ok"); if (o && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(o.textContent.replace(/[…—].*$/, "").trim()); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  });
 
   /* 처음 화면 다시 그리기 (위 덮어쓰기 반영) */
   try { const n = cur(); renderDay(dayOf(n) ? n : VD()[0].n, true); } catch (e) { console.warn(e); }

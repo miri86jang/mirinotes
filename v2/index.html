@@ -1,29 +1,46 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Miri Notes 2 (OPIc Set)</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="../icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미리노트2"><meta name="theme-color" content="#162A45">
-<style>
-body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F4F6FA;color:#162A45;padding:24px 16px}
-h1{font-size:22px;margin:0 0 4px}.v{color:#7a8699;font-size:13px}.box{background:#fff;border-radius:12px;padding:16px;margin-top:16px;line-height:1.6;font-size:15px}
-.ok{color:#1a8a4a;font-weight:600}.err{color:#c0392b;font-weight:600}
-</style></head><body>
-<h1>Miri Notes 2 (OPIc Set)</h1><div class="v">v2.0.0 · 준비 중 — 세트 구성 작업 전</div>
-<div class="box" id="st">v1 카드 불러오는 중…</div>
+<style>body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F4F6FA;color:#162A45}#ld{padding:40px 16px;text-align:center;font-size:15px;line-height:1.7}#ld b{display:block;font-size:20px;margin-bottom:6px}</style>
+</head>
+<body>
+<div id="ld"><b>Miri Notes 2</b>v1 카드 불러오는 중…</div>
 <script>
-// v1(mirinotes) 카드 데이터를 그대로 읽어 옴 — v1을 고치면 v2에 자동 반영
-const V1 = '../index.html';
-async function loadV1(){
-  const html = await (await fetch(V1 + '?t=' + Date.now(), {cache:'no-store'})).text();
-  const line = html.split('\n').find(l => l.startsWith('const DAYS = '));
-  if(!line) throw new Error('v1에서 카드 데이터를 찾지 못함');
-  return JSON.parse(line.slice('const DAYS = '.length).replace(/;\s*$/, ''));
-}
-loadV1().then(days => {
-  let n = 0; days.forEach(d => (d.groups||[]).forEach(g => n += (g.cards||[]).length));
-  document.getElementById('st').innerHTML =
-    '<span class="ok">✓ v1 연동 확인</span><br>일차 ' + days.length + '개 · 카드 ' + n + '장을 v1에서 불러왔어요.';
-}).catch(e => { document.getElementById('st').innerHTML = '<span class="err">✗ 연동 실패</span><br>' + e.message; });
+/* 미리노트 v2 로더 v2.0.0
+   v1(../index.html)을 그대로 불러와서 일차 데이터만 세트 데이터(V2.build)로 바꿔 끼운다.
+   → 카드·Gemini 음성·녹음·전체화면 등 v1 기능은 v1을 고치면 v2에도 자동 반영 */
+(async function () {
+  const V = "2.0.0", T = Date.now();
+  const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 2</b>불러오기 실패: " + m + "<br><a href=\"../\">v1 미리노트 열기</a>"; };
+  try {
+    const r = await fetch("../index.html?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return fail("HTTP " + r.status);
+    let h = await r.text();
+    const rep = (a, b, all) => { if (!h.includes(a)) { console.warn("[v2] 패치 위치 없음:", a.slice(0, 60)); return; } h = all ? h.split(a).join(b) : h.replace(a, () => b); };
+    rep("<head>", '<head><base href="../">');
+    rep('<link rel="manifest" href="manifest.json">', '<link rel="manifest" href="v2/manifest.json">');
+    rep('content="OPIc 미리노트"', 'content="미리노트2"');
+    rep("<title>OPIc 미리노트</title>", "<title>Miri Notes 2 (OPIc Set)</title>");
+    rep('"opic13_day"', '"opic_v2_day"', true);
+    rep('"opic13_rd_"', '"opic_v2_rd_"', true);
+    rep("const ns=DAYS.map(x=>x.n)", "const ns=DAYS.filter(x=>!x.hid).map(x=>x.n)");
+    rep('"Day "+(d?d.n:1)', '(d?(d.short||d.title):"")');
+    rep("toast.innerHTML=`Day ${D.n}<small>", "toast.innerHTML=`${esc(D.short||\"\")}<small>");
+    const L = h.split("\n"), i = L.findIndex(x => x.startsWith("const DAYS = "));
+    if (i < 0) return fail("v1 카드 데이터(const DAYS)를 찾지 못함");
+    L[i] = "const DAYS = V2.build(" + L[i].slice("const DAYS = ".length).replace(/;\s*$/, "") + ");";
+    const s = L.findIndex(x => x.startsWith("<script>"));
+    L[s] = `<link rel="stylesheet" href="v2/v2.css?v=${V}&t=${T}"><script src="v2/sets.js?v=${V}&t=${T}"><\/script><script src="v2/v2.js?v=${V}&t=${T}"><\/script>\n` + L[s];
+    h = L.join("\n");
+    rep("<\/body>", `<script src="v2/v2post.js?v=${V}&t=${T}"><\/script>\n<\/body>`);
+    document.open(); document.write(h); document.close();
+  } catch (e) { fail(e.message); }
+})();
 </script>
-</body></html>
+</body>
+</html>

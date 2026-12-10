@@ -1,0 +1,50 @@
+/* 미리노트 v2 — v1 카드(DAYS)로 세트형 DAYS를 만든다. v1 스크립트보다 먼저 실행됨.
+   - 세트 하나 = v2의 '일차' 하나 (좌우 스와이프 = 세트 이동, 위아래 = 세트 안 카드)
+   - 세트 카드는 원본 카드 복사본(새 id) + aud = 원본 → v1의 음성 연결(alias)로 Gemini 음성 그대로
+   - v1 원본 카드는 숨은 일차(n=999)에 그대로 둠 (음성 연결에 필요) */
+(function () {
+  const TABS = [["basic", "기본 Set"], ["rp", "롤플레이"], ["f1415", "14·15번 Set"]];
+  const V2 = window.V2 = { TABS, days: [], byTopic: {}, pend: [] };
+  V2.build = function (V1) {
+    const ALL = {};
+    V1.forEach(d => (d.groups || []).forEach(g => (g.cards || []).forEach(c => { ALL[c.id] = c; })));
+    const root = id => { let c = ALL[id], k = 0; while (c && c.aud && ALL[c.aud] && k++ < 6) c = ALL[c.aud]; return c ? c.id : id; };
+    const copy = (o, nid, extra) => { const c = JSON.parse(JSON.stringify(o)); c.id = nid; c.aud = root(o.id); c.v2orig = o.id; delete c.same; return Object.assign(c, extra || {}); };
+    const out = []; let n = 0;
+    const T = (window.V2SETS && V2SETS.T) || [];
+    ["basic", "f1415"].forEach(tab => T.forEach(t => (t[tab] || []).forEach(s => {
+      n++; let full = true;
+      const day = { n, tab, topic: t.name, icon: t.icon, star: t.star, set: s.label, title: `${t.icon} ${t.name} · ${s.label}`, short: `${t.name} ${s.label}`, groups: [] };
+      s.qs.forEach((x, j) => {
+        if (!x.id || !ALL[x.id]) {
+          full = false; V2.pend.push({ n, k: x.k, name: x.pend || x.id });
+          day.groups.push({ topic: x.k, cards: [], pending: { title: "🆕 " + (x.pend || ("카드 없음: " + x.id)), ask: ["새 카드를 v1 미리노트에 넣으면 여기에 자동으로 나타나요."] } });
+          return;
+        }
+        const c = copy(ALL[x.id], `v2-${n}-${j}-${x.id}`, { v2ops: x.ops || null, v2k: x.k });
+        delete c.ts; delete c.tslot; delete c.tl;
+        day.groups.push({ topic: x.k, cards: [c] });
+      });
+      day.full = full; out.push(day);
+    })));
+    /* 롤플레이: v1 Day14 세트 */
+    const d14 = V1.find(d => d.n === 14);
+    if (d14) {
+      const st5 = (V2SETS && V2SETS.RP_STAR5) || [];
+      const sets = d14.groups.filter(g => (g.cards || []).length).map(g => ({ g, no: +((g.topic.match(/Set\s*(\d+)/) || [])[1] || 99) }));
+      const ordered = st5.map(k => sets.find(s => s.no === k)).filter(Boolean).concat(sets.filter(s => !st5.includes(s.no)));
+      ordered.forEach(({ g, no }) => {
+        n++;
+        const name = g.topic.replace(/^Set\s*\d+\s*·\s*/, "").replace(/⭐/g, "").replace(/\s+/g, " ").trim();
+        const star = st5.includes(no) ? 5 : 0;
+        const day = { n, tab: "rp", topic: name, icon: "🎭", star, set: "Set " + no, title: `🎭 ${name} · Set ${no}`, short: `롤플레이 ${name}`, full: true, groups: [] };
+        day.groups.push({ topic: "롤플레이 Q11 → Q12 → Q13", cards: g.cards.map(o => { const c = copy(o, `v2-${n}-${o.id}`); if (c.ts) c.ts = `v2-${n}-${c.ts}`; return c; }) });
+        out.push(day);
+      });
+    }
+    out.forEach(d => { (V2.byTopic[d.tab + "|" + d.topic] = V2.byTopic[d.tab + "|" + d.topic] || []).push(d.n); });
+    V2.days = out.slice();
+    out.push({ n: 999, hid: 1, title: "v1 원본", groups: V1.flatMap(d => d.groups || []).filter(g => (g.cards || []).length).map(g => ({ topic: g.topic, cards: g.cards })) });
+    return out;
+  };
+})();

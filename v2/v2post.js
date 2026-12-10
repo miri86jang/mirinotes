@@ -15,6 +15,7 @@
     const tps = topics.map(t => `<button class="day v2tp${t.topic === d.topic ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.n}">${t.tab === "rp" ? "" : t.icon + " "}${E(t.topic)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
     const sets = VD().filter(x => x.tab === tab && x.topic === d.topic).map(x => `<button class="day v2set${x.n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${x.n}">${E(x.set)}</button>`).join("");
     $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}</div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
+    requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
   };
   const lab = document.querySelector("#railrow .raillab"); if (lab) lab.remove();
 

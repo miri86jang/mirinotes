@@ -14,8 +14,7 @@
   V2.hwLangBtn = () => `<button type="button" class="b sm v2lang${LANG === "en" ? " on" : ""}" data-ul="v2lang" title="흐름: En(키워드) ↔ Ko(한글 흐름)">${LANG === "en" ? "En" : "Ko"}</button>`;
   V2.hwFlow = (c, ko) => {
     const K = window.V2KW || {}, kw = (c.v2slot && K[c.v2slot]) || K[c.v2orig] || K[c.aud] || "";
-    const label = String(c.tag || "").replace(/^(\S+) · /, "$1. ");
-    const en = kw ? `<div class="v2kw"><b>${E(label)}:</b> ${E(kw)}</div>` : "";
+    const en = kw ? `<div class="v2kw">${E(kw)}</div>` : "";
     paintLang();
     return `<div class="v2flow">${en ? `<div class="v2f-en">${en}</div>` : ""}<div class="v2f-ko${en ? "" : " solo"}">${ko || ""}</div></div>`;
   };

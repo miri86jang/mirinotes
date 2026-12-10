@@ -20783,5 +20783,70 @@
   "voice": "Leda",
   "at": 1796874572250,
   "ps": 1
+ },
+ "rp12-show#u": {
+  "h": "di73cm",
+  "f": {
+   "e0": "rp12-show-u-di73cm-e0.mp3",
+   "e1": "rp12-show-u-di73cm-e1.mp3",
+   "e2": "rp12-show-u-di73cm-e2.mp3",
+   "e3": "rp12-show-u-di73cm-e3.mp3",
+   "e4": "rp12-show-u-di73cm-e4.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796874617181,
+  "ps": 1
+ },
+ "rp12-pickup#u": {
+  "h": "5e9bz3",
+  "f": {
+   "e0": "rp12-pickup-u-5e9bz3-e0.mp3",
+   "e1": "rp12-pickup-u-5e9bz3-e1.mp3",
+   "e2": "rp12-pickup-u-5e9bz3-e2.mp3",
+   "e3": "rp12-pickup-u-5e9bz3-e3.mp3",
+   "e4": "rp12-pickup-u-5e9bz3-e4.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796874617181,
+  "ps": 1
+ },
+ "rp12-closed#u": {
+  "h": "1mmog3i",
+  "f": {
+   "e0": "rp12-closed-u-1mmog3i-e0.mp3",
+   "e1": "rp12-closed-u-1mmog3i-e1.mp3",
+   "e2": "rp12-closed-u-1mmog3i-e2.mp3",
+   "e3": "rp12-closed-u-1mmog3i-e3.mp3",
+   "e4": "rp12-closed-u-1mmog3i-e4.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796874617181,
+  "ps": 1
+ },
+ "rp12-weekend#u": {
+  "h": "1oal5kq",
+  "f": {
+   "e0": "rp12-weekend-u-1oal5kq-e0.mp3",
+   "e1": "rp12-weekend-u-1oal5kq-e1.mp3",
+   "e2": "rp12-weekend-u-1oal5kq-e2.mp3",
+   "e3": "rp12-weekend-u-1oal5kq-e3.mp3",
+   "e4": "rp12-weekend-u-1oal5kq-e4.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796874617181,
+  "ps": 1
+ },
+ "rp12-prep#u": {
+  "h": "1i2nnn6",
+  "f": {
+   "e0": "rp12-prep-u-1i2nnn6-e0.mp3",
+   "e1": "rp12-prep-u-1i2nnn6-e1.mp3",
+   "e2": "rp12-prep-u-1i2nnn6-e2.mp3",
+   "e3": "rp12-prep-u-1i2nnn6-e3.mp3",
+   "e4": "rp12-prep-u-1i2nnn6-e4.mp3"
+  },
+  "voice": "Leda",
+  "at": 1796874617181,
+  "ps": 1
  }
 }

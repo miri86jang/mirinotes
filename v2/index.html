@@ -15,7 +15,7 @@
    v1(../index.html)을 그대로 불러와서 일차 데이터만 세트 데이터(V2.build)로 바꿔 끼운다.
    → 카드·Gemini 음성·녹음·전체화면 등 v1 기능은 v1을 고치면 v2에도 자동 반영 */
 (async function () {
-  const V = "2.0.5", T = Date.now();
+  const V = "2.0.6", T = Date.now();
   const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 2</b>불러오기 실패: " + m + "<br><a href=\"../\">v1 미리노트 열기</a>"; };
   try {
     const r = await fetch("../index.html?t=" + Date.now(), { cache: "no-store" });
@@ -36,12 +36,16 @@
     // 밤 음성 만들기: v2에서는 '세트용 새 질문'의 질문 음성만 (답변 음성은 v1 원본 그대로 연결)
     rep("const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud);", "const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud), vq = Object.values(CARDS).filter(c => c.v2origQ && c.q && !QV.has(c.id));");
     rep("q: cs.filter(c => c.q && !QV.has(c.id)).map(c => c.id),", "q: cs.filter(c => c.q && !QV.has(c.id)).map(c => c.id).concat(vq.map(c => c.id)),");
+    // (2.0.6) 전체듣기 창: 🔤 첫글자 버튼 → En/Ko 흐름 버튼, 흐름 = En(카드별 키워드) / Ko(기존 한글 흐름), 메모는 숨김
+    rep('<button type="button" class="b sm hwfirst${HWFIRST?" on":""}" data-ul="first" aria-pressed="${HWFIRST}" title="첫 글자만 보기">🔤 첫글자</button>', '${V2.hwLangBtn()}');
+    rep('${(!c.ko&&!c.kw)?"":(fsOn()?fsHead(c):(c.ko?`<div class="hwx-flow"><span class="rd-flow-t">흐름</span>${koHTML(c.ko)}</div>`:""))}', '${V2.hwFlow(c,(!c.ko&&!c.kw)?"":(fsOn()?fsHead(c):(c.ko?`<div class="hwx-flow"><span class="rd-flow-t">흐름</span>${koHTML(c.ko)}</div>`:"")))}');
+    rep('try{ HWFIRST=localStorage.getItem("opic_hw_first")==="1"; }catch(e){}', '');   // 첫글자 모드는 v2에서 안 씀
     h = h.replace(/<small id="ver">v[\d.]+</, `<small id="ver" title="카드 데이터는 v1 미리노트">v${V}<`);   // 화면 위 버전 = v2 버전
     const L = h.split("\n"), i = L.findIndex(x => x.startsWith("const DAYS = "));
     if (i < 0) return fail("v1 카드 데이터(const DAYS)를 찾지 못함");
     L[i] = "const DAYS = V2.build(" + L[i].slice("const DAYS = ".length).replace(/;\s*$/, "") + ");";
     const s = L.findIndex(x => x.startsWith("<script>"));
-    L[s] = `<link rel="stylesheet" href="v2/v2.css?v=${V}&t=${T}"><script src="v2/sets.js?v=${V}&t=${T}"><\/script><script src="v2/v2.js?v=${V}&t=${T}"><\/script>\n` + L[s];
+    L[s] = `<link rel="stylesheet" href="v2/v2.css?v=${V}&t=${T}"><script src="v2/sets.js?v=${V}&t=${T}"><\/script><script src="v2/kw.js?v=${V}&t=${T}"><\/script><script src="v2/v2.js?v=${V}&t=${T}"><\/script>\n` + L[s];
     h = L.join("\n");
     rep("<\/body>", `<script src="v2/v2post.js?v=${V}&t=${T}"><\/script>\n<\/body>`);
     document.open(); document.write(h); document.close();

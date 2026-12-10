@@ -39,3 +39,15 @@
 .v2fill li{margin:4px 0}
 .v2fill .ok{display:inline-block;margin:2px 0;padding:1px 7px;border-radius:7px;background:#E8F5EE;color:#11633C;font-weight:700;cursor:pointer}
 .v2fill .fillh{margin:14px 0 4px;font-weight:800}
+
+/* (2.0.6) 전체듣기 흐름 En(키워드)/Ko(한글) — 메모는 숨김 */
+.hwx .kfold{display:none!important}
+.v2f-en{display:none}
+.v2en .v2f-en{display:block}
+.v2en .v2f-ko:not(.solo){display:none}
+.v2en .hwx-tag{display:none}
+.v2kw{margin:0 0 10px;font-size:30px;line-height:1.35;font-weight:800;color:var(--ink,#111);max-height:40vh;overflow:auto;word-break:keep-all}
+.v2kw b{color:#2457C5}
+.hwx-top .v2lang{min-width:46px;font-weight:800}
+.hwx-top .v2lang.on{background:#E8F0FF;border-color:#9DB4E8}
+@media (prefers-color-scheme:dark){.v2kw{color:#F2F4F8}.v2kw b{color:#8FB4FF}}

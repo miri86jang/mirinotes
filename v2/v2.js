@@ -7,6 +7,20 @@
   /* 카드 번호를 세트 순서와 상관없이 고정 (질문 Gemini 음성이 번호에 묶이므로) */
   const CODE = { "음악": "mu", "집": "ho", "집에서 휴가": "va", "음식": "fo", "날씨": "we", "명절": "hd", "지형": "ge", "가구": "fu", "건강": "he", "국내여행": "dt", "해외여행": "ot", "미용실": "hs", "기술": "te", "인터넷": "in", "은행": "ba", "치과": "de", "업무환경": "wp", "음식점": "re", "예약": "ap", "호텔": "ht", "패션": "fa", "재활용": "rc", "산업": "id", "모임": "ga", "교통": "tr", "여가시간": "ft", "가족·친구": "ff", "카페": "ca", "영화": "mv", "해변": "be" };
   const V2 = window.V2 = { TABS, days: [], byTopic: {}, pend: [] };
+  /* (2.0.6) 전체듣기 흐름: En = 카드별 키워드(v2/kw.js) · Ko = 기존 한글 흐름. 버튼으로 바꾸고 기억함 (기본 En) */
+  const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  let LANG = "en"; try { if (localStorage.getItem("opic_v2_flow") === "ko") LANG = "ko"; } catch (e) {}
+  const paintLang = () => { document.documentElement.classList.toggle("v2en", LANG === "en"); document.querySelectorAll("[data-ul='v2lang']").forEach(b => { b.textContent = LANG === "en" ? "En" : "Ko"; b.classList.toggle("on", LANG === "en"); }); };
+  V2.hwLangBtn = () => `<button type="button" class="b sm v2lang${LANG === "en" ? " on" : ""}" data-ul="v2lang" title="흐름: En(키워드) ↔ Ko(한글 흐름)">${LANG === "en" ? "En" : "Ko"}</button>`;
+  V2.hwFlow = (c, ko) => {
+    const K = window.V2KW || {}, kw = (c.v2slot && K[c.v2slot]) || K[c.v2orig] || K[c.aud] || "";
+    const label = String(c.tag || "").replace(/^(\S+) · /, "$1. ");
+    const en = kw ? `<div class="v2kw"><b>${E(label)}:</b> ${E(kw)}</div>` : "";
+    paintLang();
+    return `<div class="v2flow">${en ? `<div class="v2f-en">${en}</div>` : ""}<div class="v2f-ko${en ? "" : " solo"}">${ko || ""}</div></div>`;
+  };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ul='v2lang']"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    LANG = LANG === "en" ? "ko" : "en"; try { localStorage.setItem("opic_v2_flow", LANG); } catch (er) {} paintLang(); }, true);
   V2.build = function (V1) {
     const ALL = {};
     V1.forEach(d => (d.groups || []).forEach(g => (g.cards || []).forEach(c => { ALL[c.id] = c; })));
@@ -24,7 +38,7 @@
           return;
         }
         const no = (s.label.match(/\d+/) || ["0"])[0], code = CODE[t.name] || ("t" + T.indexOf(t));
-        const c = copy(ALL[x.id], `v2-${code}-${tab === "basic" ? "b" : "f"}${no}-q${j + 1}`, { v2ops: x.ops || null, v2k: x.k });
+        const c = copy(ALL[x.id], `v2-${code}-${tab === "basic" ? "b" : "f"}${no}-q${j + 1}`, { v2ops: x.ops || null, v2k: x.k, v2slot: `${t.name}|${no}|${x.k.split(" ")[0]}` });
         if (x.en) { c.v2origQ = c.q; c.q = x.en; }   // 세트 자리 질문 = 강의안 사진 질문
         delete c.ts; delete c.tslot; delete c.tl;
         day.groups.push({ topic: x.k, cards: [c] });

@@ -45,7 +45,7 @@
 .v2f-en{display:none}
 .v2en .v2f-en{display:block}
 .v2en .v2f-ko:not(.solo){display:none}
-.v2kw{margin:0 0 10px;font-size:16px;line-height:1.5;font-weight:800;color:var(--ink,#111);max-height:40vh;overflow:auto;word-break:keep-all}
+.v2kw{margin:0 0 10px;font-size:20px;line-height:1.5;font-weight:800;color:var(--ink,#111);max-height:40vh;overflow:auto;word-break:keep-all}
 .hwx-top .v2lang{min-width:46px;font-weight:800}
 .hwx-top .v2lang.on{background:#E8F0FF;border-color:#9DB4E8}
 @media (prefers-color-scheme:dark){.v2kw{color:#F2F4F8}}

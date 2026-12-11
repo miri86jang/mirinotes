@@ -43,6 +43,7 @@ window.V2KW = {
     "d8-g1": "geography - unique / peninsula, water on three sides - coastline, beaches / islands - Jeju / a lot of mountains - hiking / rivers - Han River / cycling, hang out / geographical diversity - best thing",
     "d8-g2": "4 seasons - spring picnics / summer beach, water park / fall favorite, hiking (autumn leaves) / winter sports / best things living in Korea",
     "d8-g3": "kid - Haeundae with family / go-to vacation spot / lively atmosphere - hotels, cafés, restaurants / breathtaking ocean view / swimming, sandcastles / now - stroll, soak up the vibe / special place - favorite beach",
+    "d3-b4": "late Sept - Haeundae, husband & son / peak season over - cool, not crowded / nice spot - let him run around / sandcastles - a good hour / dipped our feet - chilly, kept giggling / late afternoon - seafood + hot ramyeon / sunset walk - orange sky / wrap up the day - tired but refreshing",
     "d3-b2": "4-day trip - Haeundae with family / KTX to Busan, hotel / seafood restaurant / stroll in the park, sunset / Blueline Park, local delicacies / packed up, headed home / refreshing, quality time",
     "d8-g7": "neighbor - the US (closest ally) / Americans - open & friendly, small talk / speak their minds / Koreans - reserved, polite / traditions - family holidays / Thanksgiving vs Chuseok / meaning is similar / value family & togetherness",
     "d8-g4": "transportation - faster, convenient, expensive / young - train to Busan, 6 hours / now - KTX, SRT, 2-3 hours / saves time / downside - fares up (inflation) / rather save time",

@@ -42,7 +42,7 @@
     const body = paras(c.v2base).map(idx => `<p class="para">${idx.map(i => r.rows[i] ? row(r.rows[i]) : "").join(" ")}</p>`).join("");
     const gem = GEM.has(c.id) || (c.v2voice && GEM.has(c.v2voice));
     const head = `<p class="v2memo">✏️ 이 세트용으로 바꿔 말하기 · <s>취소선</s> 빼기 · <b>파란 글씨</b> 대신 말하기 · 🔊 듣기는 바뀐 문장으로${gem ? " (Gemini ✓)" : " · Gemini 음성은 ✨ Gem 또는 🌙 밤에 만들기"}${r.warn || ss.length !== r.sents.length ? ` · <em>⚠️ v1 문장이 바뀌어 메모 위치 확인 필요</em>` : ""}</p>`;
-    return head + body;
+    return head + (typeof ppBox === "function" ? ppBox(body) : body);
   };
   /* 같은 메모를 쓰는 다른 세트 카드(v2voice)는 첫 카드의 Gemini 음성을 같이 씀 */
   if (window.GEM) {

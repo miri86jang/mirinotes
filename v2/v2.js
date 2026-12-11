@@ -28,6 +28,7 @@
     const ss = SENT(text), rows = ss.map((t, i) => ({ i, t, pre: [], x: false, to: [], post: [] }));
     let warn = 0;
     (ops || []).forEach(o => {
+      if (o.up) return;   // 형광펜 추가용 (문장 아님)
       const i = o.at != null ? o.at : o.before != null ? o.before : o.after, r = rows[i]; if (!r) { warn++; return; }
       if (o.m && !r.t.replace(/\s+/g, " ").startsWith(o.m)) warn++;
       if (o.add != null) { (o.before != null ? r.pre : r.post).push(o.add); return; }
@@ -75,6 +76,7 @@
         if (x.ops) {   // (2.1.0) 메모 반영 문장이 이 카드의 스크립트 → 음성·녹음 채점·학습도 바뀐 문장으로 (화면은 원문 + 취소선·파란 글씨)
           const r = V2.applyOps(c.text, x.ops, c.kr);
           c.v2base = c.text; c.text = r.text; c.kr = r.kr; delete c.pb;
+          x.ops.forEach(o => { if (o.up) c.up = (c.up || []).concat(o.up); });   // 세트용 형광펜
           const vk = c.v2orig + "|" + r.text; if (VOICE[vk]) c.v2voice = VOICE[vk]; else VOICE[vk] = c.id;   // 같은 메모를 쓰는 다른 세트 카드는 음성 하나를 같이 씀
         }
         delete c.ts; delete c.tslot; delete c.tl;

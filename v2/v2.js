@@ -12,6 +12,13 @@
   let LANG = "en"; try { if (localStorage.getItem("opic_v2_flow") === "ko") LANG = "ko"; } catch (e) {}
   const paintLang = () => { document.documentElement.classList.toggle("v2en", LANG === "en"); document.querySelectorAll("[data-ul='v2lang']").forEach(b => { b.textContent = LANG === "en" ? "En" : "Ko"; b.classList.toggle("on", LANG === "en"); }); };
   V2.hwLangBtn = () => `<button type="button" class="b sm v2lang${LANG === "en" ? " on" : ""}" data-ul="v2lang" title="흐름: En(키워드) ↔ Ko(한글 흐름)">${LANG === "en" ? "En" : "Ko"}</button>`;
+  /* (2.1.7) 전체듣기 '첫문장' 버튼: 누르면 스크립트에서 첫 문장(MP)만 보이기 · 소리는 그대로 · 기억함 */
+  let ONE = false; try { ONE = localStorage.getItem("opic_v2_first") === "1"; } catch (e) {}
+  const paintOne = () => { document.documentElement.classList.toggle("v2one", ONE); document.querySelectorAll("[data-ul='v2one']").forEach(b => { b.classList.toggle("on", ONE); b.setAttribute("aria-pressed", String(ONE)); }); };
+  V2.hwFirstBtn = () => { setTimeout(paintOne, 0); return `<button type="button" class="b sm v2one${ONE ? " on" : ""}" data-ul="v2one" aria-pressed="${ONE}" title="스크립트에서 첫 문장만 보기 (소리는 그대로)">첫문장</button>`; };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ul='v2one']"); if (!b) return; e.stopPropagation(); e.preventDefault();
+    ONE = !ONE; try { localStorage.setItem("opic_v2_first", ONE ? "1" : "0"); } catch (er) {} paintOne(); }, true);
+  paintOne();
   V2.flowH = () => { const f = document.querySelector("#upl .v2flow"); return f ? f.offsetHeight : 0; };
   V2.hwFlow = (c, ko) => {
     const K = window.V2KW || {}, kw = (c.v2slot && K[c.v2slot]) || K[c.v2orig] || K[c.aud] || "";

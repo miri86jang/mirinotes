@@ -70,6 +70,15 @@
       { at: 4, m: "On top of that", to: "In front of it, there was the deep blue ocean with clear water and calm waves." },
       { after: 4, add: "Off to the side, you could see a small green island covered in pine trees." },
       { up: ["breathtaking coastal scenery", "a small green island covered in pine trees"] }],
+    b2_geo: [   // 지형 세트용: 4일 부산 여행에 지형(산·바다·절벽) 넣기, Q2(어린 시절 해운대)와 안 겹치게 (2026-12-11)
+      { at: 0, m: "I'd like to tell", to: "I'd like to tell you about a four-day trip to Busan with my family last summer." },
+      { after: 1, add: "Busan is a coastal city, so the mountains run right down to the sea." },
+      { at: 3, m: "After settling in", x: 1 },
+      { at: 4, m: "The next day", to: "The next day, we walked along a coastal trail in a nearby park." },
+      { at: 5, m: "Later in the evening", to: "Later in the evening, we watched the sunset over the ocean, and it was absolutely stunning." },
+      { at: 6, m: "Moving on", to: "Moving on to the next day, we rode a small train along the coast at Blueline Park." },
+      { after: 6, add: "On one side, there were rocky cliffs, and the waves crashed against the rocks below. On the other side, the ocean stretched out as far as the eye could see." },
+      { upOnly: ["unforgettable getaway", "the mountains run right down to the sea", "the waves crashed against the rocks", "as far as the eye could see", "quality time"] }],
     mv3_memo: [{ before: 0, add: "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland." }]
   };
   const P = {   // 🆕 준비 중 (v1에 카드가 생기면 id를 채우면 됨)
@@ -116,8 +125,8 @@
       f1415: [S("Set 3", [q("Q14 [Adv] 휴일 종류와 휴일에 사람들이 하는 일 (Q1과 동일)", "d11-h1"), q("Q15 [Adv] 휴일 관련 사람들의 우려·걱정", "d11-g6")])] },
     { name: "지형", icon: "⛰", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Int] 사람들의 보편적인 야외 활동 (날씨 응용)", "d8-g2"), q("Q3 [Adv] 어렸을 때 지형 관련 추억 (해변)", "d8-g3", OP.g3_geo)]),
-      S("Set 2", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변 묘사)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2")]),
-      S("Set 3", [q("Q1 [Int] 이웃 국가의 국민 성향과 전통", "d8-g7"), q("Q2 [Int] 시간이 날 때 하는 활동 (날씨)", "d8-g2"), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2")]),
+      S("Set 2", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변 묘사)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2", OP.b2_geo)]),
+      S("Set 3", [q("Q1 [Int] 이웃 국가의 국민 성향과 전통", "d8-g7"), q("Q2 [Int] 시간이 날 때 하는 활동 (날씨)", "d8-g2"), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2", OP.b2_geo)]),
       S("Set 4", [q("Q1 [Int] 이웃 국가의 국민 성향과 전통", "d8-g7"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 지난 10년간 겪은 변화 (교통)", "d8-g4")])],
       f1415: [S("Set 5", [q("Q14 [Adv] 다른 국가와의 관계 변화", "d8-g5"), q("Q15 [Adv] 이웃 국가와의 역사적 사건과 파장", "d8-g6")])] },
     { name: "가구", icon: "🪑", star: 3, basic: [

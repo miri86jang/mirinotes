@@ -70,13 +70,12 @@
       { at: 4, m: "On top of that", to: "In front of it, there was the deep blue ocean with clear water and calm waves." },
       { after: 4, add: "Off to the side, you could see a small green island covered in pine trees." },
       { up: ["breathtaking coastal scenery", "a small green island covered in pine trees"] }],
-    b2_geo: [   // 지형 세트용 2차 변형: 하루 해운대 방문(d3-b2)에 지형 넣기 · 식당 빼기 (2026-12-11)
-      { after: 1, add: "Busan is a coastal city, so the mountains run right down to the sea." },
-      { at: 9, m: "By late afternoon", x: 1 },
-      { at: 10, m: "We ordered", x: 1 },
-      { at: 11, m: "Before heading back", to: "Before heading back, we walked along a coastal trail near the beach to catch the sunset." },
-      { after: 11, add: "On one side, there were rocky cliffs, and the waves crashed against the rocks below. On the other side, the ocean stretched out as far as the eye could see." },
-      { upOnly: ["the mountains run right down to the sea", "let our son run around", "kept giggling every time a wave hit his feet", "the waves crashed against the rocks", "as far as the eye could see"] }],
+    b2_geo: [   // 지형 세트용: 하루 해운대 방문(d3-b2)의 식당 문단만 해안 산책로로 바꾸기 (2026-12-11)
+      { at: 8, m: "By late afternoon", to: "By late afternoon, we went for a walk on a coastal trail at the end of the beach." },
+      { at: 9, m: "We had some", to: "On one side, there were rocky cliffs, and the waves crashed against the rocks below." },
+      { at: 10, m: "The air was", to: "On the other side, we could see green mountains right behind the city." },
+      { at: 11, m: "Nothing beats", x: 1 },
+      { upOnly: ["The peak season was over", "kept giggling every time a wave hit his feet", "the waves crashed against the rocks below", "green mountains right behind the city", "the perfect way to wrap up the day"] }],
     mv3_memo: [{ before: 0, add: "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland." }]
   };
   const P = {   // 🆕 준비 중 (v1에 카드가 생기면 id를 채우면 됨)

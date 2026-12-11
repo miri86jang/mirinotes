@@ -70,16 +70,13 @@
       { at: 4, m: "On top of that", to: "In front of it, there was the deep blue ocean with clear water and calm waves." },
       { after: 4, add: "Off to the side, you could see a small green island covered in pine trees." },
       { up: ["breathtaking coastal scenery", "a small green island covered in pine trees"] }],
-    b2_geo: [   // 지형 세트용: 4일 부산 여행에 지형(산·바다·절벽) 넣기, Q2(어린 시절 해운대)와 안 겹치게 (2026-12-11)
-      { at: 0, m: "I'd like to tell", to: "I'd like to tell you about a four-day trip to Busan with my family last summer." },
+    b2_geo: [   // 지형 세트용 2차 변형: 하루 해운대 방문(d3-b2)에 지형 넣기 · 식당 빼기 (2026-12-11)
       { after: 1, add: "Busan is a coastal city, so the mountains run right down to the sea." },
-      { at: 3, m: "After settling in", x: 1 },
-      { at: 4, m: "The next day", to: "The next day, we walked along a coastal trail in a nearby park." },
-      { at: 5, m: "Later in the evening", to: "Later in the evening, we watched the sunset over the ocean, and it was absolutely stunning." },
-      { at: 6, m: "Moving on", to: "Moving on to the next day, we rode a small train along the coast at Blueline Park." },
-      { after: 6, add: "On one side, there were rocky cliffs, and the waves crashed against the rocks below. On the other side, the ocean stretched out as far as the eye could see." },
-      { upOnly: ["unforgettable getaway", "the mountains run right down to the sea", "the waves crashed against the rocks", "as far as the eye could see", "quality time"] }],
-    g1_korea: [{ before: 0, add: "In Korea, people have all kinds of gatherings. For example, we get together with family on holidays like Chuseok. On weekends, a lot of people hang out with friends or family. These days, one of the most popular things to do is going to a night market." }],   // 모임 S1 Q1 '우리나라 모임' 버전 (2026-12-11)
+      { at: 9, m: "By late afternoon", x: 1 },
+      { at: 10, m: "We ordered", x: 1 },
+      { at: 11, m: "Before heading back", to: "Before heading back, we walked along a coastal trail near the beach to catch the sunset." },
+      { after: 11, add: "On one side, there were rocky cliffs, and the waves crashed against the rocks below. On the other side, the ocean stretched out as far as the eye could see." },
+      { upOnly: ["the mountains run right down to the sea", "let our son run around", "kept giggling every time a wave hit his feet", "the waves crashed against the rocks", "as far as the eye could see"] }],
     mv3_memo: [{ before: 0, add: "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland." }]
   };
   const P = {   // 🆕 준비 중 (v1에 카드가 생기면 id를 채우면 됨)
@@ -234,7 +231,7 @@
       S("Set 3", [q("Q1 [Int] 가장 좋아하는 영화 장르", "d2-mv1"), q("Q2 [Adv] 최근 영화관에 가서 전후로 했던 일", "d2-mv2"), q("Q3 [Adv] 좋아하는 배우에 관한 최근 뉴스", "d2-mv3")])],
       f1415: [S("Set 4", [q("Q14 [Adv] 영화 작품들의 과거·현재 변화", "d2-mv14"), q("Q15 [Adv] 친구들과 이야기하는 영화 토픽", "d2-mv15")])] },
     { name: "해변", icon: "🏖", star: 0, basic: [
-      S("Set 1", [q("Q1 해변 묘사", "d3-b1"), q("Q2 최근 경험 (하루 · 9월 말)", "d3-b4"), q("Q3 기억에 남는 에피소드", "d3-b3")])] }
+      S("Set 1", [q("Q1 해변 묘사", "d3-b1"), q("Q2 최근 경험 (하루 · 9월 말)", "d3-b2"), q("Q3 기억에 남는 에피소드", "d3-b3")])] }
   ];
 
   /* 롤플레이: v1 Day14 세트를 그대로 (★5 = 세트 번호) */

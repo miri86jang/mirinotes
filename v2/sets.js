@@ -79,6 +79,7 @@
       { at: 6, m: "Moving on", to: "Moving on to the next day, we rode a small train along the coast at Blueline Park." },
       { after: 6, add: "On one side, there were rocky cliffs, and the waves crashed against the rocks below. On the other side, the ocean stretched out as far as the eye could see." },
       { upOnly: ["unforgettable getaway", "the mountains run right down to the sea", "the waves crashed against the rocks", "as far as the eye could see", "quality time"] }],
+    g1_korea: [{ before: 0, add: "In Korea, people have all kinds of gatherings. For example, we get together with family on holidays like Chuseok. On weekends, a lot of people hang out with friends or family. These days, one of the most popular things to do is going to a night market." }],   // 모임 S1 Q1 '우리나라 모임' 버전 (2026-12-11)
     mv3_memo: [{ before: 0, add: "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland." }]
   };
   const P = {   // 🆕 준비 중 (v1에 카드가 생기면 id를 채우면 됨)
@@ -206,7 +207,7 @@
       S("Set 4 ★", [q("Q14 [Adv] 관심 있는 업계 3년 전과 비교", "d10-i2", OP.i2_3y), q("Q15 [Adv] 그 업종에서 기대에 못 미친 상품·서비스", "d10-i3")]),
       S("Set 5", [q("Q14 [Adv] 진로를 위한 노력 5년 전과 비교", "d10-i4"), q("Q15 [Adv] 사람들이 관심을 갖는 업계", "d10-i5")])] },
     { name: "모임", icon: "🎪", star: 0, basic: [
-      S("Set 1", [q("Q1 [Int] 사는 지역에서 진행되는 모임", "d11-g1"), q("Q2 [Adv] 참석했던 모임에서 있었던 일", "d11-g2"), q("Q3 [Adv] 참석했던 모임에서 기억나는 경험", "d11-g3")]),
+      S("Set 1", [q("Q1 [Int] 우리나라 사람들의 모임 종류", "d11-g1", OP.g1_korea), q("Q2 [Adv] 참석했던 모임에서 있었던 일", "d11-g2"), q("Q3 [Adv] 참석했던 모임에서 기억나는 경험", "d11-g3")]),
       S("Set 2", [q("Q1 [Int] 동네 커뮤니티 이벤트·페스티벌", "d11-g1"), q("Q2 [Adv] 최근 휴일 파티에서 했던 일", "d11-g2", OP.g2_buddha), q("Q3 [Adv] 특별한 기억에 남는 경험", "d11-g3")])],
       f1415: [
       S("Set 3", [q("Q14 [Adv] 과거와 현재 커뮤니티 이벤트 비교", "d11-g4"), q("Q15 [Adv] SNS로 이벤트 찾기와 SNS의 영향", "d11-g5")]),
@@ -329,6 +330,7 @@
     "산업|4|Q14": "Tell me about an industry you are interested in. How has it changed compared to three years ago?",   // (MP3 없음)
     "산업|4|Q15": "Tell me about an incident that occurred in the industry you follow. Perhaps a game company released a new game, but the public was disappointed about it. Or perhaps a company released a new device, but it didn't meet people's expectations. What was the incident and how did your community react to the incident?",
     "산업|5|Q14": "What do people do to improve themselves professionally? Do they get a general education? Do they receive specific training at companies? Or, do they go through training from a younger age? And, how has this changed over the last five years?",
+    "모임|1|Q1": "Tell me about the different kinds of gatherings people have in your country. What do people usually do when they get together?",   // (사용자 지정)
     "모임|2|Q1": "Tell me about the community events or festivals in your neighborhood.",   // (MP3 없음)
     "모임|2|Q2": "Tell me about the last holiday party or celebration that you attended. Give me lots of details about what happened. Who was there with you? Tell me about what you did from beginning to end.",
     "모임|4|Q14": "Gatherings and celebrations in small towns are often different from those in big cities. Tell me about some of the similarities and differences between the celebrations people have in small towns and in big cities in your country.",

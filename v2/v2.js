@@ -21,12 +21,44 @@
   };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ul='v2lang']"); if (!b) return; e.stopPropagation(); e.preventDefault();
     LANG = LANG === "en" ? "ko" : "en"; try { localStorage.setItem("opic_v2_flow", LANG); } catch (er) {} paintLang(); }, true);
+  /* (2.1.0) 세트용 메모를 반영한 '말할 문장' 만들기 → 그 문장으로 v2 전용 Gemini 음성
+     반환: text(새 스크립트) · kr(문장별 해석) · rows(화면용: 원래 문장 i마다 [앞에 끼울 것, 원문(빼면 x), 바꾼 것, 뒤에 끼울 것]) */
+  const SENT = t => (String(t).match(/[^.!?]+[.!?]+['"]?/g) || [t]).map(x => x.trim()).filter(Boolean);
+  V2.applyOps = function (text, ops, kr) {
+    const ss = SENT(text), rows = ss.map((t, i) => ({ i, t, pre: [], x: false, to: [], post: [] }));
+    let warn = 0;
+    (ops || []).forEach(o => {
+      const i = o.at != null ? o.at : o.before != null ? o.before : o.after, r = rows[i]; if (!r) { warn++; return; }
+      if (o.m && !r.t.replace(/\s+/g, " ").startsWith(o.m)) warn++;
+      if (o.add != null) { (o.before != null ? r.pre : r.post).push(o.add); return; }
+      r.x = true; if (o.to) r.to.push(o.to);
+    });
+    const out = [], newKr = []; let n = 0;
+    const put = (txt, k) => SENT(txt).map(x => { out.push(x); newKr.push(k || ""); return n++; });
+    rows.forEach(r => {
+      r.preI = r.pre.map(t => put(t)); r.keepI = r.x ? null : put(r.t, kr && kr[r.i])[0];
+      r.toI = r.to.map(t => put(t)); r.postI = r.post.map(t => put(t));
+    });
+    return { text: out.join(" "), sents: out, kr: newKr, rows, warn };
+  };
+  /* (2.1.0) 보기 방식: "" = 탭별(기본·롤플레이·14·15) / "topic" = 📚 주제별 */
+  V2.mode = () => { try { return localStorage.getItem("opic_v2_mode") === "topic" ? "topic" : ""; } catch (e) { return ""; } };
+  V2.setMode = m => { try { localStorage.setItem("opic_v2_mode", m || ""); } catch (e) {} };
+  V2.tt = n => { const d = V2.days.find(x => x.n === n); if (!d || !d.tt) return null; let k = ""; try { k = localStorage.getItem("opic_v2_tt") || ""; } catch (e) {} return V2.TT.find(t => t.name === (d.tt.includes(k) ? k : d.tt[0])); };
+  V2.setTT = k => { try { localStorage.setItem("opic_v2_tt", k); } catch (e) {} };
+  /* 좌우 스와이프·방향키: 다음 세트 번호 (주제별이면 지금 주제 안 → 끝나면 다음 주제) */
+  V2.step = (cur, dir) => {
+    if (V2.mode() !== "topic") { const ns = V2.days.map(d => d.n), i = ns.indexOf(cur); return i < 0 ? null : ns[i + dir]; }
+    const seq = []; V2.TT.forEach(t => t.ns.forEach(n => seq.push([t.name, n])));
+    const t = V2.tt(cur), i = seq.findIndex(x => x[0] === (t && t.name) && x[1] === cur), nx = i < 0 ? null : seq[i + dir];
+    if (!nx) return null; V2.setTT(nx[0]); return nx[1];
+  };
   V2.build = function (V1) {
     const ALL = {};
     V1.forEach(d => (d.groups || []).forEach(g => (g.cards || []).forEach(c => { ALL[c.id] = c; })));
     const root = id => { let c = ALL[id], k = 0; while (c && c.aud && ALL[c.aud] && k++ < 6) c = ALL[c.aud]; return c ? c.id : id; };
     const copy = (o, nid, extra) => { const c = JSON.parse(JSON.stringify(o)); c.id = nid; c.aud = root(o.id); c.v2orig = o.id; delete c.same; return Object.assign(c, extra || {}); };
-    const out = []; let n = 0;
+    const out = [], VOICE = {}; let n = 0;
     const T = (window.V2SETS && V2SETS.T) || [];
     ["basic", "f1415"].forEach(tab => T.forEach(t => (t[tab] || []).forEach(s => {
       n++; let full = true;
@@ -40,6 +72,11 @@
         const no = (s.label.match(/\d+/) || ["0"])[0], code = CODE[t.name] || ("t" + T.indexOf(t));
         const c = copy(ALL[x.id], `v2-${code}-${tab === "basic" ? "b" : "f"}${no}-q${j + 1}`, { v2ops: x.ops || null, v2k: x.k, v2slot: `${t.name}|${no}|${x.k.split(" ")[0]}` });
         if (x.en) { c.v2origQ = c.q; c.q = x.en; }   // 세트 자리 질문 = 강의안 사진 질문
+        if (x.ops) {   // (2.1.0) 메모 반영 문장이 이 카드의 스크립트 → 음성·녹음 채점·학습도 바뀐 문장으로 (화면은 원문 + 취소선·파란 글씨)
+          const r = V2.applyOps(c.text, x.ops, c.kr);
+          c.v2base = c.text; c.text = r.text; c.kr = r.kr; delete c.pb;
+          const vk = c.v2orig + "|" + r.text; if (VOICE[vk]) c.v2voice = VOICE[vk]; else VOICE[vk] = c.id;   // 같은 메모를 쓰는 다른 세트 카드는 음성 하나를 같이 씀
+        }
         delete c.ts; delete c.tslot; delete c.tl;
         day.groups.push({ topic: x.k, cards: [c] });
       });
@@ -62,6 +99,16 @@
     }
     out.forEach(d => { (V2.byTopic[d.tab + "|" + d.topic] = V2.byTopic[d.tab + "|" + d.topic] || []).push(d.n); });
     V2.days = out.slice();
+    /* (2.1.0) 📚 주제별 보기: 기본 → 14·15 → 롤플레이를 주제 하나로 묶기 */
+    const RT = (window.V2SETS && V2SETS.RP_TOPIC) || {}, TT = [];
+    const tget = (name, src) => { let x = TT.find(t => t.name === name); if (!x) TT.push(x = { name, icon: src.icon, star: src.star || 0, ns: [] }); return x; };
+    T.forEach(t => { const x = tget(t.name, t); ["basic", "f1415"].forEach(tab => out.filter(d => d.tab === tab && d.topic === t.name).forEach(d => x.ns.push(d.n))); });
+    out.filter(d => d.tab === "rp").sort((a, b) => +a.set.replace(/\D/g, "") - +b.set.replace(/\D/g, "")).forEach(d => {
+      const ks = (RT[+d.set.replace(/\D/g, "")] || []).filter(k => TT.some(t => t.name === k));
+      (ks.length ? ks : [d.topic]).forEach(k => { const x = tget(k, { icon: "🎭", star: d.star }); x.ns.push(d.n); });
+    });
+    TT.forEach(t => t.ns.forEach(n => { const d = out.find(x => x.n === n); (d.tt = d.tt || []).push(t.name); }));
+    V2.TT = TT;
     out.push({ n: 999, hid: 1, title: "v1 원본", groups: V1.flatMap(d => d.groups || []).filter(g => (g.cards || []).length).map(g => ({ topic: g.topic, cards: g.cards })) });
     return out;
   };

@@ -14,29 +14,55 @@
     const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab${k === tab && typeof curN === "number" ? " on" : ""}" data-day="${f.n}">${label}</button>` : ""; }).join("");
     const tps = topics.map(t => `<button class="day v2tp${t.topic === d.topic ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.n}">${t.tab === "rp" ? "" : t.icon + " "}${E(t.topic)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
     const sets = VD().filter(x => x.tab === tab && x.topic === d.topic).map(x => `<button class="day v2set${x.n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${x.n}">${E(x.set)}</button>`).join("");
-    $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
+    const top = V2.mode() === "topic" && typeof curN === "number";
+    const tbtn = `<button class="day v2tab v2tt${top ? " on" : ""}" data-v2topic="1" data-n="${d.n}">📚 주제별</button>`;
+    if (top) {   // (2.1.0) 📚 주제별: 주제 줄 = 모든 주제, 세트 줄 = 그 주제의 기본 · 14·15 · 롤플레이 세트
+      const tt = V2.tt(d.n) || V2.TT[0], TL = { basic: "기본", f1415: "14·15", rp: "🎭" };
+      const tps2 = V2.TT.map(t => `<button class="day v2tp${t === tt ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.ns[0]}" data-v2tt="${E(t.name)}">${t.icon} ${E(t.name)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
+      const sets2 = tt.ns.map(n => { const x = dayOf(n); return `<button class="day v2set${n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${n}" data-v2tt="${E(tt.name)}"><small>${TL[x.tab]}</small>${E(x.tab === "rp" ? x.set + " " + x.topic : x.set)}</button>`; }).join("");
+      $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs.replace(/ on"/g, '"')}${tbtn}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps2}</div><div class="v2r v2sets">${sets2}</div>`;
+      requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
+      return;
+    }
+    $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${tbtn.replace(" on\"", "\"")}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
     requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
   };
   const lab = document.querySelector("#railrow .raillab"); if (lab) lab.remove();
 
-  /* ===== 세트용 메모: 취소선 · 파란 글씨 ===== */
+  /* ===== 세트용 메모: 취소선 · 파란 글씨 =====
+     (2.1.0) 카드 스크립트(c.text) = 메모를 반영한 문장 → 듣기·Gemini 음성·녹음 채점 모두 바뀐 문장으로.
+     화면은 원문(c.v2base)에 취소선 + 파란 글씨로 그대로 보여 주고, 말하는 문장(남긴 원문·파란 글씨)만 눌러서 듣기 가능 */
   const _sb = scriptBody;
   window.scriptBody = scriptBody = function (c) {
-    const h = _sb(c); if (!c || !c.v2ops) return h;
-    const t = document.createElement("div"); t.innerHTML = h;
-    const sp = i => t.querySelector(`span.s[data-i="${i}"]`);
-    const blue = (txt, cls) => { const b = document.createElement("span"); b.className = "v2b " + (cls || ""); b.textContent = txt; return b; };
-    let warn = 0;
-    c.v2ops.forEach(o => {
-      const i = o.at != null ? o.at : o.before != null ? o.before : o.after; const s = sp(i); if (!s) { warn++; return; }
-      if (o.m && !s.textContent.replace(/\s+/g, " ").trim().startsWith(o.m)) warn++;
-      if (o.add != null) { const b = blue("+ " + o.add, "v2new"); if (o.before != null) s.before(b); else s.after(b); return; }
-      s.classList.add("v2x");
-      if (o.to) { let a = s; while (a.nextSibling && a.nextSibling.classList && a.nextSibling.classList.contains("v2b")) a = a.nextSibling; a.after(blue("→ " + o.to)); }
-    });
-    const head = `<p class="v2memo">✏️ 이 세트용으로 바꿔 말하기 · <s>취소선</s> 빼기 · <b>파란 글씨</b> 대신 말하기 · 음성은 원본 그대로${warn ? ` · <em>⚠️ v1 문장이 바뀌어 메모 위치 확인 필요</em>` : ""}</p>`;
-    return head + t.innerHTML;
+    if (!c || !c.v2ops || !c.v2base) return _sb(c);
+    const r = V2.applyOps(c.v2base, c.v2ops), ss = sentences(c.text);
+    const S = (i, cls, pre) => `<span class="s${i === 0 ? " mp" : ""}${cls ? " " + cls : ""}" data-i="${i}"${pre ? ` data-pre="${pre}"` : ""} title="누르면 이 문장: 1번 1회 · 2번 무한 반복 · 3번 정지 · 길게 누르면 문장 복사">${deco(c, ss[i] || "")}</span>`;
+    const B = (pieces, cls, pre) => pieces.map(is => is.map((i, j) => S(i, cls + (j ? " v2cont" : ""), j ? "" : pre)).join(" "));   // 한 메모에 문장이 여러 개면 기호는 첫 문장에만
+    const row = x => [...B(x.preI, "v2b v2new", "+"), x.keepI != null ? S(x.keepI) : `<span class="v2x">${deco(c, x.t)}</span>`, ...B(x.toI, "v2b", "→"), ...B(x.postI, "v2b v2new", "+")].join(" ");
+    const body = paras(c.v2base).map(idx => `<p class="para">${idx.map(i => r.rows[i] ? row(r.rows[i]) : "").join(" ")}</p>`).join("");
+    const gem = GEM.has(c.id) || (c.v2voice && GEM.has(c.v2voice));
+    const head = `<p class="v2memo">✏️ 이 세트용으로 바꿔 말하기 · <s>취소선</s> 빼기 · <b>파란 글씨</b> 대신 말하기 · 🔊 듣기는 바뀐 문장으로${gem ? " (Gemini ✓)" : " · Gemini 음성은 ✨ Gem 또는 🌙 밤에 만들기"}${r.warn || ss.length !== r.sents.length ? ` · <em>⚠️ v1 문장이 바뀌어 메모 위치 확인 필요</em>` : ""}</p>`;
+    return head + body;
   };
+  /* 같은 메모를 쓰는 다른 세트 카드(v2voice)는 첫 카드의 Gemini 음성을 같이 씀 */
+  if (window.GEM) {
+    const _al = GEM.alias;
+    GEM.alias = function () {
+      const r = _al.apply(this, arguments);
+      for (const k in CARDS) { const c = CARDS[k], a = c.v2voice; if (!a || !CARDS[a] || c.text !== CARDS[a].text) continue;
+        const ra = this.remote[a], m = this.remote[k]; if (ra && !ra._al && (!m || m._al)) this.remote[k] = Object.assign({}, ra, { _al: 1 });
+        const g = this.map[a]; if (g && g.h === this.sig(a) && (!this.map[k] || this.map[k].h !== g.h)) this.map[k] = g; }
+      return r;
+    };
+    try { GEM.alias(); if (typeof paintGem === "function") paintGem(); } catch (e) {}
+    /* 공유 목록(remote)을 받은 뒤 같이 쓰는 카드도 바로 연결 */
+    const _lr = GEM.loadRemote; GEM.loadRemote = async function () { const r = await _lr.apply(this, arguments);
+      for (const k in CARDS) { const c = CARDS[k]; if (!c.v2voice) continue; const v = this.remote[k];
+        if (v && v._al && v.h === this.sig(k) && !(this.map[k] && this.map[k].h === v.h)) this.map[k] = { url: this.DIR + "/" + v.f, t: v.t, dur: v.dur, n: v.n, h: v.h, v: v.voice, shared: true, ps: v.ps }; }
+      return r; };
+    /* 같이 쓰는 카드에서 ✨ Gem을 눌러도 첫 카드 음성을 만들기 */
+    const _mk = GEM.make; GEM.make = function (id) { const c = CARDS[id]; return _mk.call(this, c && c.v2voice && CARDS[c.v2voice] ? c.v2voice : id).then(r => { try { this.alias(); paintGem(); } catch (e) {} return r; }); };
+  }
 
   /* ===== 세트 화면 위: 위치 · 빈출듣기 ===== */
   const ids = f => VD().filter(f).flatMap(d => d.groups.flatMap(g => (g.cards || []).map(c => c.id)));
@@ -51,10 +77,13 @@
         const sib = VD().filter(x => x.tab === d.tab && x.topic === d.topic), k = sib.findIndex(x => x.n === n) + 1;
         const bar = document.createElement("div"); bar.className = "v2bar";
         const s5 = ids(x => x.star >= 5 && x.full), s3 = ids(x => x.star >= 3 && x.full);
-        const tp = ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부
+        const TM = V2.mode() === "topic" && V2.tt(n);
+        const tp = TM ? ids(x => TM.ns.includes(x.n) && x.full) : ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부 (주제별 보기면 롤플레이까지)
         const pl = (list, label, title) => `<button type="button" class="b sm hwpl" data-hwpl="${list.join(",")}" data-kind="all" data-wq="1" data-label="${label}" data-state="0" title="${title}">${label}</button>`;
-        bar.innerHTML = `<p class="v2crumb">${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span></p>
-          <p class="v2pl">${pl(tp, "주제전체듣기", "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★5 빈출듣기", "★5 주제 세트 전부 질문 → 답변 이어서")}${pl(s3, "★3 빈출듣기", "★3 이상 주제 세트 전부 질문 → 답변 이어서")}</p>`;
+        const crumb = TM ? `📚 주제별 › ${TM.icon} ${E(TM.name)} ${TM.star ? `<i>${stars(TM.star)}</i>` : ""} › <b>${E(tabName)} ${E(d.set)}${d.tab === "rp" ? " " + E(d.topic) : ""}</b> <span>(${TM.ns.indexOf(n) + 1}/${TM.ns.length})</span>`
+          : `${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span>`;
+        bar.innerHTML = `<p class="v2crumb">${crumb}</p>
+          <p class="v2pl">${pl(tp, "주제전체듣기", TM ? "이 주제의 세트 전부(기본 + 14·15 + 롤플레이) 질문 → 답변 이어서" : "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★5 빈출듣기", "★5 주제 세트 전부 질문 → 답변 이어서")}${pl(s3, "★3 빈출듣기", "★3 이상 주제 세트 전부 질문 → 답변 이어서")}</p>`;
         const h = document.querySelector("#main .dayhead"); if (h) h.after(bar);
         const hb = document.querySelector("#main .hwbar"); if (hb) hb.remove();
         document.querySelectorAll("#main .ofill").forEach(x => { if (!V2.fillHTML) V2.fillHTML = x.innerHTML; });
@@ -96,6 +125,15 @@
     } catch (e) {}
     return r;
   };
+
+  /* (2.1.0) 📚 주제별 ↔ 탭별 바꾸기 */
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("#rail [data-v2topic]");
+    if (t) { e.preventDefault(); e.stopPropagation(); V2.setMode("topic"); const n = cur(); const ok = dayOf(n) && dayOf(n).tt;
+      try { ttsStop(); stopTest(true); } catch (er) {} renderDay(ok ? n : V2.TT[0].ns[0], true); return; }
+    const k = e.target.closest && e.target.closest("#rail [data-v2tt]"); if (k) { V2.setTT(k.dataset.v2tt); return; }   // 주제·세트 칩: 주제 기억 → v1 data-day 처리로 이어짐
+    if (e.target.closest && e.target.closest("#rail .v2tab:not([data-v2topic])")) V2.setMode("");
+  }, true);
 
   /* <base href="../"> 때문에 #링크가 v1으로 넘어가지 않게 */
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const id = a.getAttribute("href").slice(1); const el = id && document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, true);

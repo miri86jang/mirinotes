@@ -21,7 +21,7 @@
 /* 세트용 메모 */
 .v2memo{margin:0 0 8px;padding:6px 9px;border-radius:8px;background:#EEF4FF;color:#244a8a;font-size:12.5px;line-height:1.5}
 .v2memo em{color:#B3261E;font-style:normal;font-weight:700}
-.script .s.v2x{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#C0392B;opacity:.5}
+.script .v2x{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#C0392B;opacity:.5}
 .script .v2b{display:block;margin:3px 0 6px;color:#1A5FD1;font-weight:700;line-height:1.55}
 .script .v2b.v2new{color:#1A5FD1}
 @media (prefers-color-scheme:dark){.v2memo{background:#1d2b44;color:#b9cdf3}.script .v2b{color:#7FB0FF}}
@@ -49,3 +49,10 @@
 .hwx-top .v2lang{min-width:46px;font-weight:800}
 .hwx-top .v2lang.on{background:#E8F0FF;border-color:#9DB4E8}
 @media (prefers-color-scheme:dark){.v2kw{color:#F2F4F8}}
+
+/* (2.1.0) 파란 글씨도 누르면 듣기 · 앞 기호는 화면에만 (문장 복사에는 안 들어감) */
+.script .s.v2b[data-pre]::before{content:attr(data-pre) " ";font-weight:800}
+.script .s.v2b.v2cont{margin-top:-4px;padding-left:1.1em}
+/* 📚 주제별 보기 */
+.v2tabs .day.v2tt{border-color:#7FA7E8}
+.v2sets .day small{font-size:10.5px;opacity:.75;margin-right:3px}

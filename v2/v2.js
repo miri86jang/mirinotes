@@ -42,7 +42,8 @@
       r.x = true; if (o.to) r.to.push(o.to);
     });
     const out = [], newKr = []; let n = 0;
-    const put = (txt, k) => SENT(txt).map(x => { out.push(x); newKr.push(k || ""); return n++; });
+    const KO = (window.V2SETS && V2SETS.KO) || {};   // (2.2.2) 파란 글씨 해석
+    const put = (txt, k) => SENT(txt).map(x => { out.push(x); newKr.push(k || KO[x] || ""); return n++; });
     rows.forEach(r => {
       r.preI = r.pre.map(t => put(t)); r.keepI = r.x ? null : put(r.t, kr && kr[r.i])[0];
       r.toI = r.to.map(t => put(t)); r.postI = r.post.map(t => put(t));

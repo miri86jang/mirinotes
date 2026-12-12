@@ -82,6 +82,7 @@
       { at: 10, m: "The air was", to: "On the other side, we could see green mountains right behind the city." },
       { at: 11, m: "Nothing beats", x: 1 },
       { upOnly: ["The peak season was over", "kept giggling every time a wave hit his feet", "the waves crashed against the rocks below", "green mountains right behind the city", "the perfect way to wrap up the day"] }],
+    g1_korea: [{ before: 0, add: "In Korea, people have all kinds of gatherings. For example, we get together with family on holidays like Chuseok. On weekends, a lot of people hang out with friends or family. These days, one of the most popular things to do is going to a night market." }],   // 모임 S1 Q1 '우리나라 모임' 버전 (2026-12-11, v2.1.5에서 빠졌던 것 복구)
     mv3_memo: [{ before: 0, add: "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland." }]
   };
   const P = {   // 🆕 준비 중 (v1에 카드가 생기면 id를 채우면 됨)
@@ -245,7 +246,67 @@
   /* 📚 주제별 보기: 롤플레이 세트(번호) → 같이 묶을 기본 주제 이름. [] = 따로 자기 이름으로 표시 */
   const RP_TOPIC = { 1: ["집"], 2: ["집"], 3: ["음악"], 4: ["해변"], 5: ["모임"], 6: ["재활용"], 7: ["기술"], 8: ["지형", "국내여행"], 9: ["해외여행"], 10: ["가구"],
     11: ["예약"], 12: ["미용실", "치과"], 13: ["카페", "음식점"], 14: ["패션"], 15: ["건강"], 16: ["호텔"], 17: ["은행"], 18: ["인터넷"], 19: ["업무환경", "산업"], 20: [], 21: ["교통"], 22: [] };
-  window.V2SETS = { T, RP_STAR5, RP_TOPIC, PEND: P };
+  /* 파란 글씨(세트용 메모) 문장의 한글 해석 — 학습·길게 누르기에서 보임. 새 메모를 넣으면 여기에 한 줄씩 추가 (문장 단위) */
+  const KO = {
+      "During major holidays in Korea, one big concern is parking.": "한국의 큰 명절에는 주차가 큰 걱정거리 중 하나예요.",
+      "So when a big holiday like Lunar New Year or Chuseok comes around, a lot of people drive to visit their families or go to popular spots.": "그래서 설날이나 추석 같은 큰 명절이 오면, 많은 사람이 가족을 만나러 가거나 인기 있는 곳에 가려고 차를 몰고 나와요.",
+      "I think local governments should provide temporary parking spaces during the holidays.": "지자체가 명절 동안 임시 주차 공간을 마련해야 한다고 생각해요.",
+      "They should also encourage people to use public transportation to prevent these problems.": "이런 문제를 막으려면 사람들이 대중교통을 이용하도록 권장해야 해요.",
+      "Something happened to me a couple of years ago that really changed my health habits.": "2년쯤 전에 제 건강 습관을 완전히 바꾼 일이 있었어요.",
+      "I think delivery food in Korea has changed a lot over the years.": "한국의 배달 음식은 몇 년 사이에 많이 바뀐 것 같아요.",
+      "Back in the day, most delivery places didn't have any healthy options.": "예전에는 대부분의 배달 음식점에 건강한 메뉴가 전혀 없었어요.",
+      "That's why a lot of delivery places now have healthy menus.": "그래서 요즘은 많은 배달 음식점에 건강한 메뉴가 있어요.",
+      "These days, delivery apps have lots of healthy options, like salads and grain bowls.": "요즘 배달 앱에는 샐러드나 곡물 볼 같은 건강한 메뉴가 많아요.",
+      "At the end of the day, delivery food in Korea is much healthier than before, so people can enjoy it without feeling guilty.": "결국 한국 배달 음식은 예전보다 훨씬 건강해져서, 사람들이 죄책감 없이 즐길 수 있어요.",
+      "I'm not really into fashion, so I usually go for comfortable clothes.": "저는 패션에 별로 관심이 없어서 주로 편한 옷을 골라요.",
+      "These days, comfortable and practical clothes are my style.": "요즘은 편하고 실용적인 옷이 제 스타일이에요.",
+      "When I was a kid, there wasn't really any recycling.": "제가 어렸을 때는 재활용이라는 게 거의 없었어요.",
+      "We just put everything in one trash bag, and that was it.": "그냥 모든 걸 쓰레기봉투 하나에 넣으면 끝이었어요.",
+      "Many young people in Korea want to work at Samsung Electronics or SK Hynix.": "한국의 많은 젊은이들이 삼성전자나 SK하이닉스에서 일하고 싶어 해요.",
+      "I'm interested in the semiconductor industry because I work in it.": "저는 반도체 업계에서 일하고 있어서 그 업계에 관심이 있어요.",
+      "Three years ago, the industry went through a major downturn, and their profits dropped a lot.": "3년 전에 업계가 큰 불황을 겪어서 이익이 많이 떨어졌어요.",
+      "The way people work has changed a lot in recent years, mainly because of technology.": "최근 몇 년 사이 사람들이 일하는 방식이 많이 바뀌었는데, 주로 기술 때문이에요.",
+      "The most memorable technology for me is ChatGPT.": "저에게 가장 기억에 남는 기술은 ChatGPT예요.",
+      "When Apple released the new Siri with AI, a lot of people, including me, were really disappointed.": "애플이 AI를 넣은 새 시리를 내놨을 때, 저를 포함해 많은 사람이 정말 실망했어요.",
+      "One recent technology I find amazing is AI, especially ChatGPT.": "요즘 제가 놀랍다고 느끼는 기술은 AI, 특히 ChatGPT예요.",
+      "I think the way people search for information online has changed a lot over the years.": "사람들이 온라인에서 정보를 찾는 방식이 몇 년 사이에 많이 바뀐 것 같아요.",
+      "One big concern people have about the internet is addiction, especially among young people.": "사람들이 인터넷에 대해 크게 걱정하는 것 중 하나는 중독, 특히 젊은 사람들의 중독이에요.",
+      "On Buddha's Birthday, which is a public holiday in Korea, we decided to check out a well-known temple food restaurant.": "한국 공휴일인 부처님 오신 날에 우리는 유명한 사찰음식 식당에 가 보기로 했어요.",
+      "I think community events in small towns and big cities are quite different.": "작은 마을과 대도시의 지역 행사는 꽤 다른 것 같아요.",
+      "In small towns, community gatherings are mostly for people in the same neighborhood.": "작은 마을에서는 지역 모임이 주로 같은 동네 사람들을 위한 거예요.",
+      "That's because everyone is familiar with their neighbors.": "모두가 이웃과 잘 아는 사이라서 그래요.",
+      "People get together for holiday celebrations, share meals, and catch up with one another.": "사람들은 명절을 같이 보내고, 식사를 나누고, 서로 근황을 이야기해요.",
+      "But in big cities, people don't really know their neighbors, so online communities are really popular.": "하지만 대도시에서는 이웃을 잘 몰라서 온라인 커뮤니티가 정말 인기예요.",
+      "All in all, small towns feel closer, but big cities give people more ways to make friends.": "결국 작은 마을은 더 끈끈하고, 대도시는 친구를 사귈 방법이 더 많아요.",
+      "Now, it's much faster and more convenient.": "지금은 훨씬 빠르고 편리해요.",
+      "Back then, most people took regular trains or buses to travel far.": "그때는 대부분 일반 기차나 버스를 타고 멀리 다녔어요.",
+      "When I travel abroad, I'm pretty much like most Koreans.": "해외여행을 가면 저도 대부분의 한국 사람들과 비슷해요.",
+      "I'm serious about food.": "저는 음식에 진심이에요.",
+      "I tend to plan my whole trip around local food.": "현지 음식을 중심으로 여행 전체를 계획하는 편이에요.",
+      "For example, I scout out popular local spots on Google Maps in advance and make a list of must-visit restaurants.": "예를 들어, 구글맵으로 인기 있는 현지 맛집을 미리 찾아보고 꼭 가야 할 식당 리스트를 만들어요.",
+      "Then, during the trip, I make it a point to check out those places one by one.": "그리고 여행 중에 그 식당들을 하나씩 꼭 가 봐요.",
+      "Other than that, I like to slow down and enjoy the trip like a local.": "그 외에는 천천히 현지인처럼 여행을 즐기는 걸 좋아해요.",
+      "I often walk around a nearby market, or I go to a local library just to soak up the vibe.": "근처 시장을 자주 걸어 다니거나, 그냥 분위기를 느끼러 동네 도서관에 가기도 해요.",
+      "On top of that, I enjoy hitting up trendy cafés and taking photos for social media.": "게다가 요즘 뜨는 카페에 가서 SNS용 사진 찍는 것도 좋아해요.",
+      "As for tourist spots, I only stop by for a short time, and sometimes I skip them completely.": "관광지는 잠깐만 들르고, 아예 안 갈 때도 있어요.",
+      "All in all, for me, traveling isn't just about sightseeing.": "결국 저에게 여행은 그냥 관광이 아니에요.",
+      "It's much more about local food and culture.": "현지 음식과 문화가 훨씬 더 중요해요.",
+      "When Korean travelers go abroad, what they care about the most is food.": "한국 여행객들이 해외에 가면 가장 신경 쓰는 건 음식이에요.",
+      "When I was a kid, I often visited Haeundae Beach in Busan with my family in the summer.": "어렸을 때 여름이면 가족과 부산 해운대에 자주 갔어요.",
+      "What I loved most about Haeundae was its breathtaking coastal scenery.": "해운대에서 제가 가장 좋아했던 건 숨 막히게 멋진 해안 풍경이었어요.",
+      "The beach was huge, with soft white sand.": "해변이 엄청 넓었고, 모래는 부드럽고 하얬어요.",
+      "In front of it, there was the deep blue ocean with clear water and calm waves.": "그 앞에는 맑은 물과 잔잔한 파도의 짙푸른 바다가 있었어요.",
+      "Off to the side, you could see a small green island covered in pine trees.": "옆쪽으로는 소나무로 덮인 작은 초록 섬이 보였어요.",
+      "By late afternoon, we went for a walk on a coastal trail at the end of the beach.": "늦은 오후에는 해변 끝에 있는 해안 산책로를 걸었어요.",
+      "On one side, there were rocky cliffs, and the waves crashed against the rocks below.": "한쪽에는 바위 절벽이 있었고, 아래로 파도가 바위에 부딪혔어요.",
+      "On the other side, we could see green mountains right behind the city.": "다른 쪽으로는 도시 바로 뒤에 있는 초록 산이 보였어요.",
+      "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland.": "저에게 가장 기억에 남는 영화는 스파이더맨이에요. 톰 홀랜드에 관한 큰 뉴스를 보고 다시 봤거든요.",
+      "In Korea, people have all kinds of gatherings.": "한국에서는 사람들이 온갖 종류의 모임을 해요.",
+      "For example, we get together with family on holidays like Chuseok.": "예를 들어, 추석 같은 명절에는 가족끼리 모여요.",
+      "On weekends, a lot of people hang out with friends or family.": "주말에는 많은 사람이 친구나 가족과 시간을 보내요.",
+      "These days, one of the most popular things to do is going to a night market.": "요즘 가장 인기 있는 것 중 하나는 야시장에 가는 거예요."
+  };
+  window.V2SETS = { T, RP_STAR5, RP_TOPIC, PEND: P, KO };
 })();
 
 /* ===== 세트 자리별 영어 질문 — 강사 MP3 질문으로 맞춤 (2026-12-10, '강사_mp3질문_모음' 기준)

@@ -9,6 +9,12 @@
 
   /* ===== 세트용 메모 ===== */
   const OP = {
+    g6_holiday: [   // (2026-12-12) 명절 Set3 Q15: 동네 행사 → 명절 버전
+      { at: 0, m: "When people organize", to: "During major holidays in Korea, one big concern is parking." },
+      { at: 2, m: "So when a local festival", to: "So when a big holiday like Lunar New Year or Chuseok comes around, a lot of people drive to visit their families or go to popular spots." },
+      { at: 9, m: "I think local governments", to: "I think local governments should provide temporary parking spaces during the holidays." },
+      { at: 10, m: "They should also", to: "They should also encourage people to use public transportation to prevent these problems." },
+      { upOnly: ["one big concern", "comes around", "might have trouble getting through", "not to mention", "to prevent these problems"] }],
     h3_event: [{ before: 0, add: "Something happened to me a couple of years ago that really changed my health habits." }],
     r5_delivery: [
       { at: 0, m: "I think restaurants", to: "I think delivery food in Korea has changed a lot over the years." },
@@ -119,7 +125,7 @@
     { name: "명절", icon: "🧧", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 우리나라의 휴일들", "d11-h1"), q("Q2 [Int] 휴일 하나 골라 사람들이 하는 일", "d11-h2"), q("Q3 [Adv] 어렸을 때 특별했던 휴일 추억", "d11-h3")]),
       S("Set 2", [q("Q1 [Int] 우리나라의 휴일들", "d11-h1"), q("Q2 [Adv] 어렸을 때 특별했던 휴일 추억", "d11-h3"), q("Q3 [Adv] 가장 최근 휴일에 했던 일", "d11-h4")])],
-      f1415: [S("Set 3", [q("Q14 [Adv] 휴일 종류와 휴일에 사람들이 하는 일 (Q1과 동일)", "d11-h1"), q("Q15 [Adv] 휴일 관련 사람들의 우려·걱정", "d11-g6")])] },
+      f1415: [S("Set 3", [q("Q14 [Adv] 휴일 종류와 휴일에 사람들이 하는 일 (Q1과 동일)", "d11-h1"), q("Q15 [Adv] 휴일 관련 사람들의 우려·걱정", "d11-g6", OP.g6_holiday)])] },
     { name: "지형", icon: "⛰", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Int] 사람들의 보편적인 야외 활동 (날씨 응용)", "d8-g2"), q("Q3 [Adv] 어렸을 때 지형 관련 추억 (해변)", "d8-g3", OP.g3_geo)]),
       S("Set 2", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변 묘사)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2", OP.b2_geo)]),

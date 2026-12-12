@@ -60,3 +60,10 @@
 /* (2.1.7) 전체듣기 첫문장만 보기 */
 html.v2one .hwx-text .sts:not([data-si="0"]){display:none}
 .v2one.on{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
+/* (2.2.0) 기출 모의테스트 회차 목록 */
+.v2mk h4{margin:0 0 6px}.v2mk-left{font-size:14px;font-weight:700;margin:6px 0}.v2mk-left.warn{color:#c2410c}
+.v2mk-l{list-style:none;margin:0;padding:0}.v2mk-r{border-top:1px solid var(--line);padding:10px 0}.v2mk-r.done{opacity:.75}
+.v2mk-mix{font-size:13px;font-weight:700;margin-left:8px}.v2mk-res{font-size:13px;margin-left:8px;color:var(--teal)}
+.v2mk-ps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.v2mk-p{display:inline-flex;flex-direction:column;font-size:13px;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+.v2mk-p small{font-size:11px;font-weight:700}.v2mk-p.sel small{color:#15803d}.v2mk-p.pop small{color:#c2410c}
+.v2mk-r .note{margin:6px 0 0;font-size:12px}

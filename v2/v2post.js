@@ -98,7 +98,25 @@
   /* ===== 모의테스트: 기본 세트 3개(주제 다르게) + 롤플레이 1 + 14·15 1 ===== */
   if (window.MOCK_INFO) { MOCK_INFO.m1.title = "🎯 모의테스트"; MOCK_INFO.m1.range = "전체 세트"; MOCK_INFO.m1.n = ""; }
   const wpick = arr => { const w = arr.map(d => d.star >= 5 ? 3 : d.star >= 3 ? 2 : 1), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum; for (let i = 0; i < arr.length; i++) { r -= w[i]; if (r < 0) return arr[i]; } return arr[arr.length - 1]; };
-  window.buildMock = buildMock = function () {
+  /* (2.2.0) 기출 기반 고정 모의테스트 1~10회 (v2/mocks.js) — MOCK_INFO.rN.limit = 1000 + N */
+  const MK = () => window.V2MOCKS || [];
+  const setNo = x => +((String(x).match(/\d+/) || [])[0] || 0);
+  try { MK().forEach(m => { MOCK_INFO["r" + m.no] = { n: m.no, limit: 1000 + m.no, title: "🎯 모의테스트 " + m.no + "회", range: m.mix }; }); } catch (e) {}
+  const mkPart = p => {
+    if (p.rp) { const d = VD().find(x => x.tab === "rp" && setNo(x.set) === p.rp); return { d, cs: d ? p.ids.map(id => d.groups[0].cards.find(c => c.v2orig === id)).filter(Boolean) : [] }; }
+    const d = VD().find(x => x.tab === (p.f ? "f1415" : "basic") && x.topic === p.topic && setNo(x.set) === p.set);
+    return { d, cs: d ? d.groups.map(g => g.cards[0]).filter(Boolean) : [] };
+  };
+  const mkName = p => { const r = mkPart(p); return r.d ? (p.rp ? "🎭 " + r.d.topic : r.d.icon + " " + r.d.topic) + (p.f ? " (14·15)" : "") : "?"; };
+  const buildFixed = no => {
+    const m = MK().find(x => x.no === no); if (!m) return [];
+    const qs = [];
+    m.parts.forEach(p => { const r = mkPart(p); if (!r.d) return;
+      r.cs.forEach((c, j) => { const g = p.rp ? (c.tslot || "Q1" + (j + 1)) : (r.d.groups[j].topic.split(" ")[0]);
+        qs.push({ card: CARDS[c.id], label: `${p.slot} ${p.kind} · ${p.rp ? "롤플레이 " + r.d.topic : r.d.topic + " " + r.d.set} · ${g}` }); }); });
+    return qs.filter(x => x.card);
+  };
+  const _bm0 = function () {
     const qs = [], used = new Set();
     for (let k = 1; k <= 3; k++) {
       const pool = VD().filter(d => d.tab === "basic" && d.full && !used.has(d.topic)); if (!pool.length) break;
@@ -115,6 +133,7 @@
     if (f.length) { const d = wpick(f); d.groups.forEach(g => qs.push({ card: CARDS[g.cards[0].id], label: `14·15 · ${d.topic} ${d.set} · ${g.topic.split(" ")[0]}` })); }
     return qs.filter(x => x.card);
   };
+  window.buildMock = buildMock = function (limit) { return limit > 1000 ? buildFixed(limit - 1000) : _bm0(); };
   const _rm = renderMock;
   window.renderMock = renderMock = function (k) {
     const r = _rm.apply(this, arguments);
@@ -122,6 +141,14 @@
       const ul = document.querySelector("#main .mrules"); if (ul) ul.firstElementChild.innerHTML = "<b>약 14문항</b>: 기본 세트 3개(주제가 서로 다르게, ★ 많은 주제가 더 자주) + 롤플레이 1세트(Q11→Q12→Q13) + 14·15번 1세트. 매번 랜덤이에요.";
       const p = document.querySelector("#main .dayhead .goal"); if (p) p.textContent = "실제 OPIc 순서처럼 세트 단위로 뽑아 풀어 보는 모의테스트예요.";
       const dn = document.querySelector("#main .dayhead .dnum"); if (dn) dn.textContent = "🎯";
+      const ms = MK(); if (ms.length) {
+        const st = (store._mock || {}), left = ms.filter(m => !st["r" + m.no]).length;
+        const rows = ms.map(m => { const r = st["r" + m.no];
+          return `<li class="v2mk-r${r ? " done" : ""}"><button class="b sm test" data-m="start" data-k="r${m.no}">${m.no}회</button><span class="v2mk-mix">${E(m.mix)}</span>${r ? `<span class="v2mk-res">✓ ${r.score}점 · ${E(r.level)} (${E(r.date)})</span>` : ""}<div class="v2mk-ps">${m.parts.map(p => `<span class="v2mk-p ${p.kind === "선택" ? "sel" : "pop"}"><small>${E(p.slot)} ${E(p.kind)}</small>${E(mkName(p))}</span>`).join("")}</div>${m.why ? `<p class="note">기출: ${E(m.why)}</p>` : ""}</li>`; }).join("");
+        const box = document.createElement("div"); box.className = "card v2mk";
+        box.innerHTML = `<h4>📋 기출 모의테스트 ${ms[0].no}~${ms[ms.length - 1].no}회</h4><p class="note">많이 나온 기출 우선 · 5자리(콤보 3 + 롤플레이 + 14·15)를 선택(서베이)·돌발로 나눠 '선택3+돌발2' / '선택2+돌발3'을 번갈아 넣었어요. 아래 '시작하기'는 지금처럼 랜덤이에요.</p><p class="v2mk-left${left <= 1 ? " warn" : ""}">${left ? `안 푼 회차 ${left}개` : "10회 모두 풀었어요"}${left <= 1 ? " · Claude에게 <b>'모의테스트 10회 추가'</b>라고 말해 주세요" : ""}</p><ol class="v2mk-l">${rows}</ol>`;
+        const main = document.querySelector("#main .dayhead"); if (main) main.after(box);
+      }
     } catch (e) {}
     return r;
   };

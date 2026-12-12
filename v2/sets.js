@@ -78,7 +78,7 @@
       { up: ["breathtaking coastal scenery", "a small green island covered in pine trees"] }],
     g1_korea: [{ before: 0, add: "In Korea, people have all kinds of gatherings. For example, we get together with family on holidays like Chuseok. On weekends, a lot of people hang out with friends or family. These days, one of the most popular things to do is going to a night market." }],   // 모임 S1 Q1 '우리나라 모임' 버전 (2026-12-11, v2.1.5에서 빠졌던 것 복구)
     b2_geo: [   // 지형 세트용: 첫 문장을 지형 질문에 맞게 하나 추가 + 모래 놀이 문장 빼기 (2026-12-12)
-      { before: 0, add: "One of my favorite memories of nature in Korea is a day I spent at the beach." },
+      { before: 0, add: "Korea is a peninsula, so it has a lot of beautiful beaches. I have a great memory of a day at the beach." },
       { at: 4, m: "My son really loved", x: 1 }],
     mv3_memo: [{ before: 0, add: "The most memorable movie for me is Spider-Man, because I watched it again after some big news about Tom Holland." }]
   };
@@ -245,7 +245,8 @@
     11: ["예약"], 12: ["미용실", "치과"], 13: ["카페", "음식점"], 14: ["패션"], 15: ["건강"], 16: ["호텔"], 17: ["은행"], 18: ["인터넷"], 19: ["업무환경", "산업"], 20: [], 21: ["교통"], 22: [] };
   /* 파란 글씨(세트용 메모) 문장의 한글 해석 — 학습·길게 누르기에서 보임. 새 메모를 넣으면 여기에 한 줄씩 추가 (문장 단위) */
   const KO = {
-      "One of my favorite memories of nature in Korea is a day I spent at the beach.": "한국 자연에서의 제일 좋은 추억 중 하나는 해변에서 보낸 하루예요.",
+      "Korea is a peninsula, so it has a lot of beautiful beaches.": "한국은 반도라서 아름다운 해변이 많아요.",
+      "I have a great memory of a day at the beach.": "해변에서 보낸 하루에 대한 좋은 추억이 있어요.",
       "During major holidays in Korea, one big concern is parking.": "한국의 큰 명절에는 주차가 큰 걱정거리 중 하나예요.",
       "So when a big holiday like Lunar New Year or Chuseok comes around, a lot of people drive to visit their families or go to popular spots.": "그래서 설날이나 추석 같은 큰 명절이 오면, 많은 사람이 가족을 만나러 가거나 인기 있는 곳에 가려고 차를 몰고 나와요.",
       "I think local governments should provide temporary parking spaces during the holidays.": "지자체가 명절 동안 임시 주차 공간을 마련해야 한다고 생각해요.",

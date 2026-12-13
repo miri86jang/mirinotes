@@ -138,9 +138,9 @@
       S("Set 4", [q("Q14 [Adv] 세대 간 건강 인식 과거·현재", "d5-h5"), q("Q15 [Adv] 건강 관련 최근 뉴스", "d5-h6")]),
       S("Set 5", [q("Q14 [Adv] 건강 유지 방법 과거·현재", "d5-h5"), q("Q15 [Adv] 건강 관련 최근 발생한 사건", "d5-h3", OP.h3_event)])] },
     { name: "국내여행", icon: "🧳", star: 3, basic: [
-      S("Set 1", [q("Q1 [Int] 좋아하는 국내여행 장소", "d3-c1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")]),
-      S("Set 2", [q("Q1 [Int] 좋아하는 국내여행 장소", "d3-c1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 어렸을 때 갔던 여행", "d8-g3")]),
-      S("Set 3", [q("Q1 [Int] 좋아하는 국내여행 장소", "d3-c1"), q("Q2 [Adv] 어렸을 때 갔던 여행", "d8-g3"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")])],
+      S("Set 1", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")]),
+      S("Set 2", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 어렸을 때 갔던 여행", "d8-g3")]),
+      S("Set 3", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Adv] 어렸을 때 갔던 여행", "d8-g3"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")])],
       f1415: [S("Set 4", [q("Q14 [Adv] 지난 5년간 여행이 더 어려워진 이유", "d3-q14"), q("Q15 [Adv] 여행 관련 사람들의 걱정", "d3-q15m")])] },
     { name: "해외여행", icon: "✈️", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 처음 가 본 해외 국가·도시", "d3-o2")]),
@@ -343,6 +343,7 @@
     "건강|2|Q3": "Have you ever changed a habit or a certain lifestyle for your health? Maybe you started to work out, or started to eat healthy. Tell me about that change you made.",
     "건강|5|Q14": "Different generations have different views on what is healthy. Some generations think people have to be skinny in order to be healthy, while others believe people must be muscular. What did your parents' generation think people have to be like to be healthy? How does that compare to what your generation believe?",
     "건강|5|Q15": "Tell me about something related to health that happened recently. What happened, and how did it affect people?",   // (MP3 없음)
+    "국내여행|1|Q1/국내여행|2|Q1/국내여행|3|Q1": "Tell me about some of the places you like to travel and why you like going there.",   // (2026-12-13) 카드는 해변 콤보1(해운대)이라 질문은 국내여행 질문으로 고정
     "국내여행|2|Q3/국내여행|3|Q2": "Tell me about some of the trips that you took in your youth. Where did you go? Who did you go with? And what did you do or see during those early trips?",
     "국내여행|4|Q14": "You indicated in the survey that you travel domestically. People say that traveling has become more difficult in the past five years. Tell me about the types of changes you have observed while traveling, and talk about how these changes have affected travelers.",
     "해외여행|1/2|Q1": "You indicated in the survey that you travel internationally. Could you describe for me one of the countries you've visited? What did it look like? And what were the people like there?",

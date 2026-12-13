@@ -97,7 +97,8 @@
     if (d14) {
       const st5 = (V2SETS && V2SETS.RP_STAR5) || [];
       const sets = d14.groups.filter(g => (g.cards || []).length).map(g => ({ g, no: +((g.topic.match(/Set\s*(\d+)/) || [])[1] || 99) }));
-      const ordered = st5.map(k => sets.find(s => s.no === k)).filter(Boolean).concat(sets.filter(s => !st5.includes(s.no)));
+      const ro = (V2SETS && V2SETS.RP_ORDER) || st5;   // (2.3.0) 기출 빈도 순서 (없으면 예전처럼 ★ 세트 먼저)
+      const ordered = ro.map(k => sets.find(s => s.no === k)).filter(Boolean).concat(sets.filter(s => !ro.includes(s.no)));
       ordered.forEach(({ g, no }) => {
         n++;
         const name = g.topic.replace(/^Set\s*\d+\s*·\s*/, "").replace(/⭐/g, "").replace(/\s+/g, " ").trim();

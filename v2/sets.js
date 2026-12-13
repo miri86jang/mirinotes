@@ -302,7 +302,16 @@
       "On weekends, a lot of people hang out with friends or family.": "주말에는 많은 사람이 친구나 가족과 시간을 보내요.",
       "These days, one of the most popular things to do is going to a night market.": "요즘 가장 인기 있는 것 중 하나는 야시장에 가는 거예요."
   };
-  window.V2SETS = { T, RP_STAR5, RP_TOPIC, PEND: P, KO };
+  /* (2.3.0) 기출 빈도 순서 (2026-12-14, 시험 후기 21세트 + 강의안 6-6 10세트)
+     주제 BEST 7: 집 · 음악 · 국내여행 · 해외여행 · 영화 · 기술 · 재활용 · 해변 · 지형 → 나머지도 나온 횟수 순 */
+  const TOPIC_ORDER = ["집", "음악", "국내여행", "해외여행", "영화", "기술", "재활용", "해변", "지형",
+    "날씨", "가족·친구", "치과", "명절", "업무환경", "카페", "집에서 휴가", "음식", "인터넷", "음식점", "모임", "미용실",
+    "여가시간", "가구", "은행", "교통", "건강", "산업", "호텔", "예약", "패션"];
+  const oi = t => { const i = TOPIC_ORDER.indexOf(t.name); return i < 0 ? 999 : i; };
+  T.sort((a, b) => oi(a) - oi(b));
+  /* 롤플레이 BEST 5: ①약속·파티 ②여행·교통(여행·호텔·렌터카) ③MP3 ④집·친척집 ⑤재활용·병원미용실·셀럽 → 나머지 */
+  const RP_ORDER = [5, 8, 16, 9, 3, 1, 2, 6, 12, 20, 13, 4, 18, 11, 19, 10, 17, 14, 15, 22, 7, 21];
+  window.V2SETS = { T, RP_STAR5, RP_TOPIC, RP_ORDER, PEND: P, KO };
 })();
 
 /* ===== 세트 자리별 영어 질문 — 강사 MP3 질문으로 맞춤 (2026-12-10, '강사_mp3질문_모음' 기준)

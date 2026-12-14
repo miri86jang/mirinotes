@@ -2,6 +2,7 @@
    - 카드 답변 = 내가 보고 말한 원래 카드 스크립트 (음성도 원래 카드 것 그대로)
    - 카드의 '✏️ 말할 때 주의 (강사 피드백)' 박스 = 이번 녹음에서 강사가 고친 것만 [틀린 말, 고친 말, 팁]
    - en = 이번 시험지 질문이 원래 카드 질문과 다를 때만 (질문 음성은 밤에 만들기·✨ Gem)
+   - ops = 이 피드백 카드에서만 바꿔 말할 문장 (v2/sets.js 메모와 같은 형식, 원래 카드는 그대로)
    - rec = 강사에게 묶어서 올릴 녹음 구간 (제한 시간 없음)
    - cards = v1에 없는 새 카드 (v2 안에서만 씀) */
 window.V2FB = [{
@@ -18,6 +19,10 @@ window.V2FB = [{
   }],
   qs: [
     { no: 2, k: "집 · 좋아하는 방", id: "d1-c1",
+      ops: [   // 2026-12-14 내 말로 바꾸기
+        { at: 5, m: "As soon as you walk in", to: "Right when you walk in, it's super cozy and lively." },
+        { at: 6, m: "The living room is pretty much", to: "Actually, playmats and toys are everywhere in the living room." },
+        { up: ["Right when you walk in", "super cozy and lively", "are everywhere in the living room"] }],
       en: "You indicated in the survey that you live in an apartment. What is your favorite room in your home? What does it look like, and why do you like it? Please describe it in detail.",
       fb: [
         ["the first word [[come]] to mind", "the first word [[that comes]] to mind", "that 넣고, word 하나 → comes (-s)."],

@@ -126,6 +126,10 @@
         if (!ALL[x.id]) { day.groups.push({ topic: `Q${x.no} ${x.k}`, cards: [], pending: { title: "🆕 카드 없음: " + x.id, ask: [] } }); return; }
         const c = copy(ALL[x.id], `v2-${f.key}-q${x.no}`, { v2k: `Q${x.no} ${x.k}`, v2fbno: x.no });
         if (x.en) { c.v2origQ = c.q; c.q = x.en; }
+        if (x.ops) {   // (2.4.1) 피드백 카드용 바꿔 말하기 (세트 메모와 같은 방식: 화면은 취소선 + 파란 글씨, 음성·채점은 바뀐 문장)
+          const r = V2.applyOps(c.text, x.ops, c.kr); c.v2ops = x.ops; c.v2base = c.text; c.text = r.text; c.kr = r.kr; delete c.pb;
+          x.ops.forEach(o => { if (o.up) c.up = (c.up || []).concat(o.up); });
+        }
         c.gr = (x.fb || []).map(([w, r, t]) => ({ wrong: w, right: r, tip: (t ? t + " " : "") + `(${f.name})` }));
         if (!c.gr.length) delete c.gr;
         delete c.ts; delete c.tslot; delete c.tl;

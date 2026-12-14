@@ -258,7 +258,7 @@
       : st === "saving" ? "🎧 녹음을 정리하고 있어요…" : "✅ 녹음 완료 · 들어 보고 저장·보내기로 과제에 올리세요";
     fbEl("[data-fbmain]").innerHTML = st === "idle" ? `<button class="b test" data-fbact="start">● 녹음 시작</button>`
       : live ? `${st === "rec" ? `<button class="b" data-fbact="pause">⏸ 일시정지</button>` : `<button class="b test" data-fbact="resume">▶ 이어서 녹음</button>`}<button class="b test rec" data-fbact="stop">■ 녹음 끝</button>`
-      : st === "done" ? `<button class="b test" data-fbact="play">${FR.playing ? "⏸ 멈춤" : "▶ 듣기"}</button><button class="b" data-fbact="save">💾 저장·보내기</button><button class="b" data-fbact="again">🔄 다시 녹음</button>` : "";
+      : st === "done" ? `<button class="b test" data-fbact="play">${FR.playing ? "⏸ 멈춤" : "▶ 듣기"}</button><button class="b" data-fbact="save"${FR.conv ? " disabled" : ""}>${FR.conv ? "⏳ mp3로 바꾸는 중…" : FR.mp3 ? "📤 mp3 저장·보내기" : "💾 mp3로 저장·보내기"}</button><button class="b" data-fbact="again">🔄 다시 녹음</button>` : "";
     const au = fbEl("audio"); if (au) au.hidden = st !== "done";
   }
   async function fbOpen(key, a, b) {
@@ -305,7 +305,7 @@
     try { TTSX.stopAll(); } catch (e) {}
     const mime = typeof pickMime === "function" ? pickMime() : "";
     const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-    FR.mr = mr; FR.mime = mr.mimeType || mime || "audio/webm"; FR.chunks = []; FR.acc = 0; FR.ts = Date.now(); FR.state = "rec"; FR.qp = 0;
+    FR.mr = mr; FR.mime = mr.mimeType || mime || "audio/webm"; FR.mp3 = null; FR.conv = 0; FR.chunks = []; FR.acc = 0; FR.ts = Date.now(); FR.state = "rec"; FR.qp = 0;
     if (FR.url) { try { URL.revokeObjectURL(FR.url); } catch (e) {} FR.url = ""; }
     mr.ondataavailable = e => { if (e.data && e.data.size && FR && FR.mr === mr) FR.chunks.push(e.data); };
     mr.start(1000); fbPaint();
@@ -333,13 +333,44 @@
     const au = document.querySelector("#main .v2fbr audio"); if (au) try { au.pause(); } catch (e) {}
     FR = null;
   }
+  /* (2.5.x) 녹음은 mp3로 저장·보내기 (과제 제출용) — lamejs(v1 loadLame)로 이 기기에서 바로 변환, 실패하면 원래 파일 */
+  async function toMp3(blob, name) {
+    if (typeof loadLame === "function") await loadLame(); if (!window.lamejs) throw new Error("mp3 변환 도구를 불러오지 못했어요");
+    const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+    const ab = await blob.arrayBuffer();
+    const buf = await new Promise((ok, no) => { const p = ac.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
+    try { ac.close(); } catch (e) {}
+    const rate = buf.sampleRate, ch = buf.numberOfChannels, len = buf.length, pcm = new Int16Array(len);
+    const d0 = buf.getChannelData(0), d1 = ch > 1 ? buf.getChannelData(1) : null;
+    for (let i = 0; i < len; i++) { let v = d1 ? (d0[i] + d1[i]) / 2 : d0[i]; v = Math.max(-1, Math.min(1, v)); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7FFF; }
+    const enc = new lamejs.Mp3Encoder(1, rate, 96), out = [], step = 1152 * 200;
+    for (let i = 0; i < len; i += step) {   // 조금씩 나눠서 → 긴 녹음도 화면이 멈추지 않게
+      for (let k = i; k < Math.min(len, i + step); k += 1152) { const m = enc.encodeBuffer(pcm.subarray(k, Math.min(k + 1152, len))); if (m.length) out.push(new Uint8Array(m)); }
+      await new Promise(r => setTimeout(r, 0));
+    }
+    const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
+    return new File(out, name, { type: "audio/mpeg" });
+  }
+  async function fbShare(file, quiet) {   // quiet: 변환 직후 자동 시도(아이폰은 다시 눌러야 공유창이 뜰 수 있음)
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return true; } }
+    catch (e) { if (e && e.name === "AbortError") return true; if (quiet) return false; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    return true;
+  }
   async function fbSave() {
-    if (!FR || !FR.blob) return; const o = fbOf(FR.key);
-    const ext = /mp4|m4a|aac/.test(FR.mime || FR.blob.type) ? "m4a" : /ogg/.test(FR.mime || "") ? "ogg" : "webm";
-    const name = `${o ? o.f.name : "feedback"}_Q${FR.a}-${FR.b}_${new Date().toISOString().slice(5, 10).replace("-", "")}.${ext}`;
-    const file = new File([FR.blob], name, { type: FR.blob.type || "audio/mp4" });
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    if (!FR || !FR.blob || FR.conv) return; const R = FR, o = fbOf(R.key);
+    const base = `${o ? o.f.name : "feedback"}_Q${R.a}-${R.b}_${new Date().toISOString().slice(5, 10).replace("-", "")}`;
+    if (R.mp3) { await fbShare(R.mp3); return; }
+    R.conv = 1; fbPaint();
+    try { R.mp3 = await toMp3(R.blob, base + ".mp3"); }
+    catch (e) {
+      R.conv = 0; if (FR === R) fbPaint();
+      if (!confirm("mp3로 바꾸지 못했어요. (" + (e && e.message || e) + ")\n원래 녹음 파일(m4a 등)로 저장할까요?")) return;
+      const ext = /mp4|m4a|aac/.test(R.mime || R.blob.type) ? "m4a" : /ogg/.test(R.mime || "") ? "ogg" : "webm";
+      await fbShare(new File([R.blob], base + "." + ext, { type: R.blob.type || "audio/mp4" })); return;
+    }
+    R.conv = 0; if (FR === R) fbPaint();
+    await fbShare(R.mp3, true);   // 바로 안 뜨면 버튼이 '📤 mp3 저장·보내기'로 바뀌어 있어요 → 한 번 더 누르기
   }
   document.addEventListener("click", e => {
     const t = e.target.closest && e.target;

@@ -367,8 +367,9 @@
     const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
     return new File(out, name, { type: "audio/mpeg" });
   }
-  async function fbShare(file, quiet) {   // quiet: 변환 직후 자동 시도(아이폰은 다시 눌러야 공유창이 뜰 수 있음)
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return true; } }
+  const FB_MOBILE = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  async function fbShare(file, quiet) {   // quiet: 변환 직후 자동 시도(아이폰은 다시 눌러야 공유창이 뜰 수 있음) · PC는 공유창 없이 바로 다운로드
+    try { if (FB_MOBILE && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return true; } }
     catch (e) { if (e && e.name === "AbortError") return true; if (quiet) return false; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     return true;

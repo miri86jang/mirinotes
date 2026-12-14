@@ -13,7 +13,7 @@
     VD().filter(x => x.tab === tab).forEach(x => { if (!topics.some(t => t.topic === x.topic)) topics.push(x); });
     const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab${k === tab && typeof curN === "number" ? " on" : ""}" data-day="${f.n}">${label}</button>` : ""; }).join("");
     const tps = topics.map(t => `<button class="day v2tp${t.topic === d.topic ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.n}">${t.tab === "rp" ? "" : t.icon + " "}${E(t.topic)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
-    const sets = VD().filter(x => x.tab === tab && x.topic === d.topic).map(x => `<button class="day v2set${x.n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${x.n}">${E(x.set)}</button>`).join("");
+    const sets = VD().filter(x => x.tab === tab && x.topic === d.topic).map(x => `<button class="day v2set${x.n === d.n ? " on" : ""}${x.full || x.fb ? "" : " soon"}" data-day="${x.n}">${E(x.set)}</button>`).join("");
     const top = V2.mode() === "topic" && typeof curN === "number";
     const tbtn = `<button class="day v2tab v2tt${top ? " on" : ""}" data-v2topic="1" data-n="${d.n}">📚 주제별</button>`;
     if (top) {   // (2.1.0) 📚 주제별: 주제 줄 = 모든 주제, 세트 줄 = 그 주제의 기본 · 14·15 · 롤플레이 세트
@@ -80,13 +80,14 @@
         const bar = document.createElement("div"); bar.className = "v2bar";
         const s5 = ids(x => x.star >= 5 && x.full), s3 = ids(x => x.star >= 3 && x.full);
         const TM = V2.mode() === "topic" && V2.tt(n);
-        const tp = TM ? ids(x => TM.ns.includes(x.n) && x.tab !== "rp" && x.full) : ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부 (2.2.9: 주제별 보기에서도 롤플레이 빼기)
+        const tp = d.fb ? ids(x => x.n === n) : TM ? ids(x => TM.ns.includes(x.n) && x.tab !== "rp" && x.full) : ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부 (2.2.9: 주제별 보기에서도 롤플레이 빼기)
         const pl = (list, label, title) => `<button type="button" class="b sm hwpl" data-hwpl="${list.join(",")}" data-kind="all" data-wq="1" data-label="${label}" data-state="0" title="${title}">${label}</button>`;
         const crumb = TM ? `📚 주제별 › ${TM.icon} ${E(TM.name)} ${TM.star ? `<i>${stars(TM.star)}</i>` : ""} › <b>${E(tabName)} ${E(d.set)}${d.tab === "rp" ? " " + E(d.topic) : ""}</b> <span>(${TM.ns.indexOf(n) + 1}/${TM.ns.length})</span>`
           : `${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span>`;
         bar.innerHTML = `<p class="v2crumb">${crumb}</p>
           <p class="v2pl">${pl(tp, "주제전체듣기", "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★5 빈출듣기", "★5 주제 세트 전부 질문 → 답변 이어서")}${pl(s3, "★3 빈출듣기", "★3 이상 주제 세트 전부 질문 → 답변 이어서")}</p>`;
         const h = document.querySelector("#main .dayhead"); if (h) h.after(bar);
+        if (d.fb && V2.fbBox) bar.insertAdjacentHTML("beforeend", V2.fbBox(d.fb, "day"));   // (2.4.0) 피드백 카드 화면 위: 묶음 녹음 버튼
         const hb = document.querySelector("#main .hwbar"); if (hb) hb.remove();
         document.querySelectorAll("#main .ofill").forEach(x => { if (!V2.fillHTML) V2.fillHTML = x.innerHTML; });
         document.querySelectorAll("#main .omist, #main .omsyn").forEach(x => x.remove());
@@ -186,6 +187,162 @@
     const b = e.target.closest && e.target.closest("[data-v2fill]"); if (b) { e.preventDefault(); V2.showFill(); return; }
     const o = e.target.closest && e.target.closest(".v2fill .ok"); if (o && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(o.textContent.replace(/[…—].*$/, "").trim()); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }
   });
+
+  /* ===== (2.4.0) 📝 모의테스트 피드백: 카드 한 줄 + 묶음 녹음 (제한 시간 없음 · 일시정지 · 다시 듣기 · 저장/보내기) ===== */
+  const FBX = () => V2.fb || [];
+  const fbOf = key => FBX().find(x => x.f.key === key);
+  const fbCards = (key, a, b) => { const o = fbOf(key), d = o && dayOf(o.n); if (!d) return []; return d.groups.map(g => (g.cards || [])[0]).filter(c => c && c.v2fbno >= (a || 0) && c.v2fbno <= (b || 99)); };
+  const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  /* 녹음 보관: 이 기기 브라우저(IndexedDB)에 묶음별 마지막 녹음 1개 */
+  const IDB = { db: null,
+    open() { if (this.db) return Promise.resolve(this.db); return new Promise((ok, no) => { try { const r = indexedDB.open("miri_v2_fbrec", 1); r.onupgradeneeded = () => r.result.createObjectStore("rec"); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); },
+    async get(k) { try { const db = await this.open(); return await new Promise(ok => { const r = db.transaction("rec").objectStore("rec").get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch (e) { return null; } },
+    async put(k, v) { try { const db = await this.open(); await new Promise(ok => { const t = db.transaction("rec", "readwrite"); t.objectStore("rec").put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch (e) {} } };
+  const recKey = (key, a, b) => `${key}|${a}-${b}`;
+  V2.fbBox = (key, where) => {
+    const o = fbOf(key); if (!o) return "";
+    const f = o.f, total = f.qs.reduce((s, x) => s + (x.fb || []).length, 0);
+    const chips = fbCards(key).map(c => { const x = f.qs.find(y => y.no === c.v2fbno) || {}; return `<button type="button" class="v2fb-c" data-fbgo="${c.id}"><small>Q${c.v2fbno} · ${(x.fb || []).length ? "고칠 곳 " + x.fb.length : "지적 없음"}</small>${E(x.k || c.tag)}</button>`; }).join("");
+    const recs = f.rec.map(([a, b]) => `<button type="button" class="b sm test" data-fbrec="${key}" data-a="${a}" data-b="${b}">🎙 ${a}~${b}번 녹음</button><span class="v2fb-saved" data-fbsaved="${recKey(key, a, b)}"></span>`).join("");
+    setTimeout(() => f.rec.forEach(([a, b]) => IDB.get(recKey(key, a, b)).then(r => { document.querySelectorAll(`[data-fbsaved="${recKey(key, a, b)}"]`).forEach(el => { el.textContent = r ? `저장됨 ${mmss(r.sec)} · ${r.date}` : ""; }); })), 0);
+    return `<div class="v2fb${where === "day" ? " inday" : ""}">${where === "day" ? "" : `<div class="v2fb-h"><button type="button" class="b sm" data-day="${o.n}">📝 ${E(f.name)}</button><span class="v2mk-mix">${E(f.date.slice(5).replace("-", "/"))} 과제 첨삭 · 고칠 곳 ${total}개</span></div><p class="note">${E(f.src)} · 카드를 누르면 질문+답변 카드로 가요. 카드 안 '✏️ 말할 때 주의'에 이번에 틀린 곳이 있어요.</p><div class="v2fb-l">${chips}</div>`}<p class="v2fb-r">${recs}</p><p class="note">녹음은 시간 제한 없이 ${f.rec.map(([a, b]) => a + "~" + b + "번").join(", ")}을 각각 한 파일로 녹음해요. 끝나면 다시 듣고 저장·보내기로 과제에 올리면 돼요.</p></div>`;
+  };
+  /* 모의테스트 화면: 맨 위에 피드백 줄 */
+  const _rm2 = window.renderMock;
+  window.renderMock = renderMock = function () {
+    fbStop(true);
+    const r = _rm2.apply(this, arguments);
+    try { if (FBX().length) { const box = document.createElement("div"); box.className = "card v2mk v2fbm"; box.innerHTML = `<h4>📝 모의테스트 피드백</h4>${FBX().map(o => V2.fbBox(o.f.key)).join("")}`; const h = document.querySelector("#main .dayhead"); if (h) h.after(box); } } catch (e) { console.warn(e); }
+    return r;
+  };
+  const _rd2 = window.renderDay;
+  window.renderDay = renderDay = function () { fbStop(true); return _rd2.apply(this, arguments); };
+
+  /* 묶음 녹음 화면 */
+  let FR = null;
+  const fbEl = s => document.querySelector("#main .v2fbr " + s);
+  function fbTime() { if (!FR) return 0; return (FR.acc + (FR.state === "rec" && !FR.qp && FR.ts ? Date.now() - FR.ts : 0)) / 1000; }
+  function fbPaint() {
+    if (!FR || !document.querySelector("#main .v2fbr")) return;
+    const c = FR.list[FR.i], st = FR.state, live = st === "rec" || st === "pause";
+    fbEl("[data-fbn]").textContent = `${FR.a}~${FR.b}번 · ${FR.i + 1} / ${FR.list.length}`;
+    const q = fbEl("#fbq"); q.textContent = c ? c.q : ""; q.classList.toggle("blur", !FR.show);
+    fbEl("[data-fbk]").textContent = c ? `Q${c.v2fbno} · ${c.v2k.replace(/^Q\d+\s*/, "")}` : "";
+    fbEl("[data-fbshow]").textContent = FR.show ? "👁 글자 보임" : "🙈 글자 숨김";
+    fbEl("[data-fbprev]").disabled = FR.i <= 0; fbEl("[data-fbnext]").disabled = FR.i >= FR.list.length - 1;
+    fbEl("[data-time]").textContent = mmss(fbTime());
+    const clk = fbEl("[data-clock]"); clk.classList.toggle("on", st === "rec" && !FR.qp); clk.classList.toggle("pz", st === "pause" || !!FR.qp);
+    fbEl("[data-fblive]").textContent = st === "idle" ? "질문을 듣고 준비되면 '● 녹음 시작'. 다음 문제로 넘어가도 녹음은 이어져요."
+      : FR.qp ? "🔊 질문 듣는 중 · 녹음 잠깐 멈춤 (끝나면 자동으로 이어서 녹음)"
+      : st === "rec" ? "🔴 녹음 중 · 답하고 '다음 ▶'으로 넘어가세요. 다 끝나면 '■ 녹음 끝'"
+      : st === "pause" ? "⏸ 일시정지 · '▶ 이어서 녹음'을 누르면 같은 파일에 이어서 녹음돼요"
+      : st === "saving" ? "🎧 녹음을 정리하고 있어요…" : "✅ 녹음 완료 · 들어 보고 저장·보내기로 과제에 올리세요";
+    fbEl("[data-fbmain]").innerHTML = st === "idle" ? `<button class="b test" data-fbact="start">● 녹음 시작</button>`
+      : live ? `${st === "rec" ? `<button class="b" data-fbact="pause">⏸ 일시정지</button>` : `<button class="b test" data-fbact="resume">▶ 이어서 녹음</button>`}<button class="b test rec" data-fbact="stop">■ 녹음 끝</button>`
+      : st === "done" ? `<button class="b test" data-fbact="play">${FR.playing ? "⏸ 멈춤" : "▶ 듣기"}</button><button class="b" data-fbact="save">💾 저장·보내기</button><button class="b" data-fbact="again">🔄 다시 녹음</button>` : "";
+    const au = fbEl("audio"); if (au) au.hidden = st !== "done";
+  }
+  async function fbOpen(key, a, b) {
+    fbStop(true); try { hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup(); } catch (e) {}
+    const o = fbOf(key); if (!o) return;
+    FR = { key, a, b, list: fbCards(key, a, b), i: 0, state: "idle", acc: 0, ts: 0, show: false, chunks: [], blob: null, url: "", playing: false, qp: 0 };
+    renderRail("m1");
+    $("#main").innerHTML = `<section class="mock v2fbr"><p class="progress">📝 ${E(o.f.name)} 묶음 녹음 · <span data-fbn></span></p>
+      <div class="card"><p class="v2fbr-k" data-fbk></p><p class="q blur" id="fbq" data-qbox></p>
+        <div class="acts" style="margin-bottom:10px"><button class="b sm" data-fbact="prev" data-fbprev>◀ 이전</button><button class="b sm" data-fbact="q">🔊 질문 듣기</button><button class="b sm" data-fbact="show" data-fbshow></button><button class="b sm" data-fbact="next" data-fbnext>다음 ▶</button></div>
+        <div class="clock v2fbr-clock" data-clock><b data-time>0:00</b><span>제한 없음</span></div>
+        <p class="live" data-fblive></p>
+        <div class="acts" data-fbmain></div>
+        <audio controls preload="metadata" hidden></audio>
+        <p class="note">질문이 나오는 동안은 녹음이 잠깐 멈춰서 파일엔 내 답변만 들어가요. 녹음은 이 기기에 '${a}~${b}번' 마지막 1개가 저장돼요.</p>
+        <div class="acts"><button class="b sm" data-fbact="back">← 모의테스트</button><button class="b sm" data-day="${o.n}">📖 카드 보기</button></div></div></section>`;
+    const au = fbEl("audio"); au.addEventListener("play", () => { FR && (FR.playing = true); fbPaint(); }); au.addEventListener("pause", () => { FR && (FR.playing = false); fbPaint(); }); au.addEventListener("ended", () => { FR && (FR.playing = false); fbPaint(); });
+    const old = await IDB.get(recKey(key, a, b));
+    if (old && FR && FR.key === key && FR.a === a && old.blob) { FR.blob = old.blob; FR.mime = old.mime; FR.acc = old.sec * 1000; FR.state = "done"; FR.url = URL.createObjectURL(old.blob); au.src = FR.url; }
+    FR.tick = setInterval(() => { if (!FR) return; const t = fbEl("[data-time]"); if (t) t.textContent = mmss(fbTime()); }, 250);
+    window.scrollTo(0, 0); fbPaint();
+    if (FR.state === "idle") fbQ();
+  }
+  /* 질문 듣기: 녹음 중이면 잠깐 멈췄다가 질문이 끝나면 이어서 */
+  function fbQ() {
+    if (!FR) return; const c = FR.list[FR.i]; if (!c) return;
+    const recOn = FR.state === "rec" && FR.mr && FR.mr.state === "recording";
+    if (recOn) { try { FR.mr.pause(); FR.acc += Date.now() - FR.ts; FR.ts = 0; FR.qp = 1; } catch (e) {} }
+    try { TTSX.start("q", c.id, "once"); } catch (e) {}
+    clearInterval(FR.qw); const my = Date.now(); FR.qtok = my; let seen = false;
+    FR.qw = setInterval(() => {
+      if (!FR || FR.qtok !== my) return;
+      const st = window.TTSX ? TTSX.state : "idle"; if (st === "playing") seen = true;
+      if ((seen || Date.now() - my > 1500) && st !== "playing") { clearInterval(FR.qw); if (FR.qp) { FR.qp = 0; if (FR.state === "rec" && FR.mr && FR.mr.state === "paused") { try { FR.mr.resume(); FR.ts = Date.now(); } catch (e) {} } } fbPaint(); }
+    }, 300);
+    fbPaint();
+  }
+  async function fbStart() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { alert("이 브라우저는 녹음을 지원하지 않아요."); return; }
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { const l = fbEl("[data-fblive]"); if (l) l.textContent = "마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용한 뒤 다시 눌러 주세요."; return; }
+    if (!FR) return;
+    try { TTSX.stopAll(); } catch (e) {}
+    const mime = typeof pickMime === "function" ? pickMime() : "";
+    const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    FR.mr = mr; FR.mime = mr.mimeType || mime || "audio/webm"; FR.chunks = []; FR.acc = 0; FR.ts = Date.now(); FR.state = "rec"; FR.qp = 0;
+    if (FR.url) { try { URL.revokeObjectURL(FR.url); } catch (e) {} FR.url = ""; }
+    mr.ondataavailable = e => { if (e.data && e.data.size && FR && FR.mr === mr) FR.chunks.push(e.data); };
+    mr.start(1000); fbPaint();
+  }
+  function fbPause() { if (!FR || FR.state !== "rec") return; if (typeof FR.mr.pause !== "function") { alert("이 브라우저는 녹음 일시정지를 지원하지 않아요."); return; }
+    try { if (FR.qp) { FR.qp = 0; clearInterval(FR.qw); try { TTSX.stopAll(); } catch (e) {} } else { FR.mr.pause(); FR.acc += Date.now() - FR.ts; } FR.ts = 0; FR.state = "pause"; } catch (e) {} fbPaint(); }
+  function fbResume() { if (!FR || FR.state !== "pause") return; try { FR.mr.resume(); FR.ts = Date.now(); FR.state = "rec"; } catch (e) {} fbPaint(); }
+  function fbFinish(quiet) {
+    return new Promise(ok => {
+      if (!FR || !FR.mr || (FR.state !== "rec" && FR.state !== "pause")) return ok();
+      const R = FR, mr = R.mr; if (R.state === "rec" && !R.qp && R.ts) R.acc += Date.now() - R.ts; R.ts = 0; R.qp = 0; clearInterval(R.qw); R.state = "saving"; if (!quiet) fbPaint();
+      mr.onstop = async () => {
+        const blob = new Blob(R.chunks, { type: (R.mime || "audio/webm").split(";")[0] }), sec = R.acc / 1000;
+        R.blob = blob; R.state = "done"; R.mr = null;
+        await IDB.put(recKey(R.key, R.a, R.b), { blob, mime: R.mime, sec, date: new Date().toISOString().slice(5, 10).replace("-", "/") });
+        if (FR === R && !quiet) { R.url = URL.createObjectURL(blob); const au = fbEl("audio"); if (au) au.src = R.url; fbPaint(); }
+        ok();
+      };
+      try { mr.stop(); } catch (e) { mr.onstop(); }
+    });
+  }
+  function fbStop(quiet) {   // 다른 화면으로 가면: 녹음 중이던 건 끝내고 저장
+    if (!FR) return; const R = FR; clearInterval(R.tick); clearInterval(R.qw);
+    if (R.mr && (R.state === "rec" || R.state === "pause")) fbFinish(true);
+    const au = document.querySelector("#main .v2fbr audio"); if (au) try { au.pause(); } catch (e) {}
+    FR = null;
+  }
+  async function fbSave() {
+    if (!FR || !FR.blob) return; const o = fbOf(FR.key);
+    const ext = /mp4|m4a|aac/.test(FR.mime || FR.blob.type) ? "m4a" : /ogg/.test(FR.mime || "") ? "ogg" : "webm";
+    const name = `${o ? o.f.name : "feedback"}_Q${FR.a}-${FR.b}_${new Date().toISOString().slice(5, 10).replace("-", "")}.${ext}`;
+    const file = new File([FR.blob], name, { type: FR.blob.type || "audio/mp4" });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target;
+    const g = t && t.closest("[data-fbgo]");
+    if (g) { e.preventDefault(); e.stopPropagation(); const c = CARDS[g.dataset.fbgo]; if (!c) return; renderDay(c.day); setTimeout(() => { const el = document.getElementById(c.id); if (el) el.scrollIntoView({ block: "start" }); }, 60); return; }
+    const r = t && t.closest("[data-fbrec]");
+    if (r) { e.preventDefault(); e.stopPropagation(); fbOpen(r.dataset.fbrec, +r.dataset.a, +r.dataset.b); return; }
+    const b = t && t.closest("#main .v2fbr [data-fbact]"); if (!b || !FR) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = b.dataset.fbact;
+    if (a === "start") fbStart();
+    else if (a === "pause") fbPause();
+    else if (a === "resume") fbResume();
+    else if (a === "stop") fbFinish(false);
+    else if (a === "q") fbQ();
+    else if (a === "show") { FR.show = !FR.show; fbPaint(); }
+    else if (a === "prev" || a === "next") { const j = FR.i + (a === "next" ? 1 : -1); if (j < 0 || j >= FR.list.length) return; FR.i = j; try { TTSX.stopAll(); } catch (er) {} fbPaint(); fbQ(); }
+    else if (a === "play") { const au = fbEl("audio"); if (!au || !au.src) return; try { TTSX.stopAll(); } catch (er) {} if (au.paused) au.play(); else au.pause(); }
+    else if (a === "save") fbSave();
+    else if (a === "again") { if (!confirm("지금 녹음을 지우고 처음부터 다시 녹음할까요? (저장·보내기를 안 했다면 먼저 해 두세요)")) return; const au = fbEl("audio"); if (au) { au.pause(); au.removeAttribute("src"); } FR.blob = null; FR.acc = 0; FR.i = 0; FR.state = "idle"; fbPaint(); fbQ(); }
+    else if (a === "back") { fbStop(true); renderMock("m1"); }
+  }, true);
+  window.addEventListener("pagehide", () => { if (FR && FR.mr) fbFinish(true); });
 
   /* 처음 화면 다시 그리기 (위 덮어쓰기 반영) */
   try { const n = cur(); renderDay(dayOf(n) ? n : VD()[0].n, true); } catch (e) { console.warn(e); }

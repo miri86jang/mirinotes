@@ -325,12 +325,7 @@
   };
   /* (2.3.0) 기출 빈도 순서 (2026-12-14, 시험 후기 21세트 + 강의안 6-6 10세트)
      주제 BEST 7: 집 · 음악 · 국내여행 · 해외여행 · 영화 · 기술 · 재활용 · 해변 · 지형 → 나머지도 나온 횟수 순 */
-  /* 2026-12-14 오늘 새로 만든 카드 모아 듣기 (모의테스트·빈출듣기에서는 빠짐) */
-  T.push({ name: "새 카드 12.14", icon: "🆕", star: 0, nomock: true, basic: [
-    S("Set 1", [q("Q1 해외 · 가 본 나라 (시안)", "d3-o1"), q("Q2 해외 · 하는 일 (음식 1순위)", "d3-o15", OP.o15_me), q("Q3 해외 · 처음 간 나라 (초1 중국)", "d3-o2"),
-      q("Q4 해외 · 잊을 수 없는 경험 (화산·북한 음식점)", "d3-o3"), q("Q5 국내 · 최근 여행 (고성 1·2·3일)", "d3-c5"), q("Q6 해외 · 최근 여행 (다낭)", "d3-c5", OP.c5_danang),
-      q("Q7 해변 · 최근 방문 (제부도)", "d3-b2"), q("Q8 기술 · 기술 문제 (시리 × 아들)", "d10-t2")])] });
-  const TOPIC_ORDER = ["새 카드 12.14", "집", "음악", "국내여행", "해외여행", "영화", "기술", "재활용", "해변", "지형",
+  const TOPIC_ORDER = ["집", "음악", "국내여행", "해외여행", "영화", "기술", "재활용", "해변", "지형",
     "날씨", "가족·친구", "치과", "명절", "업무환경", "카페", "집에서 휴가", "음식", "인터넷", "음식점", "모임", "미용실",
     "여가시간", "가구", "은행", "교통", "건강", "산업", "호텔", "예약", "패션"];
   const oi = t => { const i = TOPIC_ORDER.indexOf(t.name); return i < 0 ? 999 : i; };
@@ -345,8 +340,6 @@
    ※ (MP3 없음) = 강사 MP3에 비슷한 질문이 없어 강의안 사진 질문을 그대로 둔 자리 ===== */
 (function () {
   const EN = {
-    "새 카드 12.14|1|Q2": "Talk about the things that you typically do when you visit another country or overseas city.",
-    "새 카드 12.14|1|Q6": "Tell me about the most recent trip you took to another country. Where did you go, and who did you go with? What did you do each day? Tell me everything from the beginning to the end.",
     "국내여행|5|Q1": "Tell me about some of the places you like to travel to and why you like going there.",   // (S1 Q1과 같은 뜻)
     "국내여행|5|Q3": "Tell me about the most recent trip you took. Where did you go, and who did you go with? What did you do each day? Tell me everything from the beginning to the end.",   // (MP3 없음)
     "해외여행|6|Q1": "You indicated in the survey that you travel internationally. Could you describe for me one of the countries you've visited? What did it look like? And what were the people like there?",

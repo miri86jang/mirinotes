@@ -5,7 +5,7 @@
 (function () {
   const TABS = [["basic", "기본"], ["rp", "롤플레이"], ["f1415", "14·15번"]];
   /* 카드 번호를 세트 순서와 상관없이 고정 (질문 Gemini 음성이 번호에 묶이므로) */
-  const CODE = { "새 카드 12.14": "nw", "음악": "mu", "집": "ho", "집에서 휴가": "va", "음식": "fo", "날씨": "we", "명절": "hd", "지형": "ge", "가구": "fu", "건강": "he", "국내여행": "dt", "해외여행": "ot", "미용실": "hs", "기술": "te", "인터넷": "in", "은행": "ba", "치과": "de", "업무환경": "wp", "음식점": "re", "예약": "ap", "호텔": "ht", "패션": "fa", "재활용": "rc", "산업": "id", "모임": "ga", "교통": "tr", "여가시간": "ft", "가족·친구": "ff", "카페": "ca", "영화": "mv", "해변": "be" };
+  const CODE = { "음악": "mu", "집": "ho", "집에서 휴가": "va", "음식": "fo", "날씨": "we", "명절": "hd", "지형": "ge", "가구": "fu", "건강": "he", "국내여행": "dt", "해외여행": "ot", "미용실": "hs", "기술": "te", "인터넷": "in", "은행": "ba", "치과": "de", "업무환경": "wp", "음식점": "re", "예약": "ap", "호텔": "ht", "패션": "fa", "재활용": "rc", "산업": "id", "모임": "ga", "교통": "tr", "여가시간": "ft", "가족·친구": "ff", "카페": "ca", "영화": "mv", "해변": "be" };
   const V2 = window.V2 = { TABS, days: [], byTopic: {}, pend: [] };
   /* (2.0.6) 전체듣기 흐름: En = 카드별 키워드(v2/kw.js) · Ko = 기존 한글 흐름. 버튼으로 바꾸고 기억함 (기본 En) */
   const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
@@ -64,6 +64,11 @@
   };
   V2.build = function (V1) {
     const ALL = {};
+    /* (2.4.0) 피드백용 새 카드(v1에 없음)는 숨은 원본 일차(13일차 묶음)에 넣어 둠 → v1 카드처럼 음성·녹음 그대로 */
+    (window.V2FB || []).forEach(f => (f.cards || []).forEach(c => {
+      if (V1.some(d => (d.groups || []).some(g => (g.cards || []).some(x => x.id === c.id)))) return;
+      const d = V1.find(x => x.n === 13) || V1[V1.length - 1]; d.groups.push({ topic: "🆕 " + f.name + " 새 카드", cards: [JSON.parse(JSON.stringify(c))] });
+    }));
     V1.forEach(d => (d.groups || []).forEach(g => (g.cards || []).forEach(c => { ALL[c.id] = c; })));
     const root = id => { let c = ALL[id], k = 0; while (c && c.aud && ALL[c.aud] && k++ < 6) c = ALL[c.aud]; return c ? c.id : id; };
     const copy = (o, nid, extra) => { const c = JSON.parse(JSON.stringify(o)); c.id = nid; c.aud = root(o.id); c.v2orig = o.id; delete c.same; return Object.assign(c, extra || {}); };
@@ -112,6 +117,22 @@
         out.push(day);
       });
     }
+    /* (2.4.0) 📝 모의테스트 피드백 (v2/feedback.js): 질문+답변 카드 + 강사가 고친 내 실수 박스 · 모의테스트 화면에서 열기 */
+    V2.fb = [];
+    (window.V2FB || []).forEach(f => {
+      n++;
+      const day = { n, tab: "fb", fb: f.key, topic: f.name, icon: "📝", star: 0, set: "Q2~15", title: `📝 ${f.name} · 모의테스트 피드백`, short: f.name, full: false, groups: [] };
+      f.qs.forEach(x => {
+        if (!ALL[x.id]) { day.groups.push({ topic: `Q${x.no} ${x.k}`, cards: [], pending: { title: "🆕 카드 없음: " + x.id, ask: [] } }); return; }
+        const c = copy(ALL[x.id], `v2-${f.key}-q${x.no}`, { v2k: `Q${x.no} ${x.k}`, v2fbno: x.no });
+        if (x.en) { c.v2origQ = c.q; c.q = x.en; }
+        c.gr = (x.fb || []).map(([w, r, t]) => ({ wrong: w, right: r, tip: (t ? t + " " : "") + `(${f.name})` }));
+        if (!c.gr.length) delete c.gr;
+        delete c.ts; delete c.tslot; delete c.tl;
+        day.groups.push({ topic: `Q${x.no} ${x.k} · 고칠 곳 ${(x.fb || []).length}개`, cards: [c] });
+      });
+      out.push(day); V2.fb.push({ f, n });
+    });
     out.forEach(d => { (V2.byTopic[d.tab + "|" + d.topic] = V2.byTopic[d.tab + "|" + d.topic] || []).push(d.n); });
     V2.days = out.slice();
     /* (2.1.0) 📚 주제별 보기: 기본 → 14·15 → 롤플레이를 주제 하나로 묶기 */

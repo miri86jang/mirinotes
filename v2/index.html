@@ -11,11 +11,11 @@
 <body>
 <div id="ld"><b>Miri Notes 2</b>v1 카드 불러오는 중…</div>
 <script>
-/* 미리노트 v2 로더 v2.0.0
+/* 미리노트 v2 로더 v2.4.0
    v1(../index.html)을 그대로 불러와서 일차 데이터만 세트 데이터(V2.build)로 바꿔 끼운다.
    → 카드·Gemini 음성·녹음·전체화면 등 v1 기능은 v1을 고치면 v2에도 자동 반영 */
 (async function () {
-  const V = "2.3.0", T = Date.now();
+  const V = "2.4.0", T = Date.now();
   const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 2</b>불러오기 실패: " + m + "<br><a href=\"../\">v1 미리노트 열기</a>"; };
   try {
     const r = await fetch("../index.html?t=" + Date.now(), { cache: "no-store" });
@@ -34,8 +34,8 @@
     // 세트용 질문이 원래 카드와 다르면: 질문 Gemini 음성을 v2에서 만들어 공유할 수 있게 (답변 음성은 원본 연결 그대로)
     rep('ids = ids.filter(id => !(CARDS[id] && CARDS[id].aud) && this.map[id] && this.map[id].blob && this.map[id].ps && !(GEM.remote[id + "#q"]', 'ids = ids.filter(id => !(CARDS[id] && CARDS[id].aud && !CARDS[id].v2origQ) && this.map[id] && this.map[id].blob && this.map[id].ps && !(GEM.remote[id + "#q"]');
     // 밤 음성 만들기: v2에서는 '세트용 새 질문'의 질문 음성만 (답변 음성은 v1 원본 그대로 연결)
-    rep("const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud);", "const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud), vq = Object.values(CARDS).filter(c => c.v2origQ && c.q && !QV.has(c.id)), va = Object.values(CARDS).filter(c => c.v2ops && c.v2base && !c.v2voice && !GEM.has(c.id));");
-    rep("ans: cs.filter(c => !GEM.has(c.id)).map(c => c.id),", "ans: cs.filter(c => !GEM.has(c.id)).map(c => c.id).concat(va.map(c => c.id)),");   // (2.1.0) 세트용 메모 반영 문장의 답변 음성 (같은 메모 카드는 하나만)
+    rep("const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud);", "const cs = Object.values(CARDS).filter(c => c.day <= lim && c.text && !c.aud), vq = Object.values(CARDS).filter(c => c.v2origQ && c.q && !QV.has(c.id)), va = Object.values(CARDS).filter(c => c.v2ops && c.v2base && !c.v2voice && !GEM.has(c.id)), vf = [...new Set(Object.values(CARDS).filter(c => c.v2fbno && c.aud && CARDS[c.aud] && CARDS[c.aud].text && !GEM.has(c.aud)).map(c => c.aud))];");   // (2.4.0) 피드백 새 카드(원본) 답변 음성도
+    rep("ans: cs.filter(c => !GEM.has(c.id)).map(c => c.id),", "ans: cs.filter(c => !GEM.has(c.id)).map(c => c.id).concat(va.map(c => c.id)).concat(vf),");   // (2.1.0) 세트용 메모 반영 문장의 답변 음성 (같은 메모 카드는 하나만)
     rep("q: cs.filter(c => c.q && !QV.has(c.id)).map(c => c.id),", "q: cs.filter(c => c.q && !QV.has(c.id)).map(c => c.id).concat(vq.map(c => c.id)),");
     // (2.0.6) 전체듣기 창: 🔤 첫글자 버튼 → En/Ko 흐름 버튼, 흐름 = En(카드별 키워드) / Ko(기존 한글 흐름), 메모는 숨김
     rep('<button type="button" class="b sm hwfirst${HWFIRST?" on":""}" data-ul="first" aria-pressed="${HWFIRST}" title="첫 글자만 보기">🔤 첫글자</button>', '${V2.hwFirstBtn()}${V2.hwLangBtn()}');
@@ -47,7 +47,7 @@
     if (i < 0) return fail("v1 카드 데이터(const DAYS)를 찾지 못함");
     L[i] = "const DAYS = V2.build(" + L[i].slice("const DAYS = ".length).replace(/;\s*$/, "") + ");";
     const s = L.findIndex(x => x.startsWith("<script>"));
-    L[s] = `<link rel="stylesheet" href="v2/v2.css?v=${V}&t=${T}"><script src="v2/sets.js?v=${V}&t=${T}"><\/script><script src="v2/kw.js?v=${V}&t=${T}"><\/script><script src="v2/mocks.js?v=${V}&t=${T}"><\/script><script src="v2/v2.js?v=${V}&t=${T}"><\/script>\n` + L[s];
+    L[s] = `<link rel="stylesheet" href="v2/v2.css?v=${V}&t=${T}"><script src="v2/sets.js?v=${V}&t=${T}"><\/script><script src="v2/kw.js?v=${V}&t=${T}"><\/script><script src="v2/mocks.js?v=${V}&t=${T}"><\/script><script src="v2/feedback.js?v=${V}&t=${T}"><\/script><script src="v2/v2.js?v=${V}&t=${T}"><\/script>\n` + L[s];
     h = L.join("\n");
     rep("<\/body>", `<script src="v2/v2post.js?v=${V}&t=${T}"><\/script>\n<\/body>`);
     document.open(); document.write(h); document.close();

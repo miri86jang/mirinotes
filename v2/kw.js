@@ -2,6 +2,8 @@
    키 = v1 카드 번호. 세트용 메모(✏️)로 내용이 바뀌는 자리는 "주제|Set 번호|Q번호" 키로 따로 적음 (그 자리가 우선)
    2026-12-11 · 날씨·명절 6장은 사용자가 직접 쓴 키워드 */
 window.V2KW = {
+    "d3-c5": "last real trip - Goseong, husband, 5 years ago / drove 5 hours - Airbnb, ocean view / day 1 - evening, crashed / day 2 - café, drama filming location / local seafood / evening - beach pub, cocktails, sunset / last day - beach walk, coffee, home / simple but enjoyed",
+    "해외여행|6|Q3": "last real trip - Da Nang, husband, 5 years ago / flew 5 hours - Airbnb, ocean view / day 1 - evening, crashed / day 2 - café, drama filming location / local seafood / evening - beach pub, cocktails, sunset / last day - beach walk, coffee, home / simple but enjoyed",
     "d2-mu1": "whatever is popular (YouTube Music) / not picky - classical, R&B, rap / if I had to pick - K-pop / Rosé \"APT\" (Blackpink) / huge hit, Bruno Mars / upbeat & catchy - cheers me up",
     "d2-mu2": "on my way to work, in my car / 35 min - kill time / streaming app, popular playlist / chores - music in the background / before bed - ASMR / white noise, nature - put me to sleep",
     "d2-mu3": "younger - rap / taste has changed / hip-hop - energy & style / grew out of that phase / these days - Rosé \"APT\" / catchy melody / awards show with Bruno Mars / stage presence / recommend checking her out",
@@ -43,7 +45,7 @@ window.V2KW = {
     "d8-g1": "geography - unique / peninsula, water on three sides - coastline, beaches / islands - Jeju / a lot of mountains - hiking / rivers - Han River / cycling, hang out / geographical diversity - best thing",
     "d8-g2": "4 seasons - spring picnics / summer beach, water park / fall favorite, hiking (autumn leaves) / winter sports / best things living in Korea",
     "d8-g3": "kid - Haeundae with family / go-to vacation spot / lively atmosphere - hotels, cafés, restaurants / breathtaking ocean view / swimming, sandcastles / now - stroll, soak up the vibe / special place - favorite beach",
-    "d3-b2": "late Sept - Haeundae, husband & son / peak season over - cool, not crowded / sandcastles first - loved the sand / feet in the water - cold, kept giggling / later - coastal trail / view amazing - rocky cliffs, waves / green mountains behind the city / orange sunset - wrap up the day / tired but great family time",
+    "d3-b2": "day trip - Jebudo, west coast / son wanted to see the ocean - on a whim / cable car - long sea road & mud flats / son had a blast / kalguksu - husband & son disappeared / covered in sand - worn out / time of his life - kept asking to go again",
     "d8-g7": "neighbor - the US (closest ally) / Americans - open & friendly, small talk / speak their minds / Koreans - reserved, polite / traditions - family holidays / Thanksgiving vs Chuseok / meaning is similar / value family & togetherness",
     "d8-g4": "transportation - faster, convenient, expensive / young - train to Busan, 6 hours / now - KTX, SRT, 2-3 hours / saves time / downside - fares up (inflation) / rather save time",
     "d8-g5": "Korea-US relationship changed / rock-solid alliance / back in the day - poor, relied on the US / one-sided / now - developed, real partnership / exports - cars, semiconductors, defense / balanced & equal",

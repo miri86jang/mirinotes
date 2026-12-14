@@ -65,6 +65,10 @@
       { at: 5, m: "On top of that", to: "I also love going to cafés. I just relax there with a cup of coffee. That way, I can see how people really live there." },
       { at: 6, m: "All in all", to: "As for famous tourist spots, I only stop by for a short time. Sometimes I skip them completely. All in all, for me, traveling is not about sightseeing. It's about enjoying local food and everyday life." },
       { upOnly: ["food comes first for me", "live like a local", "soak up the vibe", "skip them completely", "All in all"] }],
+    c5_danang: [   // 2026-12-14 최근 여행 공용 카드(고성) → 해외 버전: 4군데만 바꿈
+      { at: 0, m: "The last real trip", to: "The last real trip I took was to Da Nang with my husband." },
+      { at: 2, m: "We drove", to: "We flew there, and it took about five hours." },
+      { at: 5, m: "We were so tired", to: "We were so tired from the long flight that we crashed right away." }],
     o15_interest: [{ before: 0, add: "When Korean travelers go abroad, what they care about the most is food." }],
     mv2_routine: [{ at: 4, m: "Speaking of", x: 1 }, { at: 5, m: "Following", x: 1 }, { at: 6, m: "But what", x: 1 }, { at: 7, m: "Afterwards", x: 1 }, { at: 8, m: "Looking back", x: 1 }],
     g3_geo: [   // 지형 세트용: 분위기·호텔·카페 빼고 지형 특징 넣기 (2026-12-11)
@@ -121,8 +125,8 @@
       f1415: [S("Set 3", [q("Q14 [Adv] 휴일 종류와 휴일에 사람들이 하는 일 (Q1과 동일)", "d11-h1"), q("Q15 [Adv] 휴일 관련 사람들의 우려·걱정", "d11-g6", OP.g6_holiday)])] },
     { name: "지형", icon: "⛰", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Int] 사람들의 보편적인 야외 활동 (날씨 응용)", "d8-g2"), q("Q3 [Adv] 어렸을 때 지형 관련 추억 (해변)", "d8-g3", OP.g3_geo)]),
-      S("Set 2", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변 묘사)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2")]),
-      S("Set 3", [q("Q1 [Int] 이웃 국가의 국민 성향과 전통", "d8-g7"), q("Q2 [Int] 시간이 날 때 하는 활동 (날씨)", "d8-g2"), q("Q3 [Adv] 가 본 국내 장소 추억 (해변 경험)", "d3-b2")]),
+      S("Set 2", [q("Q1 [Int] 우리나라의 지형적 특징", "d8-g1"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변 묘사)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 가 본 국내 장소 추억 (제부도)", "d3-b2")]),
+      S("Set 3", [q("Q1 [Int] 이웃 국가의 국민 성향과 전통", "d8-g7"), q("Q2 [Int] 시간이 날 때 하는 활동 (날씨)", "d8-g2"), q("Q3 [Adv] 가 본 국내 장소 추억 (제부도)", "d3-b2")]),
       S("Set 4", [q("Q1 [Int] 이웃 국가의 국민 성향과 전통", "d8-g7"), q("Q2 [Adv] 어렸을 때 가장 좋아했던 장소 (해변)", "d8-g3", OP.g3_geo), q("Q3 [Adv] 지난 10년간 겪은 변화 (교통)", "d8-g4")])],
       f1415: [S("Set 5", [q("Q14 [Adv] 다른 국가와의 관계 변화", "d8-g5"), q("Q15 [Adv] 이웃 국가와의 역사적 사건과 파장", "d8-g6")])] },
     { name: "가구", icon: "🪑", star: 3, basic: [
@@ -138,13 +142,15 @@
     { name: "국내여행", icon: "🧳", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")]),
       S("Set 2", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 어렸을 때 갔던 여행", "d8-g3")]),
-      S("Set 3", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Adv] 어렸을 때 갔던 여행", "d8-g3"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")])],
+      S("Set 3", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Adv] 어렸을 때 갔던 여행", "d8-g3"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")]),
+      S("Set 5 · 최근 여행", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 최근 다녀온 여행 (고성 1·2·3일)", "d3-c5")])],
       f1415: [S("Set 4", [q("Q14 [Adv] 지난 5년간 여행이 더 어려워진 이유", "d3-q14"), q("Q15 [Adv] 여행 관련 사람들의 걱정", "d3-q15m")])] },
     { name: "해외여행", icon: "✈️", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 처음 가 본 해외 국가·도시", "d3-o2")]),
       S("Set 2", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Adv] 처음 가 본 해외 국가·도시", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
       S("Set 3", [q("Q1 [Int] 우리나라 관광객들이 주로 가는 해외 여행지", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
-      S("Set 4", [q("Q1 [Int] 우리나라 사람들이 주로 가는 해외 국가", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 우리나라 관광객들이 해외에서 하는 일", "d3-o15")])],
+      S("Set 4", [q("Q1 [Int] 우리나라 사람들이 주로 가는 해외 국가", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 우리나라 관광객들이 해외에서 하는 일", "d3-o15")]),
+      S("Set 6 · 최근 여행", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 최근 다녀온 해외여행 (다낭 1·2·3일)", "d3-c5", OP.c5_danang)])],
       f1415: [S("Set 5", [q("Q14 [Adv] 해외여행 과거·현재", "d3-q14"), q("Q15 [Adv] 해외 여행객들이 관심 갖는 것", "d3-o15", OP.o15_interest)])] },
     { name: "미용실", icon: "💇", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 평소에 가는 미용실", "d7-hs1"), q("Q2 [Adv] 받는 서비스 루틴 · 미용실 찾은 방법", "d7-hs2"), q("Q3 [Adv] 미용실 관련 기억에 남는 경험", "d7-hs3")])] },
@@ -229,7 +235,7 @@
       S("Set 3", [q("Q1 [Int] 가장 좋아하는 영화 장르", "d2-mv1"), q("Q2 [Adv] 최근 영화관에 가서 전후로 했던 일", "d2-mv2"), q("Q3 [Adv] 좋아하는 배우에 관한 최근 뉴스", "d2-mv3")])],
       f1415: [S("Set 4", [q("Q14 [Adv] 영화 작품들의 과거·현재 변화", "d2-mv14"), q("Q15 [Adv] 친구들과 이야기하는 영화 토픽", "d2-mv15")])] },
     { name: "해변", icon: "🏖", star: 0, basic: [
-      S("Set 1", [q("Q1 해변 묘사", "d3-b1"), q("Q2 최근 경험 (하루 · 9월 말)", "d3-b2"), q("Q3 기억에 남는 에피소드", "d3-b3")])] }
+      S("Set 1", [q("Q1 해변 묘사", "d3-b1"), q("Q2 최근 경험 (제부도 당일치기)", "d3-b2"), q("Q3 기억에 남는 에피소드", "d3-b3")])] }
   ];
 
   /* 롤플레이: v1 Day14 세트를 그대로 (★5 = 세트 번호) */
@@ -331,6 +337,11 @@
    ※ (MP3 없음) = 강사 MP3에 비슷한 질문이 없어 강의안 사진 질문을 그대로 둔 자리 ===== */
 (function () {
   const EN = {
+    "국내여행|5|Q1": "Tell me about some of the places you like to travel to and why you like going there.",   // (S1 Q1과 같은 뜻)
+    "국내여행|5|Q3": "Tell me about the most recent trip you took. Where did you go, and who did you go with? What did you do each day? Tell me everything from the beginning to the end.",   // (MP3 없음)
+    "해외여행|6|Q1": "You indicated in the survey that you travel internationally. Could you describe for me one of the countries you've visited? What did it look like? And what were the people like there?",
+    "해외여행|6|Q2": "Talk about the things that you typically do when you visit another country or overseas city.",
+    "해외여행|6|Q3": "Tell me about the most recent trip you took to another country. Where did you go, and who did you go with? What did you do each day? Tell me everything from the beginning to the end.",   // (MP3 없음)
     "음악|1|Q2": "When and where do you usually listen to music? Do you listen to music while doing other things, like commuting or working out? Tell me about your typical music-listening routine.",
     "집|2/3/4|Q1": "I would like to know where you live. Talk about the different rooms in your home. Tell me about your favorite room in your home. What does it look like?",
     "집|3|Q3": "Sometimes we want to change something in our home, maybe get new furniture or do some painting or decorating. Tell me about one change that you made in your home. Tell me why you decided to make that change and everything you had to do to make that change happen.",

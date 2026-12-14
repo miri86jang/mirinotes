@@ -246,6 +246,9 @@
     11: ["예약"], 12: ["미용실", "치과"], 13: ["카페", "음식점"], 14: ["패션"], 15: ["건강"], 16: ["호텔"], 17: ["은행"], 18: ["인터넷"], 19: ["업무환경", "산업"], 20: [], 21: ["교통"], 22: [] };
   /* 파란 글씨(세트용 메모) 문장의 한글 해석 — 학습·길게 누르기에서 보임. 새 메모를 넣으면 여기에 한 줄씩 추가 (문장 단위) */
   const KO = {
+      "The last real trip I took was to Da Nang with my husband.": "마지막으로 제대로 간 여행은 남편과 간 다낭이에요.",
+      "We flew there, and it took about five hours.": "비행기로 갔는데 5시간 정도 걸렸어요.",
+      "We were so tired from the long flight that we crashed right away.": "오래 비행해서 너무 피곤해서 바로 뻗었어요.",
       "When I travel abroad, food comes first for me.": "해외여행을 가면 저는 음식이 1순위예요.",
       "Before the trip, I look up good local restaurants on Google Maps.": "여행 가기 전에 구글맵으로 현지 맛집을 찾아봐요.",
       "I make a list, and I try them one by one during the trip.": "리스트를 만들어서 여행 중에 하나씩 가 봐요.",

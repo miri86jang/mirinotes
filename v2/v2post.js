@@ -34,7 +34,7 @@
      화면은 원문(c.v2base)에 취소선 + 파란 글씨로 그대로 보여 주고, 말하는 문장(남긴 원문·파란 글씨)만 눌러서 듣기 가능 */
   const _sb = scriptBody;
   window.scriptBody = scriptBody = function (c) {
-    if (!c || !c.v2ops || !c.v2base) return _sb(c);
+    if (!c || !c.v2ops || !c.v2base || c.v2plain) return _sb(c);
     const r = V2.applyOps(c.v2base, c.v2ops), ss = sentences(c.text);
     const S = (i, cls, pre) => `<span class="s${i === 0 ? " mp" : ""}${cls ? " " + cls : ""}" data-i="${i}"${pre ? ` data-pre="${pre}"` : ""} title="누르면 이 문장: 1번 1회 · 2번 무한 반복 · 3번 정지 · 길게 누르면 문장 복사">${deco(c, ss[i] || "")}</span>`;
     const B = (pieces, cls, pre) => pieces.map(is => is.map((i, j) => S(i, cls + (j ? " v2cont" : ""), j ? "" : pre)).join(" "));   // 한 메모에 문장이 여러 개면 기호는 첫 문장에만

@@ -166,7 +166,7 @@
       if (p) p.textContent = `기출 기반 고정 모의테스트 · ${m.mix}`;
       const st = (store._mock || {})[k];
       const box = document.createElement("div"); box.className = "card v2mk";
-      box.innerHTML = `<h4>📋 mock${m.no} 문제 구성</h4><div class="v2mk-ps">${m.parts.map(x => `<span class="v2mk-p ${x.kind === "선택" ? "sel" : "pop"}"><small>${E(x.slot)} ${E(x.kind)}</small>${E(mkName(x))}</span>`).join("")}</div>${m.why ? `<p class="note">기출: ${E(m.why)}</p>` : ""}${st ? `<p class="v2mk-res">✓ 지난 결과 ${st.score}점 · ${E(st.level)} (${E(st.date)})</p>` : ""}${MK().filter(x => !(store._mock || {})["r" + x.no]).length <= 1 ? `<p class="v2mk-left warn">안 푼 회차가 1개 이하예요 · Claude에게 <b>'모의테스트 10회 추가'</b>라고 말해 주세요</p>` : ""}`;
+      box.innerHTML = `<h4>📋 mock${m.no} 문제 구성</h4><div class="v2mk-ps">${m.parts.map(x => `<span class="v2mk-p ${x.kind === "선택" ? "sel" : "pop"}"><small>${E(x.slot)} ${E(x.kind)}</small>${E(mkName(x))}</span>`).join("")}</div>${m.why ? `<p class="note">기출: ${E(m.why)}</p>` : ""}${st ? `<p class="v2mk-res">✓ 지난 결과 ${E(st.level || "-")}${st.v2 ? " · OPIc 종합 등급" : st.score !== undefined ? ` (예전 암기 채점 ${st.score}점)` : ""} (${E(st.date || "")})</p>` : ""}${MK().filter(x => !(store._mock || {})["r" + x.no]).length <= 1 ? `<p class="v2mk-left warn">안 푼 회차가 1개 이하예요 · Claude에게 <b>'모의테스트 10회 추가'</b>라고 말해 주세요</p>` : ""}`;
       const h = document.querySelector("#main .dayhead"); if (h) h.after(box);
     } catch (e) { console.warn(e); }
     return r;

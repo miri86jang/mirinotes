@@ -272,6 +272,7 @@
         <div class="acts" style="margin-bottom:10px"><button class="b sm" data-fbact="prev" data-fbprev>◀ 이전</button><button class="b sm" data-fbact="q">🔊 질문 듣기</button><button class="b sm" data-fbact="show" data-fbshow></button><button class="b sm" data-fbact="next" data-fbnext>다음 ▶</button></div>
         <div class="clock v2fbr-clock" data-clock><b data-time>0:00</b><span>제한 없음</span></div>
         <p class="live" data-fblive></p>
+        <div class="v2fb-meter" data-fbmeter hidden><i></i></div><p class="v2fb-warn" data-fbwarn hidden></p>
         <div class="acts" data-fbmain></div>
         <audio controls preload="metadata" hidden></audio>
         <p class="note">질문이 나오는 동안은 녹음이 잠깐 멈춰서 파일엔 내 답변만 들어가요. 녹음은 이 기기에 '${a}~${b}번' 마지막 1개가 저장돼요.</p>
@@ -279,7 +280,7 @@
     const au = fbEl("audio"); au.addEventListener("play", () => { FR && (FR.playing = true); fbPaint(); }); au.addEventListener("pause", () => { FR && (FR.playing = false); fbPaint(); }); au.addEventListener("ended", () => { FR && (FR.playing = false); fbPaint(); });
     const old = await IDB.get(recKey(key, a, b));
     if (old && FR && FR.key === key && FR.a === a && old.blob) { FR.blob = old.blob; FR.mime = old.mime; FR.acc = old.sec * 1000; FR.state = "done"; FR.url = URL.createObjectURL(old.blob); au.src = FR.url; }
-    FR.tick = setInterval(() => { if (!FR) return; const t = fbEl("[data-time]"); if (t) t.textContent = mmss(fbTime()); }, 250);
+    FR.tick = setInterval(() => { if (!FR) return; const t = fbEl("[data-time]"); if (t) t.textContent = mmss(fbTime()); fbMeter(); }, 250);
     window.scrollTo(0, 0); fbPaint();
     if (FR.state === "idle") fbQ();
   }
@@ -297,6 +298,19 @@
     }, 300);
     fbPaint();
   }
+  /* (2.5.x) 마이크 소리 막대 + 소리가 안 들어오면 경고 (12/14 무음 녹음 사고 뒤) */
+  function fbMeter() {
+    const R = FR; if (!R) return; const m = fbEl("[data-fbmeter]"), w = fbEl("[data-fbwarn]"); if (!m) return;
+    const live = R.state === "rec" || R.state === "pause"; m.hidden = !live || !R.an;
+    if (w) { w.hidden = !(R.lv && R.lv.warned && (live || R.state === "done")); if (!w.hidden) w.textContent = R.lv.heard ? "✅ 이제 마이크 소리가 들어와요" : "⚠️ 마이크 소리가 안 들어와요! '■ 녹음 끝'을 누르고 마이크 설정(블루투스·음소거·다른 앱)을 확인한 뒤 다시 녹음하세요."; }
+    if (!live || !R.an) return;
+    const a = R.buf || (R.buf = new Float32Array(R.an.fftSize)); R.an.getFloatTimeDomainData(a);
+    let sum = 0, pk = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; sum += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); }
+    const rms = Math.sqrt(sum / a.length); m.querySelector("i").style.width = Math.min(100, Math.round(rms * 600)) + "%";
+    if (R.state !== "rec" || R.qp) return;   // 질문 듣는 중·일시정지는 세지 않음
+    const L = R.lv; L.ms += 250; if (pk > 0.01) L.heard = 1;
+    if (!L.heard && !L.warned && L.ms >= 20000) { L.warned = 1; fbMeter(); try { navigator.vibrate && navigator.vibrate(400); } catch (e) {} alert("⚠️ 녹음 20초 동안 마이크 소리가 전혀 안 들어왔어요.\n'■ 녹음 끝'을 누르고 마이크 설정을 확인한 뒤 다시 녹음하세요."); }
+  }
   async function fbStart() {
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert("이 브라우저는 녹음을 지원하지 않아요."); return; }
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
@@ -305,7 +319,9 @@
     try { TTSX.stopAll(); } catch (e) {}
     const mime = typeof pickMime === "function" ? pickMime() : "";
     const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-    FR.mr = mr; FR.mime = mr.mimeType || mime || "audio/webm"; FR.mp3 = null; FR.conv = 0; FR.chunks = []; FR.acc = 0; FR.ts = Date.now(); FR.state = "rec"; FR.qp = 0;
+    FR.mr = mr; FR.mime = mr.mimeType || mime || "audio/webm"; FR.mp3 = null; FR.conv = 0; FR.chunks = [];
+    FR.lv = { ms: 0, heard: 0, warned: 0 }; FR.an = null;
+    try { const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); if (ac.state === "suspended") ac.resume(); FR.ac = ac; FR.an = an; } catch (e) {} FR.acc = 0; FR.ts = Date.now(); FR.state = "rec"; FR.qp = 0;
     if (FR.url) { try { URL.revokeObjectURL(FR.url); } catch (e) {} FR.url = ""; }
     mr.ondataavailable = e => { if (e.data && e.data.size && FR && FR.mr === mr) FR.chunks.push(e.data); };
     mr.start(1000); fbPaint();
@@ -319,7 +335,7 @@
       const R = FR, mr = R.mr; if (R.state === "rec" && !R.qp && R.ts) R.acc += Date.now() - R.ts; R.ts = 0; R.qp = 0; clearInterval(R.qw); R.state = "saving"; if (!quiet) fbPaint();
       mr.onstop = async () => {
         const blob = new Blob(R.chunks, { type: (R.mime || "audio/webm").split(";")[0] }), sec = R.acc / 1000;
-        R.blob = blob; R.state = "done"; R.mr = null;
+        R.blob = blob; R.state = "done"; R.mr = null; try { R.ac && R.ac.close(); } catch (e) {} R.an = null;
         await IDB.put(recKey(R.key, R.a, R.b), { blob, mime: R.mime, sec, date: new Date().toISOString().slice(5, 10).replace("-", "/") });
         if (FR === R && !quiet) { R.url = URL.createObjectURL(blob); const au = fbEl("audio"); if (au) au.src = R.url; fbPaint(); }
         ok();

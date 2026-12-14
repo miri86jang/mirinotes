@@ -92,3 +92,8 @@ html.v2one .hwx-text .sts:not([data-si="0"]){display:none}
 .v2sets .v2mkc.done{color:#2e7d32}
 html.v2fbday{scroll-snap-type:none!important}
 html.v2fbday #main .card,html.v2fbday #main .dayhead-wrap,html.v2fbday #main .dayfoot{min-height:0!important;scroll-snap-align:none!important;scroll-snap-stop:normal!important}
+
+/* (2.5.x) 녹음 마이크 소리 막대·무음 경고 */
+.v2fb-meter{height:8px;background:#e5e9f0;border-radius:4px;overflow:hidden;margin:6px 0}
+.v2fb-meter i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .12s}
+.v2fb-warn{color:#B3261E;font-weight:800;margin:6px 0;font-size:14px}

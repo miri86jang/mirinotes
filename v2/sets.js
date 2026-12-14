@@ -36,7 +36,6 @@
       { at: 2, m: "A few years ago", to: "Three years ago, the industry went through a major downturn, and their profits dropped a lot." }],
     w2_env: [{ at: 0, m: "Jobs have changed", to: "The way people work has changed a lot in recent years, mainly because of technology." }],
     t3_memo: [{ at: 0, m: "Technology has changed", to: "The most memorable technology for me is ChatGPT." }],
-    t2_disap: [{ before: 0, add: "When Apple released the new Siri with AI, a lot of people, including me, were really disappointed." }],
     t3_ai: [
       { at: 0, m: "Technology has changed", to: "One recent technology I find amazing is AI, especially ChatGPT." },
       { at: 3, m: "In the past", x: 1 }],
@@ -151,7 +150,7 @@
     { name: "미용실", icon: "💇", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 평소에 가는 미용실", "d7-hs1"), q("Q2 [Adv] 받는 서비스 루틴 · 미용실 찾은 방법", "d7-hs2"), q("Q3 [Adv] 미용실 관련 기억에 남는 경험", "d7-hs3")])] },
     { name: "기술", icon: "📱", star: 3, basic: [
-      S("Set 1", [q("Q1 [Int] 사람들이 보편적으로 쓰는 기술 (스마트폰)", "d11-n2"), q("Q2 [Adv] 기억에 남는 기술", "d10-t3", OP.t3_memo), q("Q3 [Adv] 출시했는데 사람들을 실망시킨 기술", "d10-t2", OP.t2_disap)]),
+      S("Set 1", [q("Q1 [Int] 사람들이 보편적으로 쓰는 기술 (스마트폰)", "d11-n2"), q("Q2 [Adv] 기억에 남는 기술", "d10-t3", OP.t3_memo), q("Q3 [Adv] 출시했는데 사람들을 실망시킨 기술 (사이버 보안)", "d10-i3")]),
       S("Set 2", [q("Q1 [Int] 사람들이 보편적으로 쓰는 기술 (스마트폰)", "d11-n2"), q("Q2 [Adv] 특정 기술의 과거·현재 비교", "d10-t3"), q("Q3 [Adv] 기술 문제·적응 못 해 겪은 불편", "d10-t2")])],
       f1415: [S("Set 3", [q("Q14 [Adv] 최근 기술 한 개 자세히 (AI)", "d10-t3", OP.t3_ai), q("Q15 [Adv] 그 기술 관련 최근 뉴스", "d10-t4")])] },
     { name: "인터넷", icon: "🌐", star: 3, basic: [

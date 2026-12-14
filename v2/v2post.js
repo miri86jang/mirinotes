@@ -52,6 +52,8 @@
       for (const k in CARDS) { const c = CARDS[k], a = c.v2voice; if (!a || !CARDS[a] || c.text !== CARDS[a].text) continue;
         const ra = this.remote[a], m = this.remote[k]; if (ra && !ra._al && (!m || m._al)) this.remote[k] = Object.assign({}, ra, { _al: 1 });
         const g = this.map[a]; if (g && g.h === this.sig(a) && (!this.map[k] || this.map[k].h !== g.h)) this.map[k] = g; }
+      for (const k in CARDS) { const qa = CARDS[k].v2qvoice; if (!qa) continue;   // (2.3.2) 모아 듣기 카드 질문 음성
+        const ra = this.remote[qa + "#q"], m = this.remote[k + "#q"]; if (ra && !ra._al && (!m || m._al)) this.remote[k + "#q"] = Object.assign({}, ra, { _al: 1 }); }
       return r;
     };
     try { GEM.alias(); if (typeof paintGem === "function") paintGem(); } catch (e) {}

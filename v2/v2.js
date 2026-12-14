@@ -67,11 +67,11 @@
     V1.forEach(d => (d.groups || []).forEach(g => (g.cards || []).forEach(c => { ALL[c.id] = c; })));
     const root = id => { let c = ALL[id], k = 0; while (c && c.aud && ALL[c.aud] && k++ < 6) c = ALL[c.aud]; return c ? c.id : id; };
     const copy = (o, nid, extra) => { const c = JSON.parse(JSON.stringify(o)); c.id = nid; c.aud = root(o.id); c.v2orig = o.id; delete c.same; return Object.assign(c, extra || {}); };
-    const out = [], VOICE = {}; let n = 0;
+    const out = [], VOICE = {}, LATE = []; let n = 0;
     const T = (window.V2SETS && V2SETS.T) || [];
     ["basic", "f1415"].forEach(tab => T.forEach(t => (t[tab] || []).forEach(s => {
       n++; let full = true;
-      const day = { n, tab, topic: t.name, icon: t.icon, star: t.star, set: s.label, title: `${t.icon} ${t.name} · ${s.label}`, short: `${t.name} ${s.label}`, groups: [] };
+      const day = { n, tab, nomock: !!t.nomock, topic: t.name, icon: t.icon, star: t.star, set: s.label, title: `${t.icon} ${t.name} · ${s.label}`, short: `${t.name} ${s.label}`, groups: [] };
       s.qs.forEach((x, j) => {
         if (!x.id || !ALL[x.id]) {
           full = false; V2.pend.push({ n, k: x.k, name: x.pend || x.id });
@@ -85,13 +85,17 @@
           const r = V2.applyOps(c.text, x.ops, c.kr);
           c.v2base = c.text; c.text = r.text; c.kr = r.kr; delete c.pb;
           x.ops.forEach(o => { if (o.up) c.up = (c.up || []).concat(o.up); if (o.upOnly) c.up = o.upOnly.slice(); });   // 세트용 형광펜 (up = 추가, upOnly = 이것만)
-          const vk = c.v2orig + "|" + r.text; if (VOICE[vk]) c.v2voice = VOICE[vk]; else VOICE[vk] = c.id;   // 같은 메모를 쓰는 다른 세트 카드는 음성 하나를 같이 씀
+          const vk = c.v2orig + "|" + r.text; if (VOICE[vk]) c.v2voice = VOICE[vk]; else if (t.nomock) LATE.push([c, vk]); else VOICE[vk] = c.id;   // 같은 메모를 쓰는 다른 세트 카드는 음성 하나를 같이 씀 · (2.3.2) 모아 듣기 주제(nomock)는 원래 세트 카드 음성을 따라감
         }
         delete c.ts; delete c.tslot; delete c.tl;
         day.groups.push({ topic: x.k, cards: [c] });
       });
       day.full = full && !t.nomock; out.push(day);   // (2.3.x) nomock 주제(새 카드 모음)는 모의테스트·빈출듣기에서 빼기
     })));
+    LATE.forEach(([c, vk]) => { if (VOICE[vk]) c.v2voice = VOICE[vk]; else VOICE[vk] = c.id; });
+    /* (2.3.2) 모아 듣기 주제(nomock) 카드의 질문 음성 = 같은 질문을 쓰는 원래 세트 카드 음성 */
+    const QOWN = {}; out.forEach(d => { if (d.nomock) return; d.groups.forEach(g => (g.cards || []).forEach(c => { if (c.q && !QOWN[c.q]) QOWN[c.q] = c.id; })); });
+    out.forEach(d => { if (!d.nomock) return; d.groups.forEach(g => (g.cards || []).forEach(c => { if (c.q && QOWN[c.q]) c.v2qvoice = QOWN[c.q]; })); });
     /* 롤플레이: v1 Day14 세트 */
     const d14 = V1.find(d => d.n === 14);
     if (d14) {

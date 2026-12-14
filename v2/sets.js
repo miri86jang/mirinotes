@@ -56,16 +56,15 @@
       { at: 1, m: "Now, it's", x: 1 },
       { after: 3, add: "Back then, most people took regular trains or buses to travel far." },
       { at: 7, m: "The downside", x: 1 }, { at: 8, m: "Train, bus", x: 1 }, { at: 9, m: "Even though", x: 1 }],
-    o15_me: [
-      { at: 0, m: "Korean people", to: "When I travel abroad, I'm pretty much like most Koreans." },
-      { at: 1, m: "From what", to: "I'm serious about food." },
-      { at: 2, m: "I mean", to: "I tend to plan my whole trip around local food." },
-      { at: 3, m: "For example", to: "For example, I scout out popular local spots on Google Maps in advance and make a list of must-visit restaurants." },
-      { at: 4, m: "Then", to: "Then, during the trip, I make it a point to check out those places one by one." },
-      { after: 4, add: "Other than that, I like to slow down and enjoy the trip like a local. I often walk around a nearby market, or I go to a local library just to soak up the vibe." },
-      { at: 5, m: "On top of that", to: "On top of that, I enjoy hitting up trendy cafés and taking photos for social media." },
-      { after: 5, add: "As for tourist spots, I only stop by for a short time, and sometimes I skip them completely." },
-      { at: 6, m: "All in all", to: "All in all, for me, traveling isn't just about sightseeing. It's much more about local food and culture." }],
+    o15_me: [   // 2026-12-14 미리버전(쉬운 문장)으로 전체 다시 씀
+      { at: 0, m: "Korean people", to: "When I travel abroad, food comes first for me." },
+      { at: 1, m: "From what", to: "Before the trip, I look up good local restaurants on Google Maps." },
+      { at: 2, m: "I mean", to: "I make a list, and I try them one by one during the trip." },
+      { at: 3, m: "For example", to: "But I don't like a busy schedule. I like to slow down and live like a local." },
+      { at: 4, m: "Then", to: "I often walk around a local market. Sometimes I even go to a library just to soak up the vibe." },
+      { at: 5, m: "On top of that", to: "I also love going to cafés. I just relax there with a cup of coffee. That way, I can see how people really live there." },
+      { at: 6, m: "All in all", to: "As for famous tourist spots, I only stop by for a short time. Sometimes I skip them completely. All in all, for me, traveling is not about sightseeing. It's about enjoying local food and everyday life." },
+      { upOnly: ["food comes first for me", "live like a local", "soak up the vibe", "skip them completely", "All in all"] }],
     o15_interest: [{ before: 0, add: "When Korean travelers go abroad, what they care about the most is food." }],
     mv2_routine: [{ at: 4, m: "Speaking of", x: 1 }, { at: 5, m: "Following", x: 1 }, { at: 6, m: "But what", x: 1 }, { at: 7, m: "Afterwards", x: 1 }, { at: 8, m: "Looking back", x: 1 }],
     g3_geo: [   // 지형 세트용: 분위기·호텔·카페 빼고 지형 특징 넣기 (2026-12-11)
@@ -144,8 +143,8 @@
     { name: "해외여행", icon: "✈️", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 처음 가 본 해외 국가·도시", "d3-o2")]),
       S("Set 2", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Adv] 처음 가 본 해외 국가·도시", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
-      S("Set 3", [q("Q1 [Int] 우리나라 관광객들이 주로 가는 해외 여행지", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (하와이)", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
-      S("Set 4", [q("Q1 [Int] 우리나라 사람들이 주로 가는 해외 국가", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (하와이)", "d3-o2"), q("Q3 [Adv] 우리나라 관광객들이 해외에서 하는 일", "d3-o15")])],
+      S("Set 3", [q("Q1 [Int] 우리나라 관광객들이 주로 가는 해외 여행지", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
+      S("Set 4", [q("Q1 [Int] 우리나라 사람들이 주로 가는 해외 국가", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 우리나라 관광객들이 해외에서 하는 일", "d3-o15")])],
       f1415: [S("Set 5", [q("Q14 [Adv] 해외여행 과거·현재", "d3-q14"), q("Q15 [Adv] 해외 여행객들이 관심 갖는 것", "d3-o15", OP.o15_interest)])] },
     { name: "미용실", icon: "💇", star: 3, basic: [
       S("Set 1", [q("Q1 [Int] 평소에 가는 미용실", "d7-hs1"), q("Q2 [Adv] 받는 서비스 루틴 · 미용실 찾은 방법", "d7-hs2"), q("Q3 [Adv] 미용실 관련 기억에 남는 경험", "d7-hs3")])] },
@@ -241,6 +240,20 @@
     11: ["예약"], 12: ["미용실", "치과"], 13: ["카페", "음식점"], 14: ["패션"], 15: ["건강"], 16: ["호텔"], 17: ["은행"], 18: ["인터넷"], 19: ["업무환경", "산업"], 20: [], 21: ["교통"], 22: [] };
   /* 파란 글씨(세트용 메모) 문장의 한글 해석 — 학습·길게 누르기에서 보임. 새 메모를 넣으면 여기에 한 줄씩 추가 (문장 단위) */
   const KO = {
+      "When I travel abroad, food comes first for me.": "해외여행을 가면 저는 음식이 1순위예요.",
+      "Before the trip, I look up good local restaurants on Google Maps.": "여행 가기 전에 구글맵으로 현지 맛집을 찾아봐요.",
+      "I make a list, and I try them one by one during the trip.": "리스트를 만들어서 여행 중에 하나씩 가 봐요.",
+      "But I don't like a busy schedule.": "그런데 빡빡한 일정은 싫어요.",
+      "I like to slow down and live like a local.": "천천히 현지인처럼 지내는 걸 좋아해요.",
+      "I often walk around a local market.": "현지 시장을 자주 걸어 다녀요.",
+      "Sometimes I even go to a library just to soak up the vibe.": "가끔은 분위기를 느끼려고 도서관에도 가요.",
+      "I also love going to cafés.": "카페 가는 것도 정말 좋아해요.",
+      "I just relax there with a cup of coffee.": "커피 한 잔 마시면서 그냥 쉬어요.",
+      "That way, I can see how people really live there.": "그러면 그곳 사람들이 실제로 어떻게 사는지 보여요.",
+      "As for famous tourist spots, I only stop by for a short time.": "유명한 관광지는 잠깐만 들러요.",
+      "Sometimes I skip them completely.": "아예 안 갈 때도 있어요.",
+      "All in all, for me, traveling is not about sightseeing.": "결국 저에게 여행은 관광이 아니에요.",
+      "It's about enjoying local food and everyday life.": "현지 음식과 일상을 즐기는 거예요.",
       "Korea is a peninsula, so it has a lot of beautiful beaches.": "한국은 반도라서 아름다운 해변이 많아요.",
       "I have a great memory of a day at the beach.": "해변에서 보낸 하루에 대한 좋은 추억이 있어요.",
       "During major holidays in Korea, one big concern is parking.": "한국의 큰 명절에는 주차가 큰 걱정거리 중 하나예요.",

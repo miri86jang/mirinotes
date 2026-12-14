@@ -8,6 +8,8 @@
 
   /* ===== 선택줄: 탭 → 주제 → 세트 ===== */
   window.renderRail = renderRail = function (curN) {
+    { const dd = typeof curN === "number" && dayOf(curN), mk = typeof curN === "string" && (/^fb:/.test(curN) || (typeof MOCK_INFO !== "undefined" && MOCK_INFO[curN]));
+      if ((dd && dd.fb) || mk) { $("#rail").innerHTML = mockRail(dd ? dd.fb : curN.replace(/^fb:/, "")); return; } }   // (2.5.0) 모의테스트 선택줄
     const d = dayOf(typeof curN === "number" ? curN : cur()) || VD()[0];
     const tab = d.tab, topics = [];
     VD().filter(x => x.tab === tab).forEach(x => { if (!topics.some(t => t.topic === x.topic)) topics.push(x); });
@@ -27,6 +29,15 @@
     $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${tbtn.replace(" on\"", "\"")}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
     requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
   };
+  /* (2.5.0) 모의테스트 선택줄: 탭 줄 + [📝 피드백1 · mock1 · mock2 … · 🎲 랜덤] */
+  function mockRail(on) {
+    const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab" data-day="${f.n}">${label}</button>` : ""; }).join("");
+    const st = (typeof store !== "undefined" && store._mock) || {};
+    const fbs = (V2.fb || []).map(o => `<button class="day v2set v2mkc fb${on === o.f.key ? " on" : ""}" data-day="${o.n}">📝 ${E(o.f.name)}</button>`).join("");
+    const ms = (window.V2MOCKS || []).map(m => `<button class="day v2set v2mkc${on === "r" + m.no ? " on" : ""}${st["r" + m.no] ? " done" : ""}" data-mock="r${m.no}">mock${m.no}${st["r" + m.no] ? " ✓" : ""}</button>`).join("");
+    setTimeout(() => document.querySelectorAll("#rail .v2r").forEach(r => { const x = r.querySelector(".day.on"); if (x) r.scrollLeft += x.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - x.offsetWidth) / 2; }), 0);
+    return `<div class="v2r v2tabs">${tabs}<button class="day v2tab v2tt" data-v2topic="1">📚 주제별</button><button class="day mock on" data-mock="m1">🎯 모의테스트</button><button class="day v2fillc" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2sets">${fbs}${ms}<button class="day v2set v2mkc${on === "m2" ? " on" : ""}" data-mock="m2">🎲 랜덤</button></div>`;
+  }
   const lab = document.querySelector("#railrow .raillab"); if (lab) lab.remove();
 
   /* ===== 세트용 메모: 취소선 · 파란 글씨 =====
@@ -138,21 +149,26 @@
   };
   window.buildMock = buildMock = function (limit) { return limit > 1000 ? buildFixed(limit - 1000) : _bm0(); };
   const _rm = renderMock;
+  /* (2.5.0) 모의테스트 = 선택줄 칸 하나씩: 📝 피드백1 · mock1 · mock2 … · 🎲 랜덤 (한 화면에 한 회) */
+  try { MOCK_INFO.m2 = { n: "", limit: 0, title: "🎲 랜덤 모의테스트", range: "전체 세트" }; MK().forEach(m => { MOCK_INFO["r" + m.no].title = "🎯 mock" + m.no; }); } catch (e) {}
   window.renderMock = renderMock = function (k) {
     const r = _rm.apply(this, arguments);
     try {
-      const ul = document.querySelector("#main .mrules"); if (ul) ul.firstElementChild.innerHTML = "<b>약 14문항</b>: 기본 세트 3개(주제가 서로 다르게, ★ 많은 주제가 더 자주) + 롤플레이 1세트(Q11→Q12→Q13) + 14·15번 1세트. 매번 랜덤이에요.";
-      const p = document.querySelector("#main .dayhead .goal"); if (p) p.textContent = "실제 OPIc 순서처럼 세트 단위로 뽑아 풀어 보는 모의테스트예요.";
       const dn = document.querySelector("#main .dayhead .dnum"); if (dn) dn.textContent = "🎯";
-      const ms = MK(); if (ms.length) {
-        const st = (store._mock || {}), left = ms.filter(m => !st["r" + m.no]).length;
-        const rows = ms.map(m => { const r = st["r" + m.no];
-          return `<li class="v2mk-r${r ? " done" : ""}"><button class="b sm test" data-m="start" data-k="r${m.no}">${m.no}회</button><span class="v2mk-mix">${E(m.mix)}</span>${r ? `<span class="v2mk-res">✓ ${r.score}점 · ${E(r.level)} (${E(r.date)})</span>` : ""}<div class="v2mk-ps">${m.parts.map(p => `<span class="v2mk-p ${p.kind === "선택" ? "sel" : "pop"}"><small>${E(p.slot)} ${E(p.kind)}</small>${E(mkName(p))}</span>`).join("")}</div>${m.why ? `<p class="note">기출: ${E(m.why)}</p>` : ""}</li>`; }).join("");
-        const box = document.createElement("div"); box.className = "card v2mk";
-        box.innerHTML = `<h4>📋 기출 모의테스트 ${ms[0].no}~${ms[ms.length - 1].no}회</h4><p class="note">많이 나온 기출 우선 · 5자리(콤보 3 + 롤플레이 + 14·15)를 선택(서베이)·돌발로 나눠 '선택3+돌발2' / '선택2+돌발3'을 번갈아 넣었어요. 아래 '시작하기'는 지금처럼 랜덤이에요.</p><p class="v2mk-left${left <= 1 ? " warn" : ""}">${left ? `안 푼 회차 ${left}개` : "10회 모두 풀었어요"}${left <= 1 ? " · Claude에게 <b>'모의테스트 10회 추가'</b>라고 말해 주세요" : ""}</p><ol class="v2mk-l">${rows}</ol>`;
-        const main = document.querySelector("#main .dayhead"); if (main) main.after(box);
+      const p = document.querySelector("#main .dayhead .goal"), ul = document.querySelector("#main .mrules");
+      const m = /^r\d+$/.test(k) && MK().find(x => "r" + x.no === k);
+      if (!m) {
+        if (ul) ul.firstElementChild.innerHTML = "<b>약 14문항</b>: 기본 세트 3개(주제가 서로 다르게, ★ 많은 주제가 더 자주) + 롤플레이 1세트(Q11→Q12→Q13) + 14·15번 1세트. 매번 랜덤이에요.";
+        if (p) p.textContent = "실제 OPIc 순서처럼 세트 단위로 뽑아 풀어 보는 모의테스트예요.";
+        return r;
       }
-    } catch (e) {}
+      if (ul) ul.firstElementChild.innerHTML = "<b>약 14문항</b>: 콤보 3세트(Q2~10) + 롤플레이(Q11~13) + 14·15번을 실제 시험 순서 그대로 내요. 매번 같은 문제예요.";
+      if (p) p.textContent = `기출 기반 고정 모의테스트 · ${m.mix}`;
+      const st = (store._mock || {})[k];
+      const box = document.createElement("div"); box.className = "card v2mk";
+      box.innerHTML = `<h4>📋 mock${m.no} 문제 구성</h4><div class="v2mk-ps">${m.parts.map(x => `<span class="v2mk-p ${x.kind === "선택" ? "sel" : "pop"}"><small>${E(x.slot)} ${E(x.kind)}</small>${E(mkName(x))}</span>`).join("")}</div>${m.why ? `<p class="note">기출: ${E(m.why)}</p>` : ""}${st ? `<p class="v2mk-res">✓ 지난 결과 ${st.score}점 · ${E(st.level)} (${E(st.date)})</p>` : ""}${MK().filter(x => !(store._mock || {})["r" + x.no]).length <= 1 ? `<p class="v2mk-left warn">안 푼 회차가 1개 이하예요 · Claude에게 <b>'모의테스트 10회 추가'</b>라고 말해 주세요</p>` : ""}`;
+      const h = document.querySelector("#main .dayhead"); if (h) h.after(box);
+    } catch (e) { console.warn(e); }
     return r;
   };
 
@@ -209,14 +225,17 @@
   };
   /* 모의테스트 화면: 맨 위에 피드백 줄 */
   const _rm2 = window.renderMock;
-  window.renderMock = renderMock = function () {
+  window.renderMock = renderMock = function (k) {
     fbStop(true);
-    const r = _rm2.apply(this, arguments);
-    try { if (FBX().length) { const box = document.createElement("div"); box.className = "card v2mk v2fbm"; box.innerHTML = `<h4>📝 모의테스트 피드백</h4>${FBX().map(o => V2.fbBox(o.f.key)).join("")}`; const h = document.querySelector("#main .dayhead"); if (h) h.after(box); } } catch (e) { console.warn(e); }
-    return r;
+    document.documentElement.classList.add("v2fbday");   // 모의테스트 화면도 카드 한 장씩 말고 그대로
+    if (k === "m1") { const last = FBX()[FBX().length - 1]; if (last) return renderDay(last.n); if (MK().length) k = "r" + MK()[0].no; }   // 🎯 모의테스트 탭 = 가장 최근 피드백부터
+    return _rm2.call(this, k);
   };
   const _rd2 = window.renderDay;
-  window.renderDay = renderDay = function () { fbStop(true); return _rd2.apply(this, arguments); };
+  window.renderDay = renderDay = function (n) {   // (2.5.0) 피드백 화면은 카드 한 장씩 넘기기 말고 아래로 쭉
+    fbStop(true); const d = typeof n === "number" && dayOf(n);
+    document.documentElement.classList.toggle("v2fbday", !!(d && d.fb));
+    return _rd2.apply(this, arguments); };
 
   /* 묶음 녹음 화면 */
   let FR = null;
@@ -245,8 +264,9 @@
   async function fbOpen(key, a, b) {
     fbStop(true); try { hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup(); } catch (e) {}
     const o = fbOf(key); if (!o) return;
+    document.documentElement.classList.add("v2fbday");
     FR = { key, a, b, list: fbCards(key, a, b), i: 0, state: "idle", acc: 0, ts: 0, show: false, chunks: [], blob: null, url: "", playing: false, qp: 0 };
-    renderRail("m1");
+    renderRail("fb:" + key);
     $("#main").innerHTML = `<section class="mock v2fbr"><p class="progress">📝 ${E(o.f.name)} 묶음 녹음 · <span data-fbn></span></p>
       <div class="card"><p class="v2fbr-k" data-fbk></p><p class="q blur" id="fbq" data-qbox></p>
         <div class="acts" style="margin-bottom:10px"><button class="b sm" data-fbact="prev" data-fbprev>◀ 이전</button><button class="b sm" data-fbact="q">🔊 질문 듣기</button><button class="b sm" data-fbact="show" data-fbshow></button><button class="b sm" data-fbact="next" data-fbnext>다음 ▶</button></div>
@@ -340,7 +360,7 @@
     else if (a === "play") { const au = fbEl("audio"); if (!au || !au.src) return; try { TTSX.stopAll(); } catch (er) {} if (au.paused) au.play(); else au.pause(); }
     else if (a === "save") fbSave();
     else if (a === "again") { if (!confirm("지금 녹음을 지우고 처음부터 다시 녹음할까요? (저장·보내기를 안 했다면 먼저 해 두세요)")) return; const au = fbEl("audio"); if (au) { au.pause(); au.removeAttribute("src"); } FR.blob = null; FR.acc = 0; FR.i = 0; FR.state = "idle"; fbPaint(); fbQ(); }
-    else if (a === "back") { fbStop(true); renderMock("m1"); }
+    else if (a === "back") { const o = fbOf(FR.key); fbStop(true); if (o) renderDay(o.n); }
   }, true);
   window.addEventListener("pagehide", () => { if (FR && FR.mr) fbFinish(true); });
 

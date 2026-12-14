@@ -88,3 +88,7 @@ html.v2one .hwx-text .sts:not([data-si="0"]){display:none}
 .v2fbr audio{width:100%;margin:10px 0 4px}
 .v2fbr button:disabled{opacity:.4}
 @media (prefers-color-scheme:dark){.v2fb-c{background:#1d2a3d;color:#e8eef7;border-color:#34445c}.v2fb.inday{background:#2b2418}}
+/* (2.5.0) 모의테스트 선택줄 · 피드백 화면은 카드 넘기기 없이 아래로 쭉 */
+.v2sets .v2mkc.done{color:#2e7d32}
+html.v2fbday{scroll-snap-type:none!important}
+html.v2fbday #main .card,html.v2fbday #main .dayhead-wrap,html.v2fbday #main .dayfoot{min-height:0!important;scroll-snap-align:none!important;scroll-snap-stop:normal!important}

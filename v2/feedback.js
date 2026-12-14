@@ -75,7 +75,7 @@ window.V2FB = [{
         ["[[over overfull]]", "[[overly full]] / [[stuffed]]", "너무 배부름 = overly full / stuffed."],
         ["that was really special experience", "that was [[a]] really special experience", "experience 앞 a."],
         ["it changed [[me think]] about", "it changed [[the way I]] think about", "생각하는 방식을 바꿈 = changed the way I think."]] },
-    { no: 7, k: "음식 · 식사 에피소드 (마라천국)", id: "d6-r2",
+    { no: 7, k: "음식 · 식사 에피소드 (설날 피자)", id: "d6-r4",   // 2026-12-14 마라탕(d6-r2) → 설날 피자(할아버지 돌아가신 다음 해) 배달 경험으로 교체 · 아래 피드백은 녹음 때 마라탕 이야기에서 나온 것
       en: "Tell me about a memorable episode related to preparing a meal. What happened, who were you with, and why was it so memorable? Please tell me everything in detail.",
       fb: [
         ["it [[was]] very famous in Korea", "it [[is]] very famous in Korea", "지금도 유명 = 현재형 is."],

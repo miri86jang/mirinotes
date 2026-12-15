@@ -11,6 +11,7 @@
 .v2tabs .day{font-size:13.5px;font-weight:800}
 .v2tps .day i{font-style:normal;font-size:10px;letter-spacing:-1px;color:#D08A00}
 .v2tps .day.s5{border-color:#E8B23A}
+.v2tps .day.s3{border-color:#F1D48A}
 .v2tps .day.on i{color:inherit}
 .v2sets .day.soon{opacity:.55}
 .v2bar{margin:6px 0 10px}

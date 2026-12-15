@@ -3,7 +3,7 @@
   const VD = () => V2.days;
   const dayOf = n => VD().find(d => d.n === n);
   const cur = () => { try { return +(localStorage.getItem("opic_v2_day") || 1); } catch (e) { return 1; } };
-  const stars = s => s >= 5 ? "★★★★★" : s >= 3 ? "★★★" : "";
+  const stars = s => s >= 1 ? "★" : "";   // (2.6.1) 선택주제 = ★ 하나, 돌발 = 별 없음
   const E = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   /* ===== 선택줄: 탭 → 주제 → 세트 ===== */
@@ -14,13 +14,13 @@
     const tab = d.tab, topics = [];
     VD().filter(x => x.tab === tab).forEach(x => { if (!topics.some(t => t.topic === x.topic)) topics.push(x); });
     const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab${k === tab && typeof curN === "number" ? " on" : ""}" data-day="${f.n}">${label}</button>` : ""; }).join("");
-    const tps = topics.map(t => `<button class="day v2tp${t.topic === d.topic ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.n}">${t.tab === "rp" ? "" : t.icon + " "}${E(t.topic)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
+    const tps = topics.map(t => `<button class="day v2tp${t.topic === d.topic ? " on" : ""}${t.star >= 1 ? " s5" : ""}" data-day="${t.n}">${t.tab === "rp" ? "" : t.icon + " "}${E(t.topic)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
     const sets = VD().filter(x => x.tab === tab && x.topic === d.topic).map(x => `<button class="day v2set${x.n === d.n ? " on" : ""}${x.full || x.fb ? "" : " soon"}" data-day="${x.n}">${E(x.set)}</button>`).join("");
     const top = V2.mode() === "topic" && typeof curN === "number";
     const tbtn = `<button class="day v2tab v2tt${top ? " on" : ""}" data-v2topic="1" data-n="${d.n}">📚 주제별</button>`;
     if (top) {   // (2.1.0) 📚 주제별: 주제 줄 = 모든 주제, 세트 줄 = 그 주제의 기본 · 14·15 · 롤플레이 세트
       const tt = V2.tt(d.n) || V2.TT[0], TL = { basic: "기본", f1415: "14·15", rp: "🎭" };
-      const tps2 = V2.TT.map(t => `<button class="day v2tp${t === tt ? " on" : ""}${t.star >= 5 ? " s5" : t.star >= 3 ? " s3" : ""}" data-day="${t.ns[0]}" data-v2tt="${E(t.name)}">${t.icon} ${E(t.name)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
+      const tps2 = V2.TT.map(t => `<button class="day v2tp${t === tt ? " on" : ""}${t.star >= 1 ? " s5" : ""}" data-day="${t.ns[0]}" data-v2tt="${E(t.name)}">${t.icon} ${E(t.name)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
       const sets2 = tt.ns.map(n => { const x = dayOf(n); return `<button class="day v2set${n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${n}" data-v2tt="${E(tt.name)}"><small>${TL[x.tab]}</small>${E(x.tab === "rp" ? x.set + " " + x.topic : x.set)}</button>`; }).join("");
       $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs.replace(/ on"/g, '"')}${tbtn}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps2}</div><div class="v2r v2sets">${sets2}</div>`;
       requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
@@ -89,14 +89,14 @@
         const tabName = (V2.TABS.find(t => t[0] === d.tab) || [])[1] || "";
         const sib = VD().filter(x => x.tab === d.tab && x.topic === d.topic), k = sib.findIndex(x => x.n === n) + 1;
         const bar = document.createElement("div"); bar.className = "v2bar";
-        const s5 = ids(x => x.star >= 5 && x.full), s3 = ids(x => x.star >= 3 && x.full);
+        const s5 = ids(x => x.star >= 1 && x.full && x.tab !== "fb"), s3 = ids(x => !x.star && x.full && x.tab !== "fb");   // (2.6.1) 선택주제 / 돌발주제
         const TM = V2.mode() === "topic" && V2.tt(n);
         const tp = d.fb ? ids(x => x.n === n) : TM ? ids(x => TM.ns.includes(x.n) && x.tab !== "rp" && x.full) : ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부 (2.2.9: 주제별 보기에서도 롤플레이 빼기)
         const pl = (list, label, title) => `<button type="button" class="b sm hwpl" data-hwpl="${list.join(",")}" data-kind="all" data-wq="1" data-label="${label}" data-state="0" title="${title}">${label}</button>`;
         const crumb = TM ? `📚 주제별 › ${TM.icon} ${E(TM.name)} ${TM.star ? `<i>${stars(TM.star)}</i>` : ""} › <b>${E(tabName)} ${E(d.set)}${d.tab === "rp" ? " " + E(d.topic) : ""}</b> <span>(${TM.ns.indexOf(n) + 1}/${TM.ns.length})</span>`
           : `${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span>`;
         bar.innerHTML = `<p class="v2crumb">${crumb}</p>
-          <p class="v2pl">${pl(tp, "주제전체듣기", "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★5 빈출듣기", "★5 주제 세트 전부 질문 → 답변 이어서")}${pl(s3, "★3 빈출듣기", "★3 이상 주제 세트 전부 질문 → 답변 이어서")}</p>`;
+          <p class="v2pl">${pl(tp, "주제전체듣기", "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★ 선택주제 듣기", "선택주제(★) 세트 전부 질문 → 답변 이어서")}${pl(s3, "돌발주제 듣기", "돌발주제 세트 전부 질문 → 답변 이어서")}</p>`;
         const h = document.querySelector("#main .dayhead"); if (h) h.after(bar);
         if (d.fb && V2.fbBox) bar.insertAdjacentHTML("beforeend", V2.fbBox(d.fb, "day"));   // (2.4.0) 피드백 카드 화면 위: 묶음 녹음 버튼
         const hb = document.querySelector("#main .hwbar"); if (hb) hb.remove();
@@ -111,7 +111,7 @@
 
   /* ===== 모의테스트: 기본 세트 3개(주제 다르게) + 롤플레이 1 + 14·15 1 ===== */
   if (window.MOCK_INFO) { MOCK_INFO.m1.title = "🎯 모의테스트"; MOCK_INFO.m1.range = "전체 세트"; MOCK_INFO.m1.n = ""; }
-  const wpick = arr => { const w = arr.map(d => d.star >= 5 ? 3 : d.star >= 3 ? 2 : 1), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum; for (let i = 0; i < arr.length; i++) { r -= w[i]; if (r < 0) return arr[i]; } return arr[arr.length - 1]; };
+  const wpick = arr => { const w = arr.map(d => d.star >= 1 ? 2 : 1), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum; for (let i = 0; i < arr.length; i++) { r -= w[i]; if (r < 0) return arr[i]; } return arr[arr.length - 1]; };
   /* (2.2.0) 기출 기반 고정 모의테스트 1~10회 (v2/mocks.js) — MOCK_INFO.rN.limit = 1000 + N */
   const MK = () => window.V2MOCKS || [];
   const setNo = x => +((String(x).match(/\d+/) || [])[0] || 0);
@@ -158,7 +158,7 @@
       const p = document.querySelector("#main .dayhead .goal"), ul = document.querySelector("#main .mrules");
       const m = /^r\d+$/.test(k) && MK().find(x => "r" + x.no === k);
       if (!m) {
-        if (ul) ul.firstElementChild.innerHTML = "<b>약 14문항</b>: 기본 세트 3개(주제가 서로 다르게, ★ 많은 주제가 더 자주) + 롤플레이 1세트(Q11→Q12→Q13) + 14·15번 1세트. 매번 랜덤이에요.";
+        if (ul) ul.firstElementChild.innerHTML = "<b>약 14문항</b>: 기본 세트 3개(주제가 서로 다르게, 선택주제(★)가 더 자주) + 롤플레이 1세트(Q11→Q12→Q13) + 14·15번 1세트. 매번 랜덤이에요.";
         if (p) p.textContent = "실제 OPIc 순서처럼 세트 단위로 뽑아 풀어 보는 모의테스트예요.";
         return r;
       }

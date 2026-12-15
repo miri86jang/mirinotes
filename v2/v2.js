@@ -111,7 +111,7 @@
       ordered.forEach(({ g, no }) => {
         n++;
         const name = g.topic.replace(/^Set\s*\d+\s*·\s*/, "").replace(/⭐/g, "").replace(/\s+/g, " ").trim();
-        const star = st5.includes(no) ? 5 : 0;
+        const star = st5.includes(no) ? 1 : 0;   // (2.6.1) 선택주제 ★ 하나 / 돌발 별 없음
         const day = { n, tab: "rp", topic: name, icon: "🎭", star, set: "Set " + no, title: `🎭 ${name} · Set ${no}`, short: `롤플레이 ${name}`, full: true, groups: [] };
         day.groups.push({ topic: "롤플레이 Q11 → Q12 → Q13", cards: g.cards.map(o => { const c = copy(o, `v2-rp${no}-${o.id}`); if (c.ts) c.ts = `v2-rp${no}-${c.ts}`; return c; }) });
         out.push(day);

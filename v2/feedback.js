@@ -15,6 +15,7 @@ window.V2FB = [{
     text: "Hi, excuse me. I'm at the airport right now, but they told me at the counter that my flight was canceled. I'm flying to Paris with my family, so I'm really worried. Could you help me out? First, how about changing to another flight today? A later flight is totally fine with me. If that's not possible, I have another idea. Our trip is to France and Switzerland. We fly into France and out of Switzerland, right? How about changing the cities? We could fly into Switzerland and out of France instead. That way, we can still enjoy the whole trip. If none of these options work, I don't know what else to do, so I'll take a full refund. I'm open-minded, so please let me know what works best. Thank you so much for your help.",
     up: ["my flight was canceled", "how about changing to another flight today", "We fly into France and out of Switzerland", "How about changing the cities", "I don't know what else to do", "I'm open-minded"],
     ul: [], pb: [0, 4, 6, 12, 14],
+    rf: [{ p: "how about changing", t: "How about + -ing (book ✕ → booking)" }, { p: "none of these options work", t: "If neither option works / these two options don't work" }],   // 2026-12-15 빨간펜
     rev: ["2026-12-14 피드백1: 모의테스트 12번에서 내가 말한 내용(파리 IN·스위스 OUT, 오늘 다른 표, 전액 환불)에 강사 첨삭을 넣어 새로 만듦. 강사 첨삭 'I'm in an airport'는 더 자연스러운 'I'm at the airport'로."]
   }],
   qs: [

@@ -65,6 +65,7 @@
       { at: 5, m: "On top of that", to: "I also love going to cafés. I just relax there with a cup of coffee. That way, I can see how people really live there." },
       { at: 6, m: "All in all", to: "As for famous tourist spots, I only stop by for a short time. Sometimes I skip them completely. All in all, for me, traveling is not about sightseeing. It's about enjoying local food and everyday life." },
       { upOnly: ["food comes first for me", "live like a local", "soak up the vibe", "skip them completely", "All in all"] }],
+    b3_danang: [{ at: 0, m: "I still remember", to: "I still remember my last trip to Da Nang, Vietnam." }],   // 2026-12-15 해외여행 잊을 수 없는 경험 = 파라다이스 식중독(해운대 → 다낭)
     c5_danang: [   // 2026-12-14 최근 여행 공용 카드(고성) → 해외 버전: 4군데만 바꿈
       { at: 0, m: "The last real trip", to: "The last real trip I took was to Da Nang with my husband." },
       { at: 2, m: "We drove", to: "We flew there, and it took about five hours." },
@@ -147,8 +148,8 @@
       f1415: [S("Set 4", [q("Q14 [Adv] 지난 5년간 여행이 더 어려워진 이유", "d3-q14"), q("Q15 [Adv] 여행 관련 사람들의 걱정", "d3-q15m")])] },
     { name: "해외여행", icon: "✈️", star: 1, basic: [
       S("Set 1", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 처음 가 본 해외 국가·도시", "d3-o2")]),
-      S("Set 2", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Adv] 처음 가 본 해외 국가·도시", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
-      S("Set 3", [q("Q1 [Int] 우리나라 관광객들이 주로 가는 해외 여행지", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험", "d3-o3")]),
+      S("Set 2", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Adv] 처음 가 본 해외 국가·도시", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험 (다낭 파라다이스)", "d3-b3", OP.b3_danang)]),
+      S("Set 3", [q("Q1 [Int] 우리나라 관광객들이 주로 가는 해외 여행지", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험 (다낭 파라다이스)", "d3-b3", OP.b3_danang)]),
       S("Set 4", [q("Q1 [Int] 우리나라 사람들이 주로 가는 해외 국가", "d3-o4"), q("Q2 [Adv] 어렸을 때 가 본 해외 국가 (중국)", "d3-o2"), q("Q3 [Adv] 우리나라 관광객들이 해외에서 하는 일", "d3-o15")]),
       S("Set 6 · 최근 여행", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 최근 다녀온 해외여행 (다낭 1·2·3일)", "d3-c5", OP.c5_danang)])],
       f1415: [S("Set 5", [q("Q14 [Adv] 해외여행 과거·현재", "d3-q14"), q("Q15 [Adv] 해외 여행객들이 관심 갖는 것", "d3-o15", OP.o15_interest)])] },

@@ -215,13 +215,33 @@
     async get(k) { try { const db = await this.open(); return await new Promise(ok => { const r = db.transaction("rec").objectStore("rec").get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch (e) { return null; } },
     async put(k, v) { try { const db = await this.open(); await new Promise(ok => { const t = db.transaction("rec", "readwrite"); t.objectStore("rec").put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch (e) {} } };
   const recKey = (key, a, b) => `${key}|${a}-${b}`;
+  /* (2.6.6) 피드백 질문 Gemini 음성 지금 만들기 (밤 🌙 기다리지 않고, 이 피드백 질문만) */
+  const fbQvMiss = key => { try { return fbCards(key).filter(c => c.q && !QV.has(c.id)); } catch (e) { return []; } };
+  let FQV = null;
+  const fbQvBtn = key => { const m = fbQvMiss(key); if (FQV && FQV.key === key) return `<p class="v2fb-qv"><button type="button" class="b sm" disabled>⏳ 질문 음성 만드는 중… ${FQV.done} / ${FQV.total}</button></p>`;
+    return m.length ? `<p class="v2fb-qv"><button type="button" class="b sm test" data-fbqv="${key}">🔊 질문 음성 ${m.length}개 지금 만들기 (Gemini)</button></p>` : `<p class="note">🔊 질문 음성 모두 Gemini ✓</p>`; };
+  async function fbQvMake(key) {
+    if (FQV) return; if (!AI.key()) { alert("먼저 위쪽 🔑 API 키에 Gemini 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
+    const ids = fbQvMiss(key).map(c => c.id); if (!ids.length) return;
+    FQV = { key, done: 0, total: ids.length }; const re = () => { const o = fbOf(key); if (o && cur() === o.n) renderDay(o.n); };
+    re(); const ok = []; let err = null;
+    for (const id of ids) {
+      try { await QV.make1(id); ok.push(id); } catch (e) { err = e; if (AI.isQuota(e) && /per.?day|daily/i.test(String(e.message || ""))) break; }
+      FQV.done++; const b = document.querySelector(".v2fb-qv button"); if (b) b.textContent = `⏳ 질문 음성 만드는 중… ${FQV.done} / ${FQV.total}`;
+      await new Promise(r => setTimeout(r, 1200));
+    }
+    let up = ""; try { if (ok.length) { const n = await QV.upload(ok); up = n === 0 && !SYNC.token() ? " (☁️ 동기화 토큰이 없어서 이 기기에만 저장)" : " · ☁️ 다른 기기에서도 들려요"; } } catch (e) { up = " · ☁️ 공유 실패: " + (e.message || e); }
+    FQV = null; try { paintGem(); } catch (e) {} re();
+    alert(`🔊 질문 음성 ${ok.length} / ${ids.length}개 만들었어요${up}` + (err && ok.length < ids.length ? `\n못 만든 것: ${ids.length - ok.length}개 (${String(err.message || err).slice(0, 120)})` : ""));
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fbqv]"); if (!b) return; e.preventDefault(); e.stopPropagation(); fbQvMake(b.dataset.fbqv); }, true);
   V2.fbBox = (key, where) => {
     const o = fbOf(key); if (!o) return "";
     const f = o.f, total = f.qs.reduce((s, x) => s + (x.fb || []).length, 0);
     const chips = fbCards(key).map(c => { const x = f.qs.find(y => y.no === c.v2fbno) || {}; return `<button type="button" class="v2fb-c" data-fbgo="${c.id}"><small>Q${c.v2fbno} · ${(x.fb || []).length ? "고칠 곳 " + x.fb.length : "지적 없음"}</small>${E(x.k || c.tag)}</button>`; }).join("");
     const recs = f.rec.map(([a, b]) => `<button type="button" class="b sm test" data-fbrec="${key}" data-a="${a}" data-b="${b}">🎙 ${a}~${b}번 녹음</button><span class="v2fb-saved" data-fbsaved="${recKey(key, a, b)}"></span>`).join("");
     setTimeout(() => f.rec.forEach(([a, b]) => IDB.get(recKey(key, a, b)).then(r => { document.querySelectorAll(`[data-fbsaved="${recKey(key, a, b)}"]`).forEach(el => { el.textContent = r ? `저장됨 ${mmss(r.sec)} · ${r.date}` : ""; }); })), 0);
-    return `<div class="v2fb${where === "day" ? " inday" : ""}">${where === "day" ? "" : `<div class="v2fb-h"><button type="button" class="b sm" data-day="${o.n}">📝 ${E(f.name)}</button><span class="v2mk-mix">${E(f.date.slice(5).replace("-", "/"))} 과제 첨삭 · 고칠 곳 ${total}개</span></div><p class="note">${E(f.src)} · 카드를 누르면 질문+답변 카드로 가요. 카드 안 '✏️ 말할 때 주의'에 이번에 틀린 곳이 있어요.</p><div class="v2fb-l">${chips}</div>`}<p class="v2fb-r">${recs}</p><p class="note">녹음은 시간 제한 없이 ${f.rec.map(([a, b]) => a + "~" + b + "번").join(", ")}을 각각 한 파일로 녹음해요. 끝나면 다시 듣고 저장·보내기로 과제에 올리면 돼요.</p></div>`;
+    return `<div class="v2fb${where === "day" ? " inday" : ""}">${where === "day" ? "" : `<div class="v2fb-h"><button type="button" class="b sm" data-day="${o.n}">📝 ${E(f.name)}</button><span class="v2mk-mix">${E(f.date.slice(5).replace("-", "/"))} 과제 첨삭 · 고칠 곳 ${total}개</span></div><p class="note">${E(f.src)} · 카드를 누르면 질문+답변 카드로 가요. 카드 안 '✏️ 말할 때 주의'에 이번에 틀린 곳이 있어요.</p><div class="v2fb-l">${chips}</div>`}<p class="v2fb-r">${recs}</p>${fbQvBtn(key)}<p class="note">녹음은 시간 제한 없이 ${f.rec.map(([a, b]) => a + "~" + b + "번").join(", ")}을 각각 한 파일로 녹음해요. 끝나면 다시 듣고 저장·보내기로 과제에 올리면 돼요.</p></div>`;
   };
   /* 모의테스트 화면: 맨 위에 피드백 줄 */
   const _rm2 = window.renderMock;

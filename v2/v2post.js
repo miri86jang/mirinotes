@@ -258,8 +258,9 @@
       : st === "saving" ? "🎧 녹음을 정리하고 있어요…" : "✅ 녹음 완료 · 들어 보고 저장·보내기로 과제에 올리세요";
     fbEl("[data-fbmain]").innerHTML = st === "idle" ? `<button class="b test" data-fbact="start">● 녹음 시작</button>`
       : live ? `${st === "rec" ? `<button class="b" data-fbact="pause">⏸ 일시정지</button>` : `<button class="b test" data-fbact="resume">▶ 이어서 녹음</button>`}<button class="b test rec" data-fbact="stop">■ 녹음 끝</button>`
-      : st === "done" ? `<button class="b test" data-fbact="play">${FR.playing ? "⏸ 멈춤" : "▶ 듣기"}</button><button class="b" data-fbact="save"${FR.conv ? " disabled" : ""}>${FR.conv ? "⏳ mp3로 바꾸는 중…" : FR.mp3 ? "📤 mp3 저장·보내기" : "💾 mp3로 저장·보내기"}</button><button class="b" data-fbact="again">🔄 다시 녹음</button>` : "";
+      : st === "done" ? `<button class="b test" data-fbact="play">${FR.playing ? "⏸ 멈춤" : "▶ 듣기"}</button><button class="b" data-fbact="save"${FR.conv ? " disabled" : ""}>${FR.conv ? "⏳ mp3로 바꾸는 중…" : FR.mp3 ? "📤 mp3 저장·보내기" : "💾 mp3로 저장·보내기"}</button><button class="b test" data-fbact="grade"${FR.grading ? " disabled" : ""}>${FR.grading ? "⏳ 채점 중…" : FR.ai ? "🤖 다시 채점" : "🤖 Gemini 채점"}</button><button class="b" data-fbact="again">🔄 다시 녹음</button>` : "";
     const au = fbEl("audio"); if (au) au.hidden = st !== "done";
+    const ai = fbEl("[data-fbai]"); if (ai && !FR.grading) ai.innerHTML = st === "done" && FR.ai ? fbAiHTML(FR) : "";
   }
   async function fbOpen(key, a, b) {
     fbStop(true); try { hideReader(); TTSX.stopAll(); stopTest(true); mockCleanup(); } catch (e) {}
@@ -275,11 +276,12 @@
         <div class="v2fb-meter" data-fbmeter hidden><i></i></div><p class="v2fb-warn" data-fbwarn hidden></p>
         <div class="acts" data-fbmain></div>
         <audio controls preload="metadata" hidden></audio>
+        <div data-fbai></div>
         <p class="note">질문이 나오는 동안은 녹음이 잠깐 멈춰서 파일엔 내 답변만 들어가요. 녹음은 이 기기에 '${a}~${b}번' 마지막 1개가 저장돼요.</p>
         <div class="acts"><button class="b sm" data-fbact="back">← 모의테스트</button><button class="b sm" data-day="${o.n}">📖 카드 보기</button></div></div></section>`;
     const au = fbEl("audio"); au.addEventListener("play", () => { FR && (FR.playing = true); fbPaint(); }); au.addEventListener("pause", () => { FR && (FR.playing = false); fbPaint(); }); au.addEventListener("ended", () => { FR && (FR.playing = false); fbPaint(); });
     const old = await IDB.get(recKey(key, a, b));
-    if (old && FR && FR.key === key && FR.a === a && old.blob) { FR.blob = old.blob; FR.mime = old.mime; FR.acc = old.sec * 1000; FR.state = "done"; FR.url = URL.createObjectURL(old.blob); au.src = FR.url; }
+    if (old && FR && FR.key === key && FR.a === a && old.blob) { FR.blob = old.blob; FR.mime = old.mime; FR.acc = old.sec * 1000; FR.state = "done"; FR.url = URL.createObjectURL(old.blob); au.src = FR.url; FR.ai = old.ai || null; FR.aiModel = old.aiModel || ""; }
     FR.tick = setInterval(() => { if (!FR) return; const t = fbEl("[data-time]"); if (t) t.textContent = mmss(fbTime()); fbMeter(); }, 250);
     window.scrollTo(0, 0); fbPaint();
     if (FR.state === "idle") fbQ();
@@ -335,7 +337,7 @@
       const R = FR, mr = R.mr; if (R.state === "rec" && !R.qp && R.ts) R.acc += Date.now() - R.ts; R.ts = 0; R.qp = 0; clearInterval(R.qw); R.state = "saving"; if (!quiet) fbPaint();
       mr.onstop = async () => {
         const blob = new Blob(R.chunks, { type: (R.mime || "audio/webm").split(";")[0] }), sec = R.acc / 1000;
-        R.blob = blob; R.state = "done"; R.mr = null; try { R.ac && R.ac.close(); } catch (e) {} R.an = null;
+        R.blob = blob; R.ai = null; R.state = "done"; R.mr = null; try { R.ac && R.ac.close(); } catch (e) {} R.an = null;
         await IDB.put(recKey(R.key, R.a, R.b), { blob, mime: R.mime, sec, date: new Date().toISOString().slice(5, 10).replace("-", "/") });
         if (FR === R && !quiet) { R.url = URL.createObjectURL(blob); const au = fbEl("audio"); if (au) au.src = R.url; fbPaint(); }
         ok();
@@ -348,6 +350,61 @@
     if (R.mr && (R.state === "rec" || R.state === "pause")) fbFinish(true);
     const au = document.querySelector("#main .v2fbr audio"); if (au) try { au.pause(); } catch (e) {}
     FR = null;
+  }
+
+  /* ===== (2.6.5) 🤖 묶음 녹음 Gemini 채점 — v1 모의테스트 채점(ACTFL 등급)과 같은 기준 · 녹음 한 파일을 통째로 보내고 문항별로 나눠 듣게 함 ===== */
+  function fbPrompt(R) {
+    const rs = R.list.map(c => ({ label: c.v2k || c.tag, card: c, blob: 1, total: 0 }));
+    const base = typeof mockPrompt === "function" ? mockPrompt(rs) : "You are a certified ACTFL OPIc rater. Return JSON only.";
+    return base + `
+
+IMPORTANT — THIS SAMPLE IS DIFFERENT FROM THE USUAL FORMAT:
+- This is only PART of a test: questions Q${R.a} to Q${R.b} (${rs.length} questions). Rate the level that this part shows.
+- The answers are in ONE continuous audio file (it comes after the question list). The learner answered the questions in the listed order, one after another, without saying the question number. The question audio was not recorded. Use the content to find where each answer starts and ends.
+- per_q: number the items 1 to ${rs.length} in the listed order (item 1 = Q${R.a}). Add to each item:
+  "start": "m:ss" where that answer starts in the audio,
+  "sec": the answer length in seconds,
+  "errors": up to 8 grammar or word errors heard in that answer, most important first, each {"said": "exact words heard", "fix": "corrected English", "tip": "very short Korean reason"}. Look hard at articles (a/an/the), prepositions, plural -s, he/she -s, past tense in past stories, word order, and wrong word choice. Only errors you actually hear.
+- If an answer seems to be missing, still give its per_q item with task "❌" and say so in note.`;
+  }
+  async function fbGrade() {
+    const R = FR; if (!R || !R.blob || R.grading) return;
+    if (typeof AI === "undefined" || !AI.keys().length) { alert("Gemini 채점은 API 키가 필요해요. 🔑 버튼에서 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
+    const box = fbEl("[data-fbai]"), say = t => { if (FR === R && box) box.innerHTML = `<div class="ai"><b>${t}</b><p class="note">${Math.round(R.acc / 60000)}분짜리 녹음을 한꺼번에 보내서 1~3분 걸릴 수 있어요. 이 화면에 그대로 있어 주세요.</p></div>`; };
+    R.grading = 1; fbPaint();
+    try {
+      say("🎧 녹음을 채점용으로 줄이는 중…");
+      const wav = await toWav16k(R.blob), pcm = new Int16Array(await wav.arrayBuffer(), 44), mp3 = await mockMp3(pcm, 32);
+      const qs = R.list.map((c, i) => `${i + 1}. Q${c.v2fbno} [${(c.v2k || "").replace(/^Q\d+\s*/, "")}]\nQUESTION: ${c.q}`).join("\n\n");
+      const parts = [{ text: fbPrompt(R) }, { text: "QUESTIONS (in answer order):\n\n" + qs + "\n\nANSWERS — one continuous audio file follows:" }, { inlineData: { mimeType: "audio/mp3", data: await b64(mp3) } }];
+      say("🤖 Gemini가 녹음을 듣고 채점하는 중이에요…");
+      const txt = await geminiCall(parts, true, m => say(`🤖 Gemini가 녹음을 듣고 채점하는 중이에요… (${MODEL_NAME(m)})`));
+      const res = JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g, "").trim());
+      R.ai = res; R.aiModel = AI_LASTMODEL;
+      const k = recKey(R.key, R.a, R.b), old = await IDB.get(k);
+      if (old) { old.ai = res; old.aiModel = R.aiModel; old.aiDate = new Date().toISOString().slice(5, 10).replace("-", "/"); await IDB.put(k, old); }
+    } catch (e) {
+      if (FR === R && box) box.innerHTML = `<div class="ai"><b>채점하지 못했어요.</b><p class="note">${E(e && e.message || e)}</p></div>`;
+      R.grading = 0; if (FR === R) { const keep = box && box.innerHTML; fbPaint(); if (box && !R.ai) box.innerHTML = keep; } return;
+    }
+    R.grading = 0; if (FR === R) fbPaint();
+  }
+  function fbAiHTML(R) {
+    const r = R.ai || {}, crit = r.criteria || {}, pq = {}; (r.per_q || []).forEach(p => { pq[+p.no] = p; });
+    const CR = [["task", "과제 수행"], ["text_type", "문장 → 문단"], ["time_frames", "시제"], ["accuracy", "정확도 (문법)"], ["fluency", "유창성"], ["vocabulary", "어휘·표현"], ["comprehensibility", "발음·알아듣기"]];
+    const L = (a, f, cls) => (a || []).length ? `<ul class="${cls || ""}">${a.map(f).join("")}</ul>` : "<p class='note'>없음</p>";
+    const low = typeof MOCK_LV !== "undefined" && MOCK_LV.indexOf(r.level) < MOCK_LV.indexOf("IH");
+    return `<div class="ai"><h4 style="margin-top:0">🤖 Gemini 채점 · Q${R.a}~${R.b} <span class="aimodel">${E(MODEL_NAME(R.aiModel || ""))}</span></h4>
+      <div class="row"><div class="grade${low ? " low" : ""}"><b>${E(r.level || "-")}</b><small>이 묶음 등급</small></div><div class="score"><p style="margin:0">${E(r.level_reason || "")}</p><p class="note">녹음 한 파일을 통째로 듣고 매긴 참고 등급이에요 (스크립트 비교 없음 · 문항 구분은 Gemini가 내용으로 나눔).</p></div></div>
+      <h4>다음 등급까지 막힌 점</h4><p>${E(r.next_gap || "")}</p>
+      <h4>문항별 고칠 곳</h4><ul class="mlist">${R.list.map((c, i) => { const p = pq[i + 1] || {}, er = p.errors || [];
+        return `<li><b>Q${c.v2fbno}</b> ${E((c.v2k || "").replace(/^Q\d+\s*/, ""))} ${E(p.task || "")}${p.start ? ` <small>(${E(p.start)}부터${p.sec ? " · 약 " + mmss(+p.sec) : ""})</small>` : ""}<br><small>${E(p.note || "")}</small>${p.pauses !== undefined ? `<br><small>⏸ 멈춤 ${+p.pauses || 0}번 (3초+ ${+p.long_pauses || 0}) · 음/어 ${+p.fillers || 0} · 다시 말하기 ${+p.restarts || 0}</small>` : ""}
+          ${er.length ? `<ul class="bad">${er.map(x => `<li>❌ ${E(x.said || "")}<br>⭕ <b>${E(x.fix || "")}</b>${x.tip ? ` <small>· ${E(x.tip)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+          ${p.transcript ? `<details><summary><small>들은 그대로 받아쓰기 ( (...) = 멈춤 )</small></summary><p class="note mktr">${E(p.transcript)}</p></details>` : ""}</li>`; }).join("")}</ul>
+      <h4>여러 답변에서 반복된 실수</h4>${L(r.patterns, x => `<li><b>${E(x.issue || "")}</b>${x.where ? ` <small>(${E(x.where)})</small>` : ""}<br>${x.said ? `❌ ${E(x.said)}<br>` : ""}${x.fix ? `⭕ ${E(x.fix)}` : ""}</li>`, "bad")}
+      <h4>강점</h4>${L(r.strengths, x => `<li>${E(x)}</li>`, "good")}
+      <h4>기준별 평가 (ACTFL)</h4><ul class="mlist">${CR.map(([k, n]) => crit[k] ? `<li><b>${n}</b> — <b>${E(crit[k].lv || "")}</b> · ${E(crit[k].note || "")}</li>` : "").join("")}</ul>
+      <h4>다음 연습</h4>${L(r.drills, x => `<li>${E(x)}</li>`)}</div>`;
   }
   /* (2.5.x) 녹음은 mp3로 저장·보내기 (과제 제출용) — lamejs(v1 loadLame)로 이 기기에서 바로 변환, 실패하면 원래 파일 */
   async function toMp3(blob, name) {
@@ -407,7 +464,8 @@
     else if (a === "prev" || a === "next") { const j = FR.i + (a === "next" ? 1 : -1); if (j < 0 || j >= FR.list.length) return; FR.i = j; try { TTSX.stopAll(); } catch (er) {} fbPaint(); fbQ(); }
     else if (a === "play") { const au = fbEl("audio"); if (!au || !au.src) return; try { TTSX.stopAll(); } catch (er) {} if (au.paused) au.play(); else au.pause(); }
     else if (a === "save") fbSave();
-    else if (a === "again") { if (!confirm("지금 녹음을 지우고 처음부터 다시 녹음할까요? (저장·보내기를 안 했다면 먼저 해 두세요)")) return; const au = fbEl("audio"); if (au) { au.pause(); au.removeAttribute("src"); } FR.blob = null; FR.acc = 0; FR.i = 0; FR.state = "idle"; fbPaint(); fbQ(); }
+    else if (a === "grade") fbGrade();
+    else if (a === "again") { if (!confirm("지금 녹음을 지우고 처음부터 다시 녹음할까요? (저장·보내기를 안 했다면 먼저 해 두세요)")) return; const au = fbEl("audio"); if (au) { au.pause(); au.removeAttribute("src"); } FR.blob = null; FR.ai = null; FR.mp3 = null; FR.acc = 0; FR.i = 0; FR.state = "idle"; fbPaint(); fbQ(); }
     else if (a === "back") { const o = fbOf(FR.key); fbStop(true); if (o) renderDay(o.n); }
   }, true);
   window.addEventListener("pagehide", () => { if (FR && FR.mr) fbFinish(true); });

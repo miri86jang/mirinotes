@@ -163,4 +163,37 @@ window.V2FB = [{
         ["they [[are going going to park, I mean they went to park or lake or fountains]]", "they [[went to a park, a lake, or fountains]]", "과거 하나로 정리."],
         ["watching that news [[is a kind of]] wake-up call", "watching that news [[was a]] wake-up call", "과거 · kind of 빼기."]] }
   ]
+}, {
+  key: "fb2", name: "피드백2", date: "2026-12-16", src: "모의테스트 2 — 음악·은행·국내여행·잡지 인터뷰 롤플레이·식료품 쇼핑",
+  rec: [[2, 10], [11, 15]],
+  qs: [   // 2026-12-16 문제 순서만 먼저 (fb = 강사 첨삭 오면 채우기)
+    { no: 2, k: "음악 · 좋아하는 음악·가수", id: "d2-mu1",
+      en: "You indicated in the survey that you listen to music. What kinds of music do you listen to? Who are some of your favorite musicians or composers?", fb: [] },
+    { no: 3, k: "음악 · 음악 듣는 시간·장소·방법", id: "d2-mu2",
+      en: "When and where do you usually go to listen to music? Do you listen to the radio? Do you go to concerts? Tell me about the different ways you enjoy music.", fb: [] },
+    { no: 4, k: "음악 · 처음 좋아하게 된 계기·취향 변화", id: "d2-mu3",
+      en: "When did you first become interested in music? What kinds of music did you like at first? Tell me how your interest in music developed from your childhood until today.", fb: [] },
+    { no: 5, k: "은행 · 자주 가는 은행 묘사", id: "d8-b1",
+      en: "Let's talk about the bank you go to frequently. How is the bank set up? What do you see when you walk into the bank? Describe the place in detail.", fb: [] },
+    { no: 6, k: "은행 · 은행 변화", id: "d8-b3",
+      en: "Banks have changed over the years. How are banks different from what they looked like in the past? What kinds of changes are most evident? What kind of impact have those changes had on the customers? Give me all the details.", fb: [] },
+    { no: 7, k: "은행 · 은행 문제 경험 (앱)", id: "d8-b4",
+      en: "Sometimes, problems can rise when you are at the bank. Tell me in detail about a problem you had that involved your bank. Maybe the bank was closed, or perhaps the bank might have made some kind of problem. Tell me about how you solved that problem.", fb: [] },
+    { no: 8, k: "국내여행 · 좋아하는 국내 여행지", id: "d3-b1",
+      en: "You indicated in the survey that you like to travel domestically. Tell me about some of the places you like to travel to, and why you like going there.", fb: [] },
+    { no: 9, k: "국내여행 · 어렸을 때 갔던 여행", id: "d8-g3",
+      en: "Tell me about some of the trips that you took in your youth. Where did you go? Who did you go with? And what did you do or see during those early trips?", fb: [] },
+    { no: 10, k: "국내여행 · 잊을 수 없는 여행 경험", id: "d3-c4",
+      en: "Traveling can lead to many kinds of interesting, funny, and unexpected experiences. Tell me about one travel experience you had that was unforgettable. Start by telling me when this happened, where you were, and who you were with. And then, tell me about all the things that happened that made this experience so unforgettable.", fb: [] },
+    { no: 11, k: "롤플레이 · 잡지 인터뷰 (톰 홀랜드)", id: "rp11-8",
+      en: "I'd like to give you a situation and ask you to act it out. You are interviewing a famous celebrity for a magazine. Ask the celebrity three to four questions to find out more about him or her.", fb: [] },
+    { no: 12, k: "롤플레이 · 인터뷰 기사 문제 (상사에게)", id: "rp12-mag",
+      en: "I'm sorry, but there's a problem I need you to resolve. You have just received the interview article, but you notice that there are some problems with it. Call your manager. Explain what the problem is and then offer some solutions.", fb: [] },
+    { no: 13, k: "롤플레이 · 유명인 만난 경험 (비행기 정치인)", id: "d14-celeb",
+      en: "That's the end of the situation. Have you ever met a celebrity or someone famous? Where and when was it? What were your impressions of that person? Describe the incident with lots of details.", fb: [] },
+    { no: 14, k: "음식 · 식료품 쇼핑 20년 변화", id: "d6-f5",
+      en: "How has food shopping changed over the last 20 years? What are the changes in how people buy their food? Describe those changes in as much detail as possible.", fb: [] },
+    { no: 15, k: "음식 · 식품 안전 뉴스 (김밥 식중독)", id: "d6-f6",
+      en: "There are sometimes news reports on food. Food can get contaminated or be affected by dangerous bacteria. Talk about a news report you watched regarding a food scare incident.", fb: [] }
+  ]
 }];

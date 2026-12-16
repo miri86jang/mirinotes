@@ -45,10 +45,10 @@
     g4_city: [
       { at: 0, m: "I think community", to: "I think community events in small towns and big cities are quite different." },
       { at: 1, m: "Back in the day", to: "In small towns, community gatherings are mostly for people in the same neighborhood." },
-      { at: 2, m: "That's because", to: "That's because everyone is familiar with their neighbors." },
-      { at: 3, m: "People got", to: "People get together for holiday celebrations, share meals, and catch up with one another." },
+      { at: 2, m: "Simply because", to: "Simply because everyone knows their neighbors well." },
+      { at: 3, m: "People met", to: "People meet up on holidays, share meals, and catch up on each other's lives." },
       { at: 4, m: "But these days", to: "But in big cities, people don't really know their neighbors, so online communities are really popular." },
-      { at: 9, m: "All in all", to: "All in all, small towns feel closer, but big cities give people more ways to make friends." }],
+      { at: 9, m: "Overall", to: "Overall, small towns feel closer, but big cities give people more ways to make friends." }],
     t3_short: [
       { at: 1, m: "Now, it's", to: "Now, it's much faster and more convenient." },
       { at: 7, m: "The downside", x: 1 }, { at: 8, m: "Train, bus", x: 1 }, { at: 9, m: "Even though", x: 1 }],

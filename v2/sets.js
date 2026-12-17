@@ -280,6 +280,7 @@
       "The way people work has changed a lot in recent years, mainly because of technology.": "최근 몇 년 사이 사람들이 일하는 방식이 많이 바뀌었는데, 주로 기술 때문이에요.",
       "Most people say traveling has become more difficult, but honestly, I don't really agree.": "다들 여행이 더 어려워졌다고 하는데, 솔직히 저는 잘 동의가 안 돼요.",
       "Actually, I'm in the same boat.": "사실 저도 마찬가지예요.",
+      "The most famous people I've ever seen in person were Blackpink, at a concert last year in Los Angeles.": "제가 직접 본 사람 중 제일 유명한 사람은 블랙핑크예요. 작년에 LA 콘서트에서요.",
       "The most memorable technology for me is ChatGPT.": "저에게 가장 기억에 남는 기술은 ChatGPT예요.",
       "When Apple released the new Siri with AI, a lot of people, including me, were really disappointed.": "애플이 AI를 넣은 새 시리를 내놨을 때, 저를 포함해 많은 사람이 정말 실망했어요.",
       "One recent technology I find amazing is AI, especially ChatGPT.": "요즘 제가 놀랍다고 느끼는 기술은 AI, 특히 ChatGPT예요.",

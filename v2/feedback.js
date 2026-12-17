@@ -189,7 +189,8 @@ window.V2FB = [{
       en: "I'd like to give you a situation and ask you to act it out. You are interviewing a famous celebrity for a magazine. Ask the celebrity three to four questions to find out more about him or her.", fb: [] },
     { no: 12, k: "롤플레이 · 인터뷰 기사 문제 (상사에게)", id: "rp12-mag",
       en: "I'm sorry, but there's a problem I need you to resolve. You have just received the interview article, but you notice that there are some problems with it. Call your manager. Explain what the problem is and then offer some solutions.", fb: [] },
-    { no: 13, k: "롤플레이 · 유명인 만난 경험 (비행기 정치인)", id: "d14-celeb",
+    { no: 13, k: "롤플레이 · 유명인 만난 경험 (LA 블랙핑크 콘서트 · 이미 썼으면 비행기 정치인)", id: "d14-concert",
+      ops: [{ at: 0, m: "I'd like to talk about", to: "The most famous people I've ever seen in person were Blackpink, at a concert last year in Los Angeles." }],   // 2026-12-17 1순위 LA 콘서트, 이미 썼을 때만 정치인(d14-celeb)
       en: "That's the end of the situation. Have you ever met a celebrity or someone famous? Where and when was it? What were your impressions of that person? Describe the incident with lots of details.", fb: [] },
     { no: 14, k: "음식 · 식료품 쇼핑 20년 변화", id: "d6-f5",
       en: "How has food shopping changed over the last 20 years? What are the changes in how people buy their food? Describe those changes in as much detail as possible.", fb: [] },

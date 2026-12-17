@@ -2,8 +2,8 @@
    키 = v1 카드 번호. 세트용 메모(✏️)로 내용이 바뀌는 자리는 "주제|Set 번호|Q번호" 키로 따로 적음 (그 자리가 우선)
    2026-12-11 · 날씨·명절 6장은 사용자가 직접 쓴 키워드 */
 window.V2KW = {
-    "d3-c5": "last real trip - Goseong, husband, 5 years ago / drove 5 hours - Airbnb, ocean view / day 1 - evening, crashed / day 2 - café, drama filming location / local seafood / evening - beach pub, cocktails, sunset / last day - beach walk, coffee, home / simple but enjoyed",
-    "해외여행|6|Q3": "last real trip - Da Nang, husband, 5 years ago / flew 5 hours - Airbnb, ocean view / day 1 - evening, crashed / day 2 - café, drama filming location / local seafood / evening - beach pub, cocktails, sunset / last day - beach walk, coffee, home / simple but enjoyed",
+    "d3-c5": "last real trip - Goseong, husband, 5 years ago / drove 5 hours - Airbnb, ocean view / got there in the evening, crashed / next day - café, drama filming location / local seafood / evening - beach pub, cocktails, sunset / before heading home - beach walk, coffee / simple but enjoyed",
+    "해외여행|6|Q3": "last real trip - Da Nang, husband, 5 years ago / flew 5 hours - Airbnb, ocean view / got there in the evening, crashed / next day - café, drama filming location / local seafood / evening - beach pub, cocktails, sunset / before heading home - beach walk, coffee / simple but enjoyed",
     "d2-mu1": "whatever is popular (YouTube Music) / not picky - classical, R&B, rap / if I had to pick - K-pop / Rosé \"APT\" (Blackpink) / huge hit, Bruno Mars / upbeat & catchy - cheers me up",
     "d2-mu2": "on my way to work, in my car / 35 min - kill time / streaming app, popular playlist / chores - music in the background / before bed - ASMR / white noise, nature - put me to sleep",
     "d2-mu3": "younger - rap / taste has changed / hip-hop - energy & style / grew out of that phase / these days - Rosé \"APT\" / catchy melody / awards show with Bruno Mars / stage presence / recommend checking her out",

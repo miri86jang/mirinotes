@@ -56,15 +56,7 @@
       { at: 1, m: "Now, it's", x: 1 },
       { after: 3, add: "Back then, most people took regular trains or buses to travel far." },
       { at: 7, m: "The downside", x: 1 }, { at: 8, m: "Train, bus", x: 1 }, { at: 9, m: "Even though", x: 1 }],
-    o15_me: [   // 2026-12-14 미리버전(쉬운 문장)으로 전체 다시 씀
-      { at: 0, m: "Korean people", to: "When I travel abroad, food comes first for me." },
-      { at: 1, m: "From what", to: "Before the trip, I look up good local restaurants on Google Maps." },
-      { at: 2, m: "I mean", to: "I make a list, and I try them one by one during the trip." },
-      { at: 3, m: "For example", to: "But I don't like a busy schedule. I like to slow down and live like a local." },
-      { at: 4, m: "Then", to: "I often walk around a local market. Sometimes I even go to a library just to soak up the vibe." },
-      { at: 5, m: "On top of that", to: "I also love going to cafés. I just relax there with a cup of coffee. That way, I can see how people really live there." },
-      { at: 6, m: "All in all", to: "As for famous tourist spots, I only stop by for a short time. Sometimes I skip them completely. All in all, for me, traveling is not about sightseeing. It's about enjoying local food and everyday life." },
-      { upOnly: ["food comes first for me", "live like a local", "soak up the vibe", "skip them completely", "All in all"] }],
+    o15_me: [{ after: 1, add: "Actually, I'm in the same boat." }],   // 2026-12-17 미리버전 전체 다시 쓰기 → 원래 카드 + 한 줄로 단순하게 (Set 1·6)
     b3_danang: [{ at: 0, m: "I still remember", to: "I still remember my last trip to Da Nang, Vietnam." }],   // 2026-12-15 해외여행 잊을 수 없는 경험 = 파라다이스 식중독(해운대 → 다낭)
     q14_harder: [{ after: 0, add: "Most people say traveling has become more difficult, but honestly, I don't really agree." }],   // 2026-12-17 어려워졌다 질문용 반대 의견 한 줄
     c5_danang: [   // 2026-12-14 최근 여행 공용 카드(고성) → 해외 버전: 4군데만 바꿈
@@ -287,6 +279,7 @@
       "Three years ago, the industry went through a major downturn, and their profits dropped a lot.": "3년 전에 업계가 큰 불황을 겪어서 이익이 많이 떨어졌어요.",
       "The way people work has changed a lot in recent years, mainly because of technology.": "최근 몇 년 사이 사람들이 일하는 방식이 많이 바뀌었는데, 주로 기술 때문이에요.",
       "Most people say traveling has become more difficult, but honestly, I don't really agree.": "다들 여행이 더 어려워졌다고 하는데, 솔직히 저는 잘 동의가 안 돼요.",
+      "Actually, I'm in the same boat.": "사실 저도 마찬가지예요.",
       "The most memorable technology for me is ChatGPT.": "저에게 가장 기억에 남는 기술은 ChatGPT예요.",
       "When Apple released the new Siri with AI, a lot of people, including me, were really disappointed.": "애플이 AI를 넣은 새 시리를 내놨을 때, 저를 포함해 많은 사람이 정말 실망했어요.",
       "One recent technology I find amazing is AI, especially ChatGPT.": "요즘 제가 놀랍다고 느끼는 기술은 AI, 특히 ChatGPT예요.",

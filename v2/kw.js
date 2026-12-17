@@ -63,6 +63,7 @@ window.V2KW = {
     "d3-c1": "go-to spot - Jeju Island / stunning beaches, crystal-clear water / unwind, escape the daily grind / beach - swimming, strolling, sunset / local delicacies / recharged & refreshed / special place, head back soon",
     "d3-c2": "get a few things ready / book flight & hotel - affordable / packing - not a lot, basic amenities / a few outfits & swimsuit / double-check checklist / half the fun",
     "d3-c4": "Jeju / flight canceled (typhoon) / back to the hotel / complimentary room / flew back home without a hitch / memorable",
+    "국내여행|4|Q14": "travel habits changed / most people say harder - I don't really agree / back in the day - in Korea, easy & familiar / now - overseas / cheap flights, tour packages / Japan - cheap yen / smartphones - translate, find the way / convenient & budget-friendly",
     "d3-q14": "travel habits changed / back in the day - in Korea, easy & familiar / now - overseas / cheap flights, tour packages / Japan - cheap yen / smartphones - translate, find the way / convenient & budget-friendly",
     "d3-q15m": "biggest concerns - hygiene & safety / clean food, safe water / packed with tourists / save money - kitchens, rooms / government - check more often / travelers - reviews, medicine / food poisoning once / safer & comfortable",
     "d3-o1": "China - Xi'an, about two years for work / old city - Terracotta Warriors / middle of nowhere → real city / wouldn't recognize it now / bad air - mask, smog hides the mountain / friendly, loud, curious about Korea / changed every day - want to go again",

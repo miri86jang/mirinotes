@@ -66,6 +66,7 @@
       { at: 6, m: "All in all", to: "As for famous tourist spots, I only stop by for a short time. Sometimes I skip them completely. All in all, for me, traveling is not about sightseeing. It's about enjoying local food and everyday life." },
       { upOnly: ["food comes first for me", "live like a local", "soak up the vibe", "skip them completely", "All in all"] }],
     b3_danang: [{ at: 0, m: "I still remember", to: "I still remember my last trip to Da Nang, Vietnam." }],   // 2026-12-15 해외여행 잊을 수 없는 경험 = 파라다이스 식중독(해운대 → 다낭)
+    q14_harder: [{ after: 0, add: "Most people say traveling has become more difficult, but honestly, I don't really agree." }],   // 2026-12-17 어려워졌다 질문용 반대 의견 한 줄
     c5_danang: [   // 2026-12-14 최근 여행 공용 카드(고성) → 해외 버전: 4군데만 바꿈
       { at: 0, m: "The last real trip", to: "The last real trip I took was to Da Nang with my husband." },
       { at: 2, m: "We drove", to: "We flew there, and it took about five hours." },
@@ -145,7 +146,7 @@
       S("Set 2", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 어렸을 때 갔던 여행", "d8-g3")]),
       S("Set 3", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Adv] 어렸을 때 갔던 여행", "d8-g3"), q("Q3 [Adv] 여행 중 잊을 수 없는 경험", "d3-c4")]),
       S("Set 5 · 최근 여행", [q("Q1 [Int] 좋아하는 국내여행 장소 (해운대)", "d3-b1"), q("Q2 [Int] 여행 가기 전 준비 과정", "d3-c2"), q("Q3 [Adv] 최근 다녀온 여행 (고성 1·2·3일)", "d3-c5")])],
-      f1415: [S("Set 4", [q("Q14 [Adv] 지난 5년간 여행이 더 어려워진 이유", "d3-q14"), q("Q15 [Adv] 여행 관련 사람들의 걱정", "d3-q15m")])] },
+      f1415: [S("Set 4", [q("Q14 [Adv] 지난 5년간 여행이 더 어려워진 이유", "d3-q14", OP.q14_harder), q("Q15 [Adv] 여행 관련 사람들의 걱정", "d3-q15m")])] },
     { name: "해외여행", icon: "✈️", star: 1, basic: [
       S("Set 1", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Int] 해외 여행지에서 주로 하는 일", "d3-o15", OP.o15_me), q("Q3 [Adv] 처음 가 본 해외 국가·도시", "d3-o2")]),
       S("Set 2", [q("Q1 [Int] 가 본 해외 국가·도시, 현지인", "d3-o1"), q("Q2 [Adv] 처음 가 본 해외 국가·도시", "d3-o2"), q("Q3 [Adv] 해외여행 중 잊을 수 없는 경험 (다낭 파라다이스)", "d3-b3", OP.b3_danang)]),
@@ -285,6 +286,7 @@
       "I'm interested in the semiconductor industry because I work in it.": "저는 반도체 업계에서 일하고 있어서 그 업계에 관심이 있어요.",
       "Three years ago, the industry went through a major downturn, and their profits dropped a lot.": "3년 전에 업계가 큰 불황을 겪어서 이익이 많이 떨어졌어요.",
       "The way people work has changed a lot in recent years, mainly because of technology.": "최근 몇 년 사이 사람들이 일하는 방식이 많이 바뀌었는데, 주로 기술 때문이에요.",
+      "Most people say traveling has become more difficult, but honestly, I don't really agree.": "다들 여행이 더 어려워졌다고 하는데, 솔직히 저는 잘 동의가 안 돼요.",
       "The most memorable technology for me is ChatGPT.": "저에게 가장 기억에 남는 기술은 ChatGPT예요.",
       "When Apple released the new Siri with AI, a lot of people, including me, were really disappointed.": "애플이 AI를 넣은 새 시리를 내놨을 때, 저를 포함해 많은 사람이 정말 실망했어요.",
       "One recent technology I find amazing is AI, especially ChatGPT.": "요즘 제가 놀랍다고 느끼는 기술은 AI, 특히 ChatGPT예요.",

@@ -55,6 +55,12 @@
     const head = `<p class="v2memo">✏️ 이 세트용으로 바꿔 말하기 · <s>취소선</s> 빼기 · <b>파란 글씨</b> 대신 말하기 · 🔊 듣기는 바뀐 문장으로${gem ? " (Gemini ✓)" : " · Gemini 음성은 ✨ Gem 또는 🌙 밤에 만들기"}${r.warn || ss.length !== r.sents.length ? ` · <em>⚠️ v1 문장이 바뀌어 메모 위치 확인 필요</em>` : ""}</p>`;
     return head + (typeof ppBox === "function" ? ppBox(body) : body);
   };
+  /* (2.6.19) 스크립트 맨 아래 * 비상용 메모 (화면만 · 음성·채점에는 안 들어감) */
+  const _sb2 = scriptBody;
+  window.scriptBody = scriptBody = function (c) {
+    const h = _sb2(c), S = (window.V2SETS && V2SETS.SOS) || {}, m = c && (S[c.v2orig] || S[c.aud] || S[c.id]);
+    return m ? h + `<p class="v2sos">* 비상용 : ${E(m)}</p>` : h;
+  };
   /* 같은 메모를 쓰는 다른 세트 카드(v2voice)는 첫 카드의 Gemini 음성을 같이 씀 */
   if (window.GEM) {
     const _al = GEM.alias;

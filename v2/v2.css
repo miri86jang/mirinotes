@@ -98,3 +98,6 @@ html.v2fbday #main .card,html.v2fbday #main .dayhead-wrap,html.v2fbday #main .da
 .v2fb-meter{height:8px;background:#e5e9f0;border-radius:4px;overflow:hidden;margin:6px 0}
 .v2fb-meter i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .12s}
 .v2fb-warn{color:#B3261E;font-weight:800;margin:6px 0;font-size:14px}
+
+.v2sos{margin:10px 0 0;padding:6px 9px;border-radius:8px;background:#FFF4E5;color:#8a4b00;font-size:13px;line-height:1.5}
+@media (prefers-color-scheme:dark){.v2sos{background:#3a2a14;color:#f3c98b}}

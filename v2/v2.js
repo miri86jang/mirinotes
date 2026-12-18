@@ -57,7 +57,7 @@
   V2.setTT = k => { try { localStorage.setItem("opic_v2_tt", k); } catch (e) {} };
   /* 좌우 스와이프·방향키: 다음 세트 번호 (주제별이면 지금 주제 안 → 끝나면 다음 주제) */
   V2.step = (cur, dir) => {
-    if (V2.mode() !== "topic") { const ns = V2.days.map(d => d.n), i = ns.indexOf(cur); return i < 0 ? null : ns[i + dir]; }
+    if (V2.mode() !== "topic") { const ns = V2.days.filter(d => d.tab !== "rpt").map(d => d.n), i = ns.indexOf(cur); return i < 0 ? null : ns[i + dir]; }
     const seq = []; V2.TT.forEach(t => t.ns.forEach(n => seq.push([t.name, n])));
     const t = V2.tt(cur), i = seq.findIndex(x => x[0] === (t && t.name) && x[1] === cur), nx = i < 0 ? null : seq[i + dir];
     if (!nx) return null; V2.setTT(nx[0]); return nx[1];
@@ -143,10 +143,26 @@
     const RT = (window.V2SETS && V2SETS.RP_TOPIC) || {}, TT = [];
     const tget = (name, src) => { let x = TT.find(t => t.name === name); if (!x) TT.push(x = { name, icon: src.icon, star: src.star || 0, ns: [] }); return x; };
     T.forEach(t => { const x = tget(t.name, t); ["basic", "f1415"].forEach(tab => out.filter(d => d.tab === tab && d.topic === t.name).forEach(d => x.ns.push(d.n))); });
+    const RC = (window.V2SETS && V2SETS.RP_CARD) || {}, RPT = [];
     out.filter(d => d.tab === "rp").sort((a, b) => +a.set.replace(/\D/g, "") - +b.set.replace(/\D/g, "")).forEach(d => {
-      const ks = (RT[+d.set.replace(/\D/g, "")] || []).filter(k => TT.some(t => t.name === k));
-      (ks.length ? ks : [d.topic]).forEach(k => { const x = tget(k, { icon: "🎭", star: d.star }); x.ns.push(d.n); });
+      const no = +d.set.replace(/\D/g, ""), rc = RC[no];
+      if (!rc) {   // 배정표에 없는 세트: 예전처럼 세트 통째로
+        const ks = (RT[no] || []).filter(k => TT.some(t => t.name === k));
+        (ks.length ? ks : [d.topic]).forEach(k => { const x = tget(k, { icon: "🎭", star: d.star }); x.ns.push(d.n); });
+        return;
+      }
+      /* (2.6.20) 카드 하나씩 주제 배정 → 주제마다 그 주제 카드만 모은 롤플레이 묶음(tab rpt, 주제별 보기 전용) */
+      const cs = d.groups[0].cards, by = {};
+      cs.forEach(c => ((rc.c && rc.c[c.v2orig]) || rc.all || []).forEach(k => (by[k] = by[k] || []).push(c)));
+      Object.keys(by).forEach(k => {
+        const ti = Object.keys(by).indexOf(k);
+        const sub = by[k].map(o => { const c = JSON.parse(JSON.stringify(o)); c.id = `v2-rt${no}-${ti}-${o.v2orig}`; delete c.ts; return c; });
+        n++;
+        const dd = { n, tab: "rpt", src: d.n, topic: d.topic, icon: "🎭", star: d.star, set: d.set, title: `🎭 ${d.topic} · ${d.set} → ${k}`, short: `롤플레이 ${d.topic}`, full: false, groups: [{ topic: d.groups[0].topic, cards: sub }] };
+        RPT.push(dd); tget(k, { icon: "🎭", star: d.star }).ns.push(n);
+      });
     });
+    out.push(...RPT); V2.days.push(...RPT);
     TT.forEach(t => t.ns.forEach(n => { const d = out.find(x => x.n === n); (d.tt = d.tt || []).push(t.name); }));
     { const i = TT.findIndex(t => t.name === "경험 모음"); if (i >= 0) TT.push(TT.splice(i, 1)[0]); }   // (2.6.13) 📖 경험 모음은 주제별 맨 뒤
     V2.TT = TT;

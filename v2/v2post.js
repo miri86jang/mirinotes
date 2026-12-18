@@ -10,7 +10,8 @@
   window.renderRail = renderRail = function (curN) {
     { const dd = typeof curN === "number" && dayOf(curN), mk = typeof curN === "string" && (/^fb:/.test(curN) || (typeof MOCK_INFO !== "undefined" && MOCK_INFO[curN]));
       if ((dd && dd.fb) || mk) { $("#rail").innerHTML = mockRail(dd ? dd.fb : curN.replace(/^fb:/, "")); return; } }   // (2.5.0) 모의테스트 선택줄
-    const d = dayOf(typeof curN === "number" ? curN : cur()) || VD()[0];
+    let d = dayOf(typeof curN === "number" ? curN : cur()) || VD()[0];
+    if (d.tab === "rpt" && V2.mode() !== "topic") d = dayOf(d.src) || d;   // (2.6.20) 주제별 롤플레이 묶음 → 탭별에서는 원래 세트
     const tab = d.tab, topics = [];
     VD().filter(x => x.tab === tab).forEach(x => { if (!topics.some(t => t.topic === x.topic)) topics.push(x); });
     const tabs = V2.TABS.map(([k, label]) => { const f = VD().find(x => x.tab === k); return f ? `<button class="day v2tab${k === tab && typeof curN === "number" ? " on" : ""}" data-day="${f.n}">${label}</button>` : ""; }).join("");
@@ -19,9 +20,9 @@
     const top = V2.mode() === "topic" && typeof curN === "number";
     const tbtn = `<button class="day v2tab v2tt${top ? " on" : ""}" data-v2topic="1" data-n="${d.n}">📚 주제별</button>`;
     if (top) {   // (2.1.0) 📚 주제별: 주제 줄 = 모든 주제, 세트 줄 = 그 주제의 기본 · 14·15 · 롤플레이 세트
-      const tt = V2.tt(d.n) || V2.TT[0], TL = { basic: "기본", f1415: "14·15", rp: "🎭" };
+      const tt = V2.tt(d.n) || V2.TT[0], TL = { basic: "기본", f1415: "14·15", rp: "🎭", rpt: "🎭" };
       const tps2 = V2.TT.map(t => `<button class="day v2tp${t === tt ? " on" : ""}${t.star >= 1 ? " s5" : t.star > 0 ? " s3" : ""}" data-day="${t.ns[0]}" data-v2tt="${E(t.name)}">${t.icon} ${E(t.name)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
-      const sets2 = tt.ns.map(n => { const x = dayOf(n); return `<button class="day v2set${n === d.n ? " on" : ""}${x.full ? "" : " soon"}" data-day="${n}" data-v2tt="${E(tt.name)}"><small>${TL[x.tab]}</small>${E(x.tab === "rp" ? x.set + " " + x.topic : x.set)}</button>`; }).join("");
+      const sets2 = tt.ns.map(n => { const x = dayOf(n); return `<button class="day v2set${n === d.n ? " on" : ""}${x.full || x.tab === "rpt" ? "" : " soon"}" data-day="${n}" data-v2tt="${E(tt.name)}"><small>${TL[x.tab]}</small>${E(x.tab === "rp" || x.tab === "rpt" ? x.set + " " + x.topic : x.set)}</button>`; }).join("");
       $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs.replace(/ on"/g, '"')}${tbtn}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps2}</div><div class="v2r v2sets">${sets2}</div>`;
       requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
       return;
@@ -92,14 +93,14 @@
       if (typeof n === "number") {
         const d = dayOf(n); if (!d) return r;
         try { localStorage.setItem("opic_v2_day", String(n)); } catch (e) {}
-        const tabName = (V2.TABS.find(t => t[0] === d.tab) || [])[1] || "";
+        const tabName = (V2.TABS.find(t => t[0] === (d.tab === "rpt" ? "rp" : d.tab)) || [])[1] || "";
         const sib = VD().filter(x => x.tab === d.tab && x.topic === d.topic), k = sib.findIndex(x => x.n === n) + 1;
         const bar = document.createElement("div"); bar.className = "v2bar";
         const s5 = ids(x => x.star >= 1 && x.full && x.tab !== "fb"), sh = ids(x => x.star > 0 && x.star < 1 && x.full && x.tab !== "fb"), s3 = ids(x => !(x.star >= 1) && x.full && x.tab !== "fb");   // (2.6.1) 선택주제 / 돌발주제
         const TM = V2.mode() === "topic" && V2.tt(n);
         const tp = d.fb ? ids(x => x.n === n) : TM ? ids(x => TM.ns.includes(x.n) && x.tab !== "rp" && x.full) : ids(x => x.topic === d.topic && (d.tab === "rp" ? x.tab === "rp" : x.tab !== "rp") && x.full);   // 주제 전체 = 이 주제의 기본 + 14·15 세트 전부 (2.2.9: 주제별 보기에서도 롤플레이 빼기)
         const pl = (list, label, title) => `<button type="button" class="b sm hwpl" data-hwpl="${list.join(",")}" data-kind="all" data-wq="1" data-label="${label}" data-state="0" title="${title}">${label}</button>`;
-        const crumb = TM ? `📚 주제별 › ${TM.icon} ${E(TM.name)} ${TM.star ? `<i>${stars(TM.star)}</i>` : ""} › <b>${E(tabName)} ${E(d.set)}${d.tab === "rp" ? " " + E(d.topic) : ""}</b> <span>(${TM.ns.indexOf(n) + 1}/${TM.ns.length})</span>`
+        const crumb = TM ? `📚 주제별 › ${TM.icon} ${E(TM.name)} ${TM.star ? `<i>${stars(TM.star)}</i>` : ""} › <b>${E(tabName)} ${E(d.set)}${d.tab === "rp" || d.tab === "rpt" ? " " + E(d.topic) : ""}</b> <span>(${TM.ns.indexOf(n) + 1}/${TM.ns.length})</span>`
           : `${E(tabName)} › ${d.icon} ${E(d.topic)} ${d.star ? `<i>${stars(d.star)}</i>` : ""} › <b>${E(d.set)}</b> <span>(${k}/${sib.length})</span>`;
         bar.innerHTML = `<p class="v2crumb">${crumb}</p>
           <p class="v2pl">${pl(tp, "주제전체듣기", "이 주제의 세트 전부(기본 + 14·15) 질문 → 답변 이어서")}${pl(ids(x => x.n === n), "세트듣기", "이 세트 질문 → 답변 이어서 듣기")}${pl(s5, "★ 선택주제 듣기", "선택주제(★) 세트 전부 질문 → 답변 이어서")}${pl(sh, "☆ 빈출 돌발 듣기", "자주 나오는 돌발(☆) 세트 전부 질문 → 답변 이어서")}${pl(s3, "돌발주제 듣기", "돌발주제 세트 전부 질문 → 답변 이어서")}</p>`;

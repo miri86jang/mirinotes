@@ -23,11 +23,11 @@
       const tt = V2.tt(d.n) || V2.TT[0], TL = { basic: "기본", f1415: "14·15", rp: "🎭", rpt: "🎭" };
       const tps2 = V2.TT.map(t => `<button class="day v2tp${t === tt ? " on" : ""}${t.star >= 1 ? " s5" : t.star > 0 ? " s3" : ""}" data-day="${t.ns[0]}" data-v2tt="${E(t.name)}">${t.icon} ${E(t.name)}${t.star ? ` <i>${stars(t.star)}</i>` : ""}</button>`).join("");
       const sets2 = tt.ns.map(n => { const x = dayOf(n); return `<button class="day v2set${n === d.n ? " on" : ""}${x.full || x.tab === "rpt" ? "" : " soon"}" data-day="${n}" data-v2tt="${E(tt.name)}"><small>${TL[x.tab]}</small>${E(x.tab === "rp" || x.tab === "rpt" ? x.set + " " + x.topic : x.set)}</button>`; }).join("");
-      $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs.replace(/ on"/g, '"')}${tbtn}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps2}</div><div class="v2r v2sets">${sets2}</div>`;
+      $("#rail").innerHTML = `<div class="v2r v2tabs">${tbtn}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button>${tabs.replace(/ on"/g, '"')}</div><div class="v2r v2tps">${tps2}</div><div class="v2r v2sets">${sets2}</div>`;
       requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
       return;
     }
-    $("#rail").innerHTML = `<div class="v2r v2tabs">${tabs}${tbtn.replace(" on\"", "\"")}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
+    $("#rail").innerHTML = `<div class="v2r v2tabs">${tbtn.replace(" on\"", "\"")}${mockChip("m1", curN).replace(/>[^<]*<\/button>$/, ">🎯 모의테스트</button>")}<button class="day v2fillc${curN === "fill" ? " on" : ""}" data-v2fill="1">🗣 FILLER 연습</button>${tabs}</div><div class="v2r v2tps">${tps}</div><div class="v2r v2sets">${sets}</div>`;
     requestAnimationFrame(() => document.querySelectorAll("#rail .v2r").forEach(r => { const on = r.querySelector(".day.on"); if (on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - on.offsetWidth) / 2; }));
   };
   /* (2.5.0) 모의테스트 선택줄: 탭 줄 + [📝 피드백1 · mock1 · mock2 … · 🎲 랜덤] */
@@ -37,7 +37,7 @@
     const fbs = (V2.fb || []).map(o => `<button class="day v2set v2mkc fb${on === o.f.key ? " on" : ""}" data-day="${o.n}">📝 ${E(o.f.name)}</button>`).join("");
     const ms = (window.V2MOCKS || []).map(m => `<button class="day v2set v2mkc${on === "r" + m.no ? " on" : ""}${st["r" + m.no] ? " done" : ""}" data-mock="r${m.no}">mock${m.no}${st["r" + m.no] ? " ✓" : ""}</button>`).join("");
     setTimeout(() => document.querySelectorAll("#rail .v2r").forEach(r => { const x = r.querySelector(".day.on"); if (x) r.scrollLeft += x.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - x.offsetWidth) / 2; }), 0);
-    return `<div class="v2r v2tabs">${tabs}<button class="day v2tab v2tt" data-v2topic="1">📚 주제별</button><button class="day mock on" data-mock="m1">🎯 모의테스트</button><button class="day v2fillc" data-v2fill="1">🗣 FILLER 연습</button></div><div class="v2r v2sets">${fbs}${ms}<button class="day v2set v2mkc${on === "m2" ? " on" : ""}" data-mock="m2">🎲 랜덤</button></div>`;
+    return `<div class="v2r v2tabs"><button class="day v2tab v2tt" data-v2topic="1">📚 주제별</button><button class="day mock on" data-mock="m1">🎯 모의테스트</button><button class="day v2fillc" data-v2fill="1">🗣 FILLER 연습</button>${tabs}</div><div class="v2r v2sets">${fbs}${ms}<button class="day v2set v2mkc${on === "m2" ? " on" : ""}" data-mock="m2">🎲 랜덤</button></div>`;
   }
   const lab = document.querySelector("#railrow .raillab"); if (lab) lab.remove();
 

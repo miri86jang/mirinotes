@@ -101,3 +101,6 @@ html.v2fbday #main .card,html.v2fbday #main .dayhead-wrap,html.v2fbday #main .da
 
 .v2sos{margin:10px 0 0;padding:6px 9px;border-radius:8px;background:#FFF4E5;color:#8a4b00;font-size:13px;line-height:1.5}
 @media (prefers-color-scheme:dark){.v2sos{background:#3a2a14;color:#f3c98b}}
+
+/* (2.6.21) 📚 주제별 맨 앞 · 기본/롤플레이/14·15번은 FILLER 뒤, 배경색 버튼 */
+.v2tabs .day.v2tab:not(.v2tt):not(.on){background:transparent;box-shadow:none}

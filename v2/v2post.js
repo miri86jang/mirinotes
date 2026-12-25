@@ -37,7 +37,7 @@
     const fbs = (V2.fb || []).map(o => `<button class="day v2set v2mkc fb${on === o.f.key ? " on" : ""}" data-day="${o.n}">📝 ${E(o.f.name)}</button>`).join("");
     const ms = (window.V2MOCKS || []).map(m => `<button class="day v2set v2mkc${on === "r" + m.no ? " on" : ""}${st["r" + m.no] ? " done" : ""}" data-mock="r${m.no}">mock${m.no}${st["r" + m.no] ? " ✓" : ""}</button>`).join("");
     setTimeout(() => document.querySelectorAll("#rail .v2r").forEach(r => { const x = r.querySelector(".day.on"); if (x) r.scrollLeft += x.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - x.offsetWidth) / 2; }), 0);
-    return `<div class="v2r v2tabs"><button class="day v2tab v2tt" data-v2topic="1">📚 주제별</button><button class="day mock on" data-mock="m1">🎯 모의테스트</button><button class="day v2fillc" data-v2fill="1">🗣 FILLER 연습</button>${tabs}</div><div class="v2r v2sets">${fbs}${ms}<button class="day v2set v2mkc${on === "m2" ? " on" : ""}" data-mock="m2">🎲 랜덤</button></div>`;
+    return `<div class="v2r v2tabs"><button class="day v2tab v2tt" data-v2topic="1">📚 주제별</button><button class="day mock on" data-mock="m1">🎯 모의테스트</button><button class="day v2fillc" data-v2fill="1">🗣 FILLER 연습</button>${tabs}</div><div class="v2r v2sets"><button class="day v2set v2mkc${on === "drill" ? " on" : ""}" data-dr="home">🔁 다시 연습</button>${fbs}${ms}<button class="day v2set v2mkc${on === "m2" ? " on" : ""}" data-mock="m2">🎲 랜덤</button></div>`;
   }
   const lab = document.querySelector("#railrow .raillab"); if (lab) lab.remove();
 
@@ -418,7 +418,7 @@ These lists do not set the level by themselves; the level is still one holistic 
       <div class="v2sail-g">${ERT.map(([k, nm]) => `<div><b>${now.t[k]}</b><span>${nm}</span><small>문항당 ${sailAvg(now, k).toFixed(1)}</small>${diff(k)}</div>`).join("")}</div>
       ${te ? `<p>시제: ${te}</p>` : ""}${ar ? `<p>관사: ${ar}</p>` : ""}
       ${past.length ? `<details><summary>지난 회차와 비교 (문항당 실수)</summary><div class="v2sail-w"><table><tr><th>회차</th><th>등급</th>${ERT.map(x => `<th>${x[1]}</th>`).join("")}</tr>${past.map(h => `<tr><td>${E(h.d.slice(5).replace("-", "/"))} ${E(h.name)}</td><td>${E(h.lv)}</td>${ERT.map(([k]) => `<td>${sailAvg(h, k).toFixed(1)}</td>`).join("")}</tr>`).join("")}<tr class="now"><td>이번</td><td>${E(now.lv)}</td>${ERT.map(([k]) => `<td>${sailAvg(now, k).toFixed(1)}</td>`).join("")}</tr></table></div></details>` : ""}
-      <p class="note">Gemini가 듣고 센 숫자라 몇 개는 틀릴 수 있어요. 회차 기록은 이 기기에만 저장돼요.</p></div>`;
+      <p class="note">Gemini가 듣고 센 숫자라 몇 개는 틀릴 수 있어요. 이 비교 기록은 ☁️ 동기화를 켠 내 기기끼리만 공유돼요.</p></div>`;
   }
   function sailQ(p) {   // 문항별: 기준 시제 · 구성 · 틀린 문장
     p = p || {}; const er = Array.isArray(p.errors) ? p.errors : [], f = p.flow || {}, ord = ERT.map(t => t[0]).concat("other"), nm = k => (ERT.find(t => t[0] === k) || [0, "기타"])[1];
@@ -427,6 +427,8 @@ These lists do not set the level by themselves; the level is still one holistic 
       ${xs.length ? `<ul class="bad v2er">${xs.map(x => `<li>${x.type ? `<span class="v2et ${erType(x)}">${nm(erType(x))}${ERSUB[x.sub] ? " · " + ERSUB[x.sub] : ""}</span><br>` : ""}❌ ${E(x.said || "")}<br>⭕ <b>${E(x.fix || "")}</b>${x.tip ? ` <small>· ${E(x.tip)}</small>` : ""}</li>`).join("")}</ul>` : ""}`;
   }
   const mkRid = me => me.v2rid || (me.v2rid = "m" + Date.now()), mkN = me => me.res.filter(x => x.blob).length;
+  V2.sail = { E, ERT, erType, sailOK, sailQ };   // v2drill.js(🔁 다시 연습)에서 같이 씀
+  const drBtn = me => me.v2saved ? `<div class="acts v2dr-go"><button type="button" class="b test" data-dr="home" data-rid="${E(me.v2rid)}">🔁 문항별로 다시 연습하기</button></div>` : "";
   if (typeof mockAiHTML === "function") { const _ma = mockAiHTML; window.mockAiHTML = mockAiHTML = me => {
     const h = _ma(me); try {
       if (!sailOK(me.ai)) return h;
@@ -434,11 +436,20 @@ These lists do not set the level by themselves; the level is still one holistic 
       const top = d.querySelector(".metrics") || d.querySelector(".row"); if (top) top.insertAdjacentHTML("afterend", sailTop(me.ai, mkRid(me), mkN(me), n => n + "번"));
       const hd = [...d.querySelectorAll("h4")].find(x => x.textContent.trim() === "문항별 메모"), ul = hd && hd.nextElementSibling, pq = {}; (me.ai.per_q || []).forEach(p => { pq[+p.no] = p; });
       if (ul) [...ul.children].forEach((li, i) => { const t = li.querySelector("details"), q = me.res[i] && me.res[i].blob ? sailQ(pq[i + 1]) : ""; if (t) t.insertAdjacentHTML("beforebegin", q); else li.insertAdjacentHTML("beforeend", q); });
+      if (top) top.insertAdjacentHTML("afterend", drBtn(me));
       return d.innerHTML;
     } catch (e) { console.warn(e); return h; } }; }
+  if (typeof showMockResult === "function") { const _sr = showMockResult; window.showMockResult = showMockResult = function () {
+    const r = _sr.apply(this, arguments); try { [...document.querySelectorAll("#main .result > .note")].forEach(p => { if (/녹음은 이 화면에만/.test(p.textContent)) p.textContent = M && M.v2saved ? "문항별 녹음과 피드백을 이 기기에 저장했어요. 🎯 모의테스트 → 🔁 다시 연습에서 언제든 볼 수 있어요." : "🤖 채점하면 문항별 녹음과 피드백이 이 기기에 저장돼요. 채점하지 않고 나가면 녹음은 사라져요."; }); } catch (e) {}
+    return r; }; }
   if (typeof mockGrade === "function") { const _mg = mockGrade; window.mockGrade = mockGrade = async function (btn) {
     const me = M, was = me && me.ai; const r = await _mg.apply(this, arguments);
-    try { if (me && me.ai && me.ai !== was) sailSave(mkRid(me), /^r\d+$/.test(me.key) ? "mock" + me.key.slice(1) : String((MOCK_INFO[me.key] || {}).title || me.key), me.ai, mkN(me)); } catch (e) { console.warn(e); }
+    if (me && me.ai && me.ai !== was) {
+      const nm = /^r\d+$/.test(me.key) ? "mock" + me.key.slice(1) : String((MOCK_INFO[me.key] || {}).title || me.key).replace(/^\P{L}+/u, "");
+      try { sailSave(mkRid(me), nm, me.ai, mkN(me)); } catch (e) { console.warn(e); }
+      try { await V2.drillSave(me, mkRid(me), nm); me.v2saved = true; if (M === me) showMockResult(); }   // 문항별 녹음·피드백 저장 → '다시 연습하기' 버튼
+      catch (e) { console.warn(e); if (M === me) alert("채점은 됐지만 문항별 녹음을 이 기기에 저장하지 못했어요. 나가기 전에 '⬇️ 녹음 mp3로 받기'를 눌러 주세요."); }
+    }
     return r; }; }
 
   /* ===== (2.6.5) 🤖 묶음 녹음 Gemini 채점 — v1 모의테스트 채점(ACTFL 등급)과 같은 기준 · 녹음 한 파일을 통째로 보내고 문항별로 나눠 듣게 함 ===== */

@@ -6,6 +6,7 @@
 (function () {
   const q = (k, id, ops, pend) => ({ k, id, ops, pend });
   const S = (label, qs) => ({ label, qs });
+  const FAVROOM = [{ at: 0, m: "Well, when I think about my home", to: "My favorite room is definitely the kitchen." }];   // 2026-12-25 '가장 좋아하는 방' 질문일 때만 첫 문장 = 부엌
 
   /* ===== 세트용 메모 ===== */
   const OP = {
@@ -89,9 +90,9 @@
       S("Set 2", [q("Q1 [Int] 좋아하는 음악 장르, 가수", "d2-mu1"), q("Q2 [Adv] 음악을 좋아하게 된 계기, 취향 변화", "d2-mu3"), q("Q3 [Adv] 라이브 음악을 들었던 경험", "d2-mu4")])],
       f1415: [S("Set 3", [q("Q14 [Adv] 다른 종류의 2가지 음악 비교", "d2-mu14"), q("Q15 [Adv] 요즘 관심을 끄는 새로운 음악 기기", "d2-mu15")])] },
     { name: "집", icon: "🏠", star: 1, basic: [
-      S("Set 2", [q("Q1 [Int] 집에서 가장 좋아하는 방", "d1-c1"), q("Q2 [Int] 집에서 하는 집안일", "d1-c2"), q("Q3 [Adv] 어렸을 때 살던 집과 지금 집 비교", "d1-c3")]),
-      S("Set 3", [q("Q1 [Int] 집에서 가장 좋아하는 방", "d1-c1"), q("Q2 [Adv] 어렸을 때 살던 집과 지금 집 비교", "d1-c3"), q("Q3 [Adv] 집에 준 변화 중 하나 자세히 (가전제품 비교)", "d1-q14c")]),
-      S("Set 4", [q("Q1 [Int] 집에서 가장 좋아하는 방", "d1-c1"), q("Q2 [Adv] 어렸을 때 살던 집과 동네", "d1-c3"), q("Q3 [Adv] 집에서 가족들과 있었던 추억 (집에서 휴가에서)", "d4-s3")]),
+      S("Set 2", [q("Q1 [Int] 집에서 가장 좋아하는 방", "d1-c1", FAVROOM), q("Q2 [Int] 집에서 하는 집안일", "d1-c2"), q("Q3 [Adv] 어렸을 때 살던 집과 지금 집 비교", "d1-c3")]),
+      S("Set 3", [q("Q1 [Int] 집에서 가장 좋아하는 방", "d1-c1", FAVROOM), q("Q2 [Adv] 어렸을 때 살던 집과 지금 집 비교", "d1-c3"), q("Q3 [Adv] 집에 준 변화 중 하나 자세히 (가전제품 비교)", "d1-q14c")]),
+      S("Set 4", [q("Q1 [Int] 집에서 가장 좋아하는 방", "d1-c1", FAVROOM), q("Q2 [Adv] 어렸을 때 살던 집과 동네", "d1-c3"), q("Q3 [Adv] 집에서 가족들과 있었던 추억 (집에서 휴가에서)", "d4-s3")]),
       S("Set 5", [q("Q1 [Int] 현재 살고 있는 집", "d1-c1"), q("Q2 [Int] 집에서 주중/주말 일과", "d1-c2"), q("Q3 [Adv] 집에 생겼던 여러 문제점", "d1-c4b")]),
       S("Set 6 ★", [q("Q1 [Int] 현재 살고 있는 집", "d1-c1"), q("Q2 [Adv] 집에 생겼던 여러 문제점", "d1-c4b"), q("Q3 [Adv] 문제 하나 자세히 · 대처 방법", "d1-c6")])],
       f1415: [
@@ -270,6 +271,7 @@
   };
   /* 파란 글씨(세트용 메모) 문장의 한글 해석 — 학습·길게 누르기에서 보임. 새 메모를 넣으면 여기에 한 줄씩 추가 (문장 단위) */
   const KO = {
+      "My favorite room is definitely the kitchen.": "제가 가장 좋아하는 방은 단연 부엌이에요.",
       "The last real trip I took was to Da Nang with my husband.": "마지막으로 제대로 간 여행은 남편과 간 다낭이에요.",
       "We flew there, and it took about five hours.": "비행기로 갔는데 5시간 정도 걸렸어요.",
       "We were so tired from the long flight that we crashed right away.": "오래 비행해서 너무 피곤해서 바로 뻗었어요.",

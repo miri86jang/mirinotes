@@ -21,8 +21,8 @@ window.V2FB = [{
   qs: [
     { no: 2, k: "집 · 좋아하는 방", id: "d1-c1",
       ops: [   // 2026-12-14 내 말로 바꾸기
-        { at: 5, m: "As soon as you walk in", to: "Right when you walk in, it's super cozy and lively." },
-        { at: 6, m: "The living room is pretty much", to: "Actually, playmats and toys are everywhere in the living room." },
+        { at: 6, m: "As soon as you walk in", to: "Right when you walk in, it's super cozy and lively." },
+        { at: 7, m: "The living room is pretty much", to: "Actually, playmats and toys are everywhere in the living room." },
         { up: ["Right when you walk in", "super cozy and lively", "are everywhere in the living room"] }],
       en: "You indicated in the survey that you live in an apartment. What is your favorite room in your home? What does it look like, and why do you like it? Please describe it in detail.",
       fb: [

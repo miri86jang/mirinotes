@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miri Notes 3</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="../icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미리노트3"><meta name="theme-color" content="#162A45">
+<style>body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F4F6FA;color:#162A45}#ld{padding:40px 16px;text-align:center;font-size:15px;line-height:1.7}#ld b{display:block;font-size:20px;margin-bottom:6px}@media (prefers-color-scheme:dark){body{background:#0F1623;color:#E8EDF7}}</style>
+</head>
+<body>
+<div id="ld"><b>Miri Notes 3</b>카드 불러오는 중…</div>
+<script>
+/* 미리노트 v3 로더 — v2 로더(../v2/index.html)를 그대로 불러와서 v3 파일 3개만 끼워 넣는다.
+   → 카드·Gemini 음성·API 키·동기화·모의테스트 채점은 v1·v2 것을 그대로 씀 (v1·v2를 고치면 v3에도 자동 반영)
+   v3/data.js = 이야기·새 질문·시제 문장 / v3/v3.js = 화면·연습 / v3/v3.css */
+(async function () {
+  const V3 = "3.0.0", T3 = Date.now();
+  const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 3</b>불러오기 실패: " + m + "<br><a href=\"../v2/\">v2 미리노트 열기</a>"; };
+  try {
+    const r = await fetch("../v2/index.html?t=" + T3, { cache: "no-store" });
+    if (!r.ok) return fail("HTTP " + r.status);
+    let c = ((await r.text()).match(/<script>([\s\S]*?)<\/script>/) || [])[1];
+    if (!c) return fail("v2 로더를 찾지 못함");
+    const miss = [], rep = (a, b, must) => { if (!c.includes(a)) { if (must) miss.push(a.slice(0, 40)); return; } c = c.split(a).join(b); };
+    const q = `?v=${V3}&t=${T3}`, E = "<\\/script>";
+    rep('<script src="v2/v2.js?v=${V}&t=${T}">' + E, '<script src="v2/v2.js?v=${V}&t=${T}">' + E + '<link rel="stylesheet" href="v3/v3.css' + q + '"><script src="v3/data.js' + q + '">' + E, true);
+    rep('<script src="v2/v2drill.js?v=${V}&t=${T}">' + E, '<script src="v2/v2drill.js?v=${V}&t=${T}">' + E + '<script src="v3/v3.js' + q + '">' + E, true);
+    rep("v2/manifest.json", "v3/manifest.json");
+    rep("미리노트2", "미리노트3");
+    rep("Miri Notes 2", "Miri Notes 3");
+    rep(">v${V} · ${v1}<", ">v" + V3 + "<");
+    if (miss.length) return fail("v2 구조가 바뀌어서 v3를 끼울 자리를 못 찾음 (" + miss.join(", ") + ")");
+    new Function(c)();
+  } catch (e) { fail(e.message); }
+})();
+</script>
+</body>
+</html>

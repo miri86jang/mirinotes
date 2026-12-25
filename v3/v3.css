@@ -1,0 +1,77 @@
+/* 미리노트 v3 추가 스타일 (색은 v1 변수 그대로: 라이트·다크 자동) */
+html.v3boot #main{visibility:hidden}
+.v3{max-width:680px;margin:0 auto}
+.v3 .card{min-height:0!important;padding:16px!important;margin:0 0 12px}
+.v3 h2{margin:0;font-size:22px;line-height:1.3}
+.v3 h3{margin:0 0 6px;font-size:17px}.v3 h3 small,.v3 h4 small{font-weight:400;color:var(--sub);font-size:13px;margin-left:4px}
+.v3 h4{margin:16px 0 2px;font-size:14px;color:var(--sub)}
+.v3 .note{margin:6px 0}
+.v3 .b{max-width:none}
+.v3 .b.rec{background:var(--alert);border-color:var(--alert);color:#fff}
+.v3 .b.done{background:var(--tealbg);border-color:var(--teal);color:var(--teal)}
+.v3 audio{display:block;width:100%;height:40px;margin:6px 0}
+.v3 button:disabled{opacity:.5}
+.v3c{text-align:center}
+#rail .v3tabs .day{font-size:14px;font-weight:700;padding:8px 13px;min-height:38px}
+
+/* 단계 */
+.v3st{padding:14px 4px 12px}.v3st p{margin:4px 0;font-size:15px}.v3st .v3k{color:var(--teal);font-weight:700;font-size:13px}
+.v3bar{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;padding:0;font-size:12.5px;font-weight:700;color:var(--sub)}
+.v3bar li{border-top:4px solid var(--line);padding-top:6px}.v3bar li.on{border-color:var(--teal);color:var(--ink)}.v3bar li.past{border-color:var(--teal);opacity:.6}
+.v3bar small{display:block;font-weight:400;font-size:11.5px;color:var(--sub)}
+
+/* 목록 줄 */
+.v3i{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.v3i>span:nth-child(2){flex:1;min-width:0}.v3i b{display:block;font-size:15.5px;line-height:1.35}.v3i small{display:block;font-size:12.5px;color:var(--sub);line-height:1.45}
+.v3i em{font-style:normal;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.v3dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--sub)}
+.v3dot.ic{border:0;font-size:20px}
+.v3i.ok .v3dot{background:var(--teal);border-color:var(--teal);color:var(--onteal)}.v3i.ok b{color:var(--sub);font-weight:600}.v3i.ing .v3dot{border-color:var(--teal);color:var(--teal)}
+.v3set summary{cursor:pointer;font-weight:700;min-height:28px}
+.v3set label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:15px}.v3set summary+label{margin-top:8px}
+.v3set input,.v3set select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;max-width:60%}
+
+/* 연습 */
+.v3top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--sub);margin-bottom:10px}
+.v3p .q{font-size:17px;line-height:1.55;margin:0 0 8px}
+.v3prep{display:flex;gap:14px;align-items:flex-start;margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}.v3prep>div:last-child{flex:1;min-width:0}
+.v3cd{flex:none;width:66px;height:66px;border-radius:50%;border:3px solid var(--teal);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.v3cd b{font-size:22px}.v3cd small{font-size:10px;color:var(--sub)}.v3cd.go{background:var(--teal);color:var(--onteal)}.v3cd.go b{font-size:16px}.v3cd.go small{color:inherit}
+.v3ask{margin:0 0 6px;font-size:14px;font-weight:700}.v3prep~.v3ask{margin-top:14px}
+.v3ch{display:flex;gap:6px}.v3ch.wrap{flex-wrap:wrap;margin:8px 0}
+.v3ch button{flex:1 1 auto;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.v3ch.wrap button{flex:0 0 auto}
+.v3ch button.on{background:var(--tealbg);border-color:var(--teal);color:var(--teal)}.v3ch button.good{background:var(--teal);border-color:var(--teal);color:var(--onteal)}.v3ch button.bad{background:var(--alertbg);border-color:var(--alert);color:var(--alert)}
+.v3fb{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
+.v3fr{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.v3fr summary{cursor:pointer;font-size:14px;font-weight:700;min-height:26px}
+.v3fr ol,.v3beats{margin:8px 0;padding-left:22px}.v3fr li,.v3beats li{margin:0 0 8px;font-size:15px;line-height:1.4}.v3fr li small,.v3beats li small{display:block;color:var(--teal);font-size:13.5px;font-weight:600}
+.v3first{margin:10px 0;font-size:12.5px;color:var(--sub)}.v3first b,.v3sp{display:block;margin-top:2px;font-size:15.5px;line-height:1.45;color:var(--ink);font-weight:600}
+.v3sp{width:100%;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}
+.v3clk{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}.v3clk b{font-size:34px;line-height:1}.v3clk span{font-size:13.5px;color:var(--sub)}
+.v3clk.ok b,.v3clk.ok span{color:var(--teal)}.v3clk.over b,.v3clk.over span{color:var(--alert);font-weight:700}
+.v3tb{position:relative;height:8px;border-radius:4px;background:var(--line);margin:10px 0;overflow:hidden}.v3tb i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sub)}.v3tb em{position:absolute;left:50%;width:16.67%;top:0;bottom:0;background:var(--teal);opacity:.55}
+.v3warn{margin:8px 0;font-size:14px;color:var(--alert);font-weight:600}
+.v3sum{border-radius:12px;padding:12px 14px;margin:10px 0}.v3sum b{display:block;font-size:18px}.v3sum span{font-size:13.5px}.v3sum.bad{background:var(--alertbg);color:var(--alert)}.v3sum.good{background:var(--tealbg);color:var(--teal)}
+.v3re{margin:8px 0;font-size:14px}
+.v3say{list-style:none;margin:6px 0;padding:0}.v3say li{border-top:1px solid var(--line);padding:10px 0}.v3say p{margin:0;font-size:16.5px;line-height:1.45;font-weight:600}.v3say small{color:var(--sub);font-size:13px}.v3say div{display:flex;gap:8px;margin-top:6px}
+.v3five{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:13px;cursor:pointer}.v3five i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.v3five i.on{background:var(--teal);border-color:var(--teal)}
+.v3five5{margin-top:12px}.v3end{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.v3 details summary{cursor:pointer}
+
+/* 이야기 */
+.v3al{display:flex;flex-wrap:wrap;gap:6px;margin:0}.v3al button{border:0;border-radius:8px;background:var(--mark);color:var(--ink);font:inherit;font-size:14px;padding:6px 10px;min-height:36px;text-align:left;cursor:pointer}
+.v3s.ko .v3beats small,.v3s.ko .v3sp,.v3s.ko .v3al button{filter:blur(6px)}
+.v3qq{border-top:1px solid var(--line);padding:12px 0}.v3qq>p:first-child{margin:0;font-size:15px;line-height:1.5}
+.v3nb{margin:0!important;border:0!important;padding:0!important}
+
+/* 시제 */
+.v3t{text-align:center}.v3ko{font-size:21px;font-weight:700;line-height:1.45;margin:26px 0 6px;word-break:keep-all}.v3bad{font-size:20px;line-height:1.45;margin:26px 0 6px;color:var(--alert);text-decoration:underline wavy;text-underline-offset:6px}
+.v3en{font-size:20px;line-height:1.5;margin:18px 0 4px}.v3en b{color:var(--teal)}.v3t .acts{margin-top:20px;justify-content:center}.v3t .acts .b{flex:1}
+
+/* 기록 */
+.v3gate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.v3gate div{border:2px dashed var(--line);border-radius:12px;padding:12px 6px;text-align:center}.v3gate b{display:block;font-size:22px}.v3gate span,.v3gate small{display:block;font-size:12px;color:var(--sub)}.v3gate .ok{border:2px solid var(--teal);background:var(--tealbg)}.v3gate .no{border:2px solid var(--alert)}
+.v3mx{min-height:0!important}.v3over{color:var(--alert);font-weight:700}
+
+/* v1에서 온 것 중 v3에 필요 없는 것 숨기기 (🌙 밤 음성 만들기는 v2에서, v3 질문 음성은 '낯선 질문' 탭에서) */
+#nightbar,footer,#ttsfab{display:none!important}
+#rail .v3tabs{gap:3px}#rail .v3tabs .day{font-size:13px;padding:8px;letter-spacing:-.3px;flex:1 0 auto}
+@media (min-width:700px){#rail .v3tabs{gap:6px}#rail .v3tabs .day{font-size:14.5px;padding:8px 16px;flex:none;letter-spacing:0}}

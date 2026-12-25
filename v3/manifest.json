@@ -1,0 +1,9 @@
+{
+ "name": "Miri Notes 3 (OPIc 말하기)",
+ "short_name": "미리노트3",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#F4F6FA",
+ "theme_color": "#162A45",
+ "icons": [{ "src": "../icon.png", "sizes": "1024x1024", "type": "image/png" }]
+}

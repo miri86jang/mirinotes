@@ -60,7 +60,7 @@
     el.innerHTML = `<div class="v2r v3tabs">${TABS.map(([k, t]) => `<button type="button" class="day v3tab${k === on ? " on" : ""}" data-v3="tab" data-k="${k}">${t}</button>`).join("")}</div>${row}`;
     requestAnimationFrame(() => el.querySelectorAll(".v2r").forEach(r => { const o = r.querySelector(".day.on"); if (o) r.scrollLeft += o.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - o.offsetWidth) / 2; }));
   };
-  function leave() { clearInterval(TM); TM = 0; const R = P && P.rec; if (R) { R.off = 1; clearInterval(R.tick); try { R.mr.state !== "inactive" && R.mr.stop(); } catch (e) {} R.stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); } if (P) P.urls.forEach(u => URL.revokeObjectURL(u)); P = null; }
+  function leave() { QP.stop(); clearInterval(TM); TM = 0; const R = P && P.rec; if (R) { R.off = 1; clearInterval(R.tick); try { R.mr.state !== "inactive" && R.mr.stop(); } catch (e) {} R.stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); } if (P) P.urls.forEach(u => URL.revokeObjectURL(u)); P = null; }
   const _mc = mockCleanup; window.mockCleanup = mockCleanup = function () { leave(); return _mc.apply(this, arguments); };
   V2.step = () => null;   // 좌우 스와이프로 v2 세트가 열리지 않게
   { const _sy = SYNC.sync; SYNC.sync = function (r) { return _sy.call(this, r && !P && !(typeof M !== "undefined" && M)); }; }   // 연습·모의테스트 중에는 동기화가 화면을 새로고침하지 않게
@@ -99,26 +99,41 @@
   async function practice(id, from) {
     const it = Q(id); if (!it) return; const ty = D.TYPE[it.type];
     page(from || VIEW, "", it.name); const me = P = { id, it, ty, from: from || "home", urls: [], tries: [], show: false, left: PREP, base: null };
-    try { const s = await DB.get("sess", id + "|" + day()); if (s) me.tries = s.tries; const h = (st().rec[id] || { h: [] }).h.filter(x => x.d < day()).pop(); if (h) { const o = await DB.get("sess", id + "|" + h.d); if (o) me.base = o.tries.filter(t => t.p).pop() || null; } } catch (e) { console.warn(e); }
-    if (P !== me) return;
     const ss = D.STORY.filter(isCore), sc = it.script && CARDS[it.script];
     $q("#main .v3").innerHTML = `<div class="card v3p"><div class="v3top"><button type="button" class="b sm" data-v3="back">← 목록</button><span>${kind(it)} · ${E(it.name)}</span></div>
       <p class="q blur" id="v3q">${E(it.q)}</p>
-      <div class="acts"><button type="button" class="b sm" data-v3="q">🔊 질문 듣기</button><button type="button" class="b sm" data-v3="show">🙈 글자 숨김</button></div>
+      <div class="acts"><button type="button" class="b sm" data-v3="q">🔊 질문 듣기</button><button type="button" class="b sm" data-v3="show">🙈 글자 숨김</button>${qvNo(id) ? `<button type="button" class="b sm" data-v3="qv1">✨ Gemini 음성 만들기</button>` : ""}</div><p class="v3warn" data-qm hidden></p>
       <div class="v3prep"><div class="v3cd" data-cd><b>${PREP}</b><small>초 준비</small></div><div><p class="v3ask">이 질문의 시제는?</p><div class="v3ch">${[["now", "현재"], ["past", "과거"], ["mix", "과거 → 현재"]].map(([k, t]) => `<button type="button" data-v3="tense" data-k="${k}">${t}</button>`).join("")}</div><p class="v3fb" data-tfb hidden></p></div></div>
       ${it.kind === "new" && it.type === "past" ? `<p class="v3ask">어떤 이야기를 쓸까?</p><div class="v3ch wrap">${ss.map(s => `<button type="button" data-v3="pick" data-k="${s.k}">${s.icon} ${E(s.name)}</button>`).join("")}</div><div data-pick></div>` : ""}
       ${it.kind === "story" ? beatsHTML(D.STORY.find(s => s.k === it.story), it) : `<details class="v3fr"${stage() === 1 ? " open" : ""}><summary>말하는 순서</summary><ol>${ty.frame.map(([a, b]) => `<li>${a}${b ? `<small>${E(b)}</small>` : ""}</li>`).join("")}</ol></details>`}</div>
       <div class="card v3p"><div class="v3clk" data-clk><b data-time>0:00</b><span data-tmsg>목표 1:00~1:20</span></div><div class="v3tb"><i data-fill></i><em></em></div>
-        <div class="v2fb-meter" data-meter hidden><i></i></div><p class="v3warn" data-warn hidden></p><div class="acts" data-acts></div><div data-res></div>
-        ${sc && sc.text ? `<details class="v2dr-sc" data-sc id="${E(it.script)}" data-id="${E(it.script)}" hidden><summary>📄 원래 스크립트 보기</summary><button type="button" class="b sm" data-v3="sc">🔊 스크립트 듣기</button><div class="script" data-script>${scriptBody(sc)}</div></details>` : ""}</div>`;
-    paint(); askQ();
+        <div class="v2fb-meter" data-meter hidden><i></i></div><p class="v3warn" data-warn hidden></p><div data-res></div>
+        ${sc && sc.text ? `<details class="v2dr-sc" data-sc id="${E(it.script)}" data-id="${E(it.script)}" hidden><summary>📄 원래 스크립트 보기</summary><button type="button" class="b sm" data-v3="sc">🔊 스크립트 듣기</button><div class="script" data-script>${scriptBody(sc)}</div></details>` : ""}</div><div class="v3rec" data-acts></div>`;
+    paint(); askQ();   // 아이폰은 누른 순간에 바로 재생해야 소리가 나서, 저장 기록 읽기보다 먼저
+    const slow = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("저장소 응답 없음")), 3000))]);
+    try { const s = await slow(DB.get("sess", id + "|" + day())); if (s && !me.tries.length && !me.rec) me.tries = s.tries; const h = (st().rec[id] || { h: [] }).h.filter(x => x.d < day()).pop(); if (h) { const o = await slow(DB.get("sess", id + "|" + h.d)); if (o) me.base = o.tries.filter(t => t.p).pop() || null; } } catch (e) { console.warn(e); }
+    if (P === me && me.tries.length && !me.rec) paint();
   }
+  /* 질문 재생: Gemini 질문 음성 → 없으면 기기 음성. 소리가 막히면 화면에 알려 줌 */
+  const QP = { a: new Audio(), on: 0, tk: 0,
+    stop() { this.tk++; this.on = 0; try { this.a.pause(); } catch (e) {} if (synth) synth.cancel(); qmsg(); },
+    play(id, text) {
+      try { if (TTSX.state !== "idle") TTSX.stopAll(); } catch (e) {} this.stop(); const T = this, k = T.tk, a = T.a; T.on = 1; T.heard = 0; qmsg();
+      const end = () => { if (T.tk === k) { T.on = 0; qmsg(); } }, bad = () => { if (T.tk === k) { T.on = 0; qmsg("소리가 막혔어요. '질문 듣기'를 한 번 더 눌러 주세요."); } };
+      const dev = () => { if (T.tk !== k) return; if (!synth) return bad(); const u = T.u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = TS.rate || 1; if (TS.voice) { u.voice = TS.voice; u.lang = TS.voice.lang; }
+        u.onstart = () => { T.heard = 1; }; u.onend = end; u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") bad(); };
+        setTimeout(() => { if (T.tk === k) { synth.resume(); synth.speak(u); } }, 60); setTimeout(() => { if (T.tk === k && T.on && !T.heard) { synth.cancel(); bad(); } }, 3500); };
+      let src = null; try { src = QV.src(id); } catch (e) {} if (!src) return dev();
+      a.onended = end; a.onerror = () => { a.onerror = null; dev(); }; a.src = src; a.playbackRate = TS.rate || 1;
+      const p = a.play(); if (p && p.catch) p.catch(e => { if (T.tk === k && e.name !== "AbortError" && a.onerror) bad(); });
+    } };
+  function qmsg(t) { const m = $q("[data-qm]"), b = $q('[data-v3="q"]'); if (m) { m.hidden = !t; m.textContent = t || ""; } if (b) b.textContent = QP.on ? "🔊 듣는 중…" : "🔊 질문 듣기"; }
   const beatsHTML = (s, it) => `<details class="v3fr"><summary>${s.icon} 순서가 기억 안 날 때만 보기</summary><p class="v3first">첫 문장 <b>${E((it && it.first) || s.first)}</b></p><ol>${s.beats.map(([a, b]) => `<li>${E(a)}<small>${E(b)}</small></li>`).join("")}</ol><p class="v3first">끝 문장 <b>${E(s.last)}</b></p></details>`;
   function askQ() {   // 질문 → 끝나면 20초
     const me = P; if (!me || me.rec) return; clearInterval(TM); me.left = PREP; cd();
-    try { TTSX.stopAll(); if (CARDS[me.id]) TTSX.start("q", me.id, "once"); else TTSX.start("m", null, "once", me.it.q); } catch (e) {}
+    QP.play(me.id, me.it.q);
     const t0 = Date.now(); let seen = 0, run = 0;
-    TM = setInterval(() => { if (P !== me || me.rec) { clearInterval(TM); return; } const on = TTSX.state === "playing"; if (on) { seen = 1; return; }
+    TM = setInterval(() => { if (P !== me || me.rec) { clearInterval(TM); return; } const on = QP.on; if (on) { seen = 1; return; }
       if (!run) { if (seen || Date.now() - t0 > 2500) run = Date.now(); return; }
       me.left = Math.max(0, PREP - Math.floor((Date.now() - run) / 1000)); cd(); if (!me.left) clearInterval(TM); }, 250);
   }
@@ -127,6 +142,7 @@
   const cur = () => P.tries[P.tries.length - 1];
   const keep = me => DB.put("sess", me.id + "|" + me.d, { tries: me.tries });
 
+  const blobOf = async (me, n) => { if (me.blobs && me.blobs[n]) return me.blobs[n]; const b = await DB.get("aud", `${me.id}|${me.d || day()}|${n}`); return b ? new Blob([b.buf], { type: b.type }) : null; };
   async function paint() {
     const me = P, A = $q("[data-acts]"), R = $q("[data-res]"); if (!me || !A) return; const t = cur(), n = me.tries.length, h = todayRec(me.id);
     A.innerHTML = me.rec ? `<button type="button" class="b test rec" data-v3="stop">■ 다 말했어요</button>` : me.busy ? `<button type="button" class="b" disabled>⏳ 채점하는 중…</button>`
@@ -137,7 +153,7 @@
     R.innerHTML = `<h4>${n}번째 녹음 <small>${mmss(t.sec)}${t.sec < 45 ? " · 짧아요. 자세한 것 하나 더" : t.sec > LIMIT + 5 ? " · 길어요. 80초 안에" : ""}</small></h4><audio controls preload="metadata" data-au></audio>
       ${me.err ? `<p class="v3warn">채점하지 못했어요. ${E(me.err)}</p>` : ""}${t.p ? resHTML(me, t) : `<p class="note">채점하면 틀린 동사와 고칠 문장 3개가 나와요. Gemini 키가 없으면 들어 보고 동사만 직접 확인하세요.</p>`}
       <div class="acts v3end"><button type="button" class="b${h && h.fin ? " done" : ""}" data-v3="fin">${h && h.fin ? "✓ 오늘은 끝" : "오늘은 끝내기"}</button></div>`;
-    const b = await DB.get("aud", `${me.id}|${me.d || day()}|${n}`).catch(() => null), el = $q("[data-au]"); if (P === me && el && b) el.src = url(new Blob([b.buf], { type: b.type }));
+    const b = await blobOf(me, n).catch(() => null), el = $q("[data-au]"); if (P === me && el && b) el.src = url(b);
   }
   function resHTML(me, t) {
     const base = me.tries.slice(0, -1).filter(x => x.p).pop() || me.base, ten = cnt(t.p, "tense"), sv = cnt(t.p, "sv");
@@ -145,7 +161,7 @@
     const sy = (t.say || []).slice(0, 3), re = t.re || [], ok = re.filter(x => x.status === "fixed").length, ag = re.filter(x => x.status === "again");
     return `<div class="v3sum ${ten + sv ? "bad" : "good"}"><b>${ten + sv ? `동사 실수 ${ten + sv}개` : "동사 실수 없음"}</b><span>${ten + sv ? `시제 ${ten} · 수일치 ${sv}` : "이 시제 그대로 가면 돼요"}</span></div>
       ${re.length ? `<p class="v3re">지난번 실수 ${re.length}개 중 <b>${ok}개 고침</b>${ag.length ? ` · 또 나온 것: ${ag.map(x => E(x.said || "")).filter(Boolean).join(", ")}` : ""}</p>` : ""}
-      ${sy.length ? `<h4>이 문장만 5번씩 말하기</h4><ul class="v3say">${sy.map((x, i) => `<li><p>${E(x.en || "")}</p><small>${E(x.ko || "")}${x.why ? " · " + E(x.why) : ""}</small><div><button type="button" class="b sm" data-v3="say" data-i="${i}">🔊</button><button type="button" class="v3five" data-v3="five" data-i="${i}" aria-label="말한 횟수">${[1, 2, 3, 4, 5].map(k => `<i class="${(x.c || 0) >= k ? "on" : ""}"></i>`).join("")}<span>${x.c || 0} / 5</span></button></div></li>`).join("")}</ul><p class="note">다 말했으면 위의 '다시 녹음'으로 한 번 더 답해 보세요.</p>` : ""}
+      ${sy.length ? `<h4>이 문장만 5번씩 말하기</h4><ul class="v3say">${sy.map((x, i) => `<li><p>${E(x.en || "")}</p><small>${E(x.ko || "")}${x.why ? " · " + E(x.why) : ""}</small><div><button type="button" class="b sm" data-v3="say" data-i="${i}">🔊</button><button type="button" class="v3five" data-v3="five" data-i="${i}" aria-label="말한 횟수">${[1, 2, 3, 4, 5].map(k => `<i class="${(x.c || 0) >= k ? "on" : ""}"></i>`).join("")}<span>${x.c || 0} / 5</span></button></div></li>`).join("")}</ul><p class="note">다 말했으면 아래 '다시 녹음'으로 한 번 더 답해 보세요.</p>` : ""}
       <div class="v2sail v3five5"><div class="v2sail-g">${S.ERT.map(([k, nm]) => `<div><b>${cnt(t.p, k)}</b><span>${nm}</span>${cmp(k)}</div>`).join("")}</div></div>
       <details><summary>틀린 곳 모두 보기</summary><p class="note">${E(t.p.note || "")}</p><div class="v2dr-fb">${S.sailQ(t.p).replace(/^<br>/, "")}</div>${t.p.transcript ? `<p class="note mktr">${E(t.p.transcript)}</p>` : ""}</details>`;
   }
@@ -153,7 +169,7 @@
   async function recStart() {
     const me = P; if (!me || me.rec || me.busy) return; clearInterval(TM);
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert("이 브라우저는 녹음을 지원하지 않아요."); return; }
-    try { TTSX.stopAll(); } catch (e) {} document.querySelectorAll(".v3 audio").forEach(a => a.pause());
+    QP.stop(); try { TTSX.stopAll(); } catch (e) {} document.querySelectorAll(".v3 audio").forEach(a => a.pause());
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { alert("마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용한 뒤 다시 눌러 주세요."); return; }
     if (P !== me || me.rec) { stream.getTracks().forEach(t => t.stop()); return; }
     const mime = pickMime(), mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream), R = me.rec = { mr, stream, ch: [], t0: Date.now(), heard: 0 };
@@ -164,7 +180,8 @@
       ["[data-meter]", "[data-warn]"].forEach(x => { const el = $q(x); if (el) el.hidden = true; });
       const blob = new Blob(R.ch, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] }); if (!blob.size) { paint(); return; }
       me.tries.push({ at: Date.now(), sec: R.sec, p: null });
-      try { await DB.put("aud", `${me.id}|${me.d}|${me.tries.length}`, { buf: await blob.arrayBuffer(), type: blob.type }); await keep(me); } catch (e) { alert("녹음을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요."); }
+      const no = me.tries.length; (me.blobs = me.blobs || {})[no] = blob;
+      blob.arrayBuffer().then(buf => DB.put("aud", `${me.id}|${me.d}|${no}`, { buf, type: blob.type })).then(() => keep(me)).catch(e => console.warn("녹음 저장 실패", e));
       mark(me.id, { k: me.tries.length, sec: Math.round(R.sec) }); if (P === me) paint();
     };
     mr.start(1000); document.querySelectorAll(".v3fr").forEach(f => { f.open = false; }); paint(); $q("[data-clk]").scrollIntoView({ block: "center", behavior: "smooth" });
@@ -195,8 +212,8 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     if (!AI.keys().length) { alert("채점은 Gemini API 키가 필요해요. 🔑 버튼에서 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
     me.err = ""; me.busy = 1; me.d = me.d || day(); const n = me.tries.length, prev = me.tries.slice(0, -1).filter(x => x.p).pop() || me.base; paint();
     try {
-      const a = await DB.get("aud", `${me.id}|${me.d}|${n}`); if (!a) throw new Error("저장된 녹음을 찾지 못했어요.");
-      const wav = await toWav16k(new Blob([a.buf], { type: a.type })), mp3 = await mockMp3(new Int16Array(await wav.arrayBuffer(), 44), 32);
+      const a = await blobOf(me, n); if (!a) throw new Error("저장된 녹음을 찾지 못했어요.");
+      const wav = await toWav16k(a), mp3 = await mockMp3(new Int16Array(await wav.arrayBuffer(), 44), 32);
       const txt = await geminiCall([{ text: prompt1(me, prev) }, { text: `Q1 [${me.ty.name}]\nQUESTION: ${me.it.q}\nANSWER (${Math.round(t.sec)} seconds) — audio follows:` }, { inlineData: { mimeType: "audio/mp3", data: await b64(mp3) } }], true);
       const r = JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g, "").trim()), p = (r.per_q || [])[0]; if (!p) throw new Error("채점 결과가 비어 있어요. 다시 눌러 주세요.");
       t.p = p; t.re = prev && Array.isArray(r.recheck) ? r.recheck : []; t.say = Array.isArray(r.say) ? r.say : []; await keep(me).catch(() => {});
@@ -236,6 +253,13 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
       <div class="acts"><button type="button" class="b test" data-v3="rnd">🎲 아무거나 하나</button></div>
       <div class="v3ch wrap">${g.map(([k, t]) => `<button type="button" class="${k === NT ? "on" : ""}" data-v3="nt" data-k="${k}">${t}</button>`).join("")}</div>${ids.map(itemRow).join("")}</div>
       ${miss ? `<div class="card"><p class="note">질문 음성 ${miss}개가 아직 Gemini 음성이 아니라 기기 음성으로 나와요.</p><div class="acts"><button type="button" class="b" data-v3="qv"${QVB ? " disabled" : ""}>${QVB ? "⏳ 만드는 중…" : `🔊 질문 음성 ${miss}개 만들기`}</button></div></div>` : ""}`, "낯선 질문");
+  }
+  const qvNo = id => { try { return !!CARDS[id] && !QV.src(id); } catch (e) { return false; } };
+  async function makeQ1(b) {
+    const me = P; if (!AI.key()) { alert("먼저 위쪽 🔑 API 키에 Gemini 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
+    b.disabled = true; b.textContent = "⏳ 만드는 중…";
+    try { await QV.make1(me.id); b.remove(); if (P === me && !me.rec) qmsg("Gemini 음성을 만들었어요. '질문 듣기'를 눌러 보세요."); try { await QV.upload([me.id]); } catch (e) {} }
+    catch (e) { b.disabled = false; b.textContent = "✨ Gemini 음성 만들기"; alert("질문 음성을 만들지 못했어요.\n" + String((e && e.message) || e).slice(0, 160)); }
   }
   async function makeQV() {
     if (QVB) return; if (!AI.key()) { alert("먼저 위쪽 🔑 API 키에 Gemini 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
@@ -313,7 +337,8 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     else if (a === "rnd") { const l = D.NEWIDS.filter(id => !s.rec[id]), x = l.length ? l : D.NEWIDS; practice(x[Math.floor(Math.random() * x.length)], "new"); }
     else if (a === "nt") { NT = k; news(); }
     else if (a === "qv") makeQV();
-    else if (a === "q") { if (P.rec) return; if (P.left < PREP && !cur() && TTSX.state === "idle") { try { TTSX.start("q", P.id, "once"); } catch (er) {} } else askQ(); }
+    else if (a === "qv1") makeQ1(b);
+    else if (a === "q") { if (P.rec) return; if (P.left < PREP && !cur()) QP.play(P.id, P.it.q); else askQ(); }
     else if (a === "show") { P.show = !P.show; $q("#v3q").classList.toggle("blur", !P.show); b.textContent = P.show ? "👁 글자 보임" : "🙈 글자 숨김"; }
     else if (a === "tense") { const ok = k === P.ty.tense, f = $q("[data-tfb]"); b.parentNode.querySelectorAll("button").forEach(x => { x.className = x === b ? (ok ? "good" : "bad") : x.dataset.k === P.ty.tense ? "good" : ""; }); f.hidden = false; f.textContent = ok ? `맞아요. ${P.ty.tn}로 시작하세요.` : `이 질문은 ${P.ty.tn}예요. ${{ now: "평소 하는 일이나 지금 사실이라서요.", past: "이미 끝난 일이라서요.", mix: "예전은 과거형, 요즘은 현재형으로 나눠요." }[P.ty.tense]}`; }
     else if (a === "pick") { const x = D.STORY.find(y => y.k === k), fit = (P.it.fit || []).includes(k); b.parentNode.querySelectorAll("button").forEach(y => { y.className = y === b ? "on" : ""; }); $q("[data-pick]").innerHTML = `<p class="v3fb">${fit ? "이 질문에 잘 맞아요." : "연결할 수 있으면 좋아요. 첫 문장만 질문에 맞게 바꾸세요."}</p><details class="v3fr" open><summary>순서만 보기</summary><ol>${x.beats.map(([p, q]) => `<li>${E(p)}<small>${E(q)}</small></li>`).join("")}</ol></details>`; }

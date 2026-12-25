@@ -15,7 +15,7 @@
    → 카드·Gemini 음성·API 키·동기화·모의테스트 채점은 v1·v2 것을 그대로 씀 (v1·v2를 고치면 v3에도 자동 반영)
    v3/data.js = 이야기·새 질문·시제 문장 / v3/v3.js = 화면·연습 / v3/v3.css */
 (async function () {
-  const V3 = "3.0.0", T3 = Date.now();
+  const V3 = "3.0.1", T3 = Date.now();
   const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 3</b>불러오기 실패: " + m + "<br><a href=\"../v2/\">v2 미리노트 열기</a>"; };
   try {
     const r = await fetch("../v2/index.html?t=" + T3, { cache: "no-store" });

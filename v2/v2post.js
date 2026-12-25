@@ -379,6 +379,68 @@
     FR = null;
   }
 
+  /* ===== (2.6.22) SAIL 성적표와 같은 5종 실수 (시제·수일치·복수·전치사·관사) + 구성 채점 — v2에서만 v1 채점 문구·결과 화면에 덧붙임 ===== */
+  const ERT = [["tense", "시제"], ["sv", "수일치"], ["plural", "복수"], ["prep", "전치사"], ["article", "관사"]];
+  const ERSUB = { past_to_present: "과거→현재로 샘", present_to_past: "루틴·지금→과거로 샘", perfect: "현재완료 오용", adverb: "시간 부사와 안 맞음", missing: "빠뜨림", extra: "괜히 넣음", wrong: "잘못 고름" };
+  const erType = x => ERT.some(t => t[0] === x.type) ? x.type : "other";
+  const SAILP = `
+
+EXTRA CHECK — THE SAME 5 ERROR TYPES AS THE LEARNER'S SAIL REPORT (very important):
+The learner keeps getting IH, and every report names the same weak points: tense shifts, subject-verb agreement, plurals, prepositions, articles, and paragraph organization. Check every answer word by word for these.
+Before checking an answer, decide its base tense from the question: routine / description / present fact = present; past experience = past; past-vs-present comparison = past for "back then" and present for "now". Then check EVERY verb against it, in BOTH directions.
+Add these to every per_q item:
+  "base_tense": "very short Korean label, e.g. 현재(루틴) / 과거(경험) / 과거→현재(비교)",
+  "errors": every error of the 5 types heard in that answer (max 15; tense errors first, then in spoken order), plus at most 3 important errors of type "other". Each one: {"type": "tense | sv | plural | prep | article | other", "sub": "see below, or empty", "said": "exact words heard (the short phrase only)", "fix": "corrected English", "tip": "very short Korean reason"},
+  "flow": {"mp": "⭕ or △ or ❌", "order": "⭕ or △ or ❌", "end": "⭕ or △ or ❌", "note": "one short Korean sentence: where the connection between ideas broke"}
+"sub" for tense: "past_to_present" (present form inside a past story), "present_to_past" (past form inside a routine or a fact that is true now), "perfect" (present perfect used wrongly, or needed but missing), "adverb" (the verb clashes with a time word in the same sentence, e.g. "these days I went", "a few years ago I go"). Use "adverb" when there is such a time word.
+"sub" for article and prep: "missing", "extra" (not needed), "wrong".
+"flow": mp = the first sentence gives the main point; order = ideas follow a clear order and are linked; end = a clear closing sentence. In role-plays: mp = says who is calling and why, order = questions or explanation and options follow clearly, end = closing request or thanks.
+Counting rules: one mistake = one type only. The same mistake repeated in the answer = list each time. If the learner corrected it right away, do not list it (it is a restart). A correct tense change that the story needs is NOT an error. If you are not sure what you heard, leave it out.
+These lists do not set the level by themselves; the level is still one holistic rating.`;
+  if (typeof mockPrompt === "function") { const _mp = mockPrompt; window.mockPrompt = mockPrompt = rs => _mp(rs) + SAILP; }
+  const sailOK = r => ((r && r.per_q) || []).some(p => p && (p.flow || p.base_tense));   // 예전에 채점한 결과에는 없음
+  const sailErrs = r => ((r && r.per_q) || []).reduce((a, p) => a.concat((p && Array.isArray(p.errors) ? p.errors : []).map(x => Object.assign({ no: +p.no }, x))), []);
+  function sailCount(r) { const t = {}; ERT.forEach(([k]) => t[k] = 0); sailErrs(r).forEach(x => { const k = erType(x); if (k !== "other") t[k]++; }); return t; }
+  const sailHist = () => (typeof store !== "undefined" && Array.isArray(store._v2err) ? store._v2err : []);
+  function sailSave(rid, name, r, n) {   // 채점할 때마다 이 기기에 기록 (같은 녹음을 다시 채점하면 바꿔 씀)
+    if (!sailOK(r) || !n) return;
+    store._v2err = sailHist().filter(h => h.rid !== rid).concat({ rid, name, d: new Date().toLocaleDateString("sv-SE"), lv: r.level || "-", n, t: sailCount(r) }).slice(-30); save();
+  }
+  const sailAvg = (h, k) => (h.t[k] || 0) / (h.n || 1);
+  function sailTop(r, rid, n, qn) {   // 맨 위 5종 합계 + 시제 자세히 + 지난 회차 비교
+    if (!sailOK(r)) return "";
+    const now = { t: sailCount(r), n: n || 1, lv: r.level || "-" }, hs = sailHist(), at = hs.findIndex(h => h.rid === rid), past = (at < 0 ? hs : hs.slice(0, at)).slice(-4), last = past[past.length - 1];
+    const er = sailErrs(r), sub = (ty, ks) => ks.map(k => [ERSUB[k], er.filter(x => erType(x) === ty && x.sub === k)]).filter(x => x[1].length);
+    const line = (ty, ks) => sub(ty, ks).map(([nm, xs]) => `${nm} <b>${xs.length}</b> <small>(${[...new Set(xs.map(x => qn(x.no)))].map(E).join(", ")})</small>`).join(" · ");
+    const te = line("tense", ["past_to_present", "present_to_past", "perfect", "adverb"]), ar = line("article", ["missing", "extra", "wrong"]);
+    const diff = k => { if (!last) return ""; const d = sailAvg(now, k) - sailAvg(last, k); return Math.abs(d) < 0.05 ? `<i class="same">그대로</i>` : d < 0 ? `<i class="down">▼ ${(-d).toFixed(1)}</i>` : `<i class="up">▲ ${d.toFixed(1)}</i>`; };
+    return `<div class="v2sail"><h4>SAIL 5종 실수</h4>
+      <div class="v2sail-g">${ERT.map(([k, nm]) => `<div><b>${now.t[k]}</b><span>${nm}</span><small>문항당 ${sailAvg(now, k).toFixed(1)}</small>${diff(k)}</div>`).join("")}</div>
+      ${te ? `<p>시제: ${te}</p>` : ""}${ar ? `<p>관사: ${ar}</p>` : ""}
+      ${past.length ? `<details><summary>지난 회차와 비교 (문항당 실수)</summary><div class="v2sail-w"><table><tr><th>회차</th><th>등급</th>${ERT.map(x => `<th>${x[1]}</th>`).join("")}</tr>${past.map(h => `<tr><td>${E(h.d.slice(5).replace("-", "/"))} ${E(h.name)}</td><td>${E(h.lv)}</td>${ERT.map(([k]) => `<td>${sailAvg(h, k).toFixed(1)}</td>`).join("")}</tr>`).join("")}<tr class="now"><td>이번</td><td>${E(now.lv)}</td>${ERT.map(([k]) => `<td>${sailAvg(now, k).toFixed(1)}</td>`).join("")}</tr></table></div></details>` : ""}
+      <p class="note">Gemini가 듣고 센 숫자라 몇 개는 틀릴 수 있어요. 회차 기록은 이 기기에만 저장돼요.</p></div>`;
+  }
+  function sailQ(p) {   // 문항별: 기준 시제 · 구성 · 틀린 문장
+    p = p || {}; const er = Array.isArray(p.errors) ? p.errors : [], f = p.flow || {}, ord = ERT.map(t => t[0]).concat("other"), nm = k => (ERT.find(t => t[0] === k) || [0, "기타"])[1];
+    const xs = er.slice().sort((a, b) => ord.indexOf(erType(a)) - ord.indexOf(erType(b)));
+    return `${p.base_tense ? `<br><small>기준 시제: <b>${E(p.base_tense)}</b></small>` : ""}${p.flow ? `<br><small>구성: 핵심 문장 ${E(f.mp || "-")} · 순서 ${E(f.order || "-")} · 마무리 ${E(f.end || "-")}${f.note ? ` — ${E(f.note)}` : ""}</small>` : ""}
+      ${xs.length ? `<ul class="bad v2er">${xs.map(x => `<li>${x.type ? `<span class="v2et ${erType(x)}">${nm(erType(x))}${ERSUB[x.sub] ? " · " + ERSUB[x.sub] : ""}</span><br>` : ""}❌ ${E(x.said || "")}<br>⭕ <b>${E(x.fix || "")}</b>${x.tip ? ` <small>· ${E(x.tip)}</small>` : ""}</li>`).join("")}</ul>` : ""}`;
+  }
+  const mkRid = me => me.v2rid || (me.v2rid = "m" + Date.now()), mkN = me => me.res.filter(x => x.blob).length;
+  if (typeof mockAiHTML === "function") { const _ma = mockAiHTML; window.mockAiHTML = mockAiHTML = me => {
+    const h = _ma(me); try {
+      if (!sailOK(me.ai)) return h;
+      const d = document.createElement("div"); d.innerHTML = h;
+      const top = d.querySelector(".metrics") || d.querySelector(".row"); if (top) top.insertAdjacentHTML("afterend", sailTop(me.ai, mkRid(me), mkN(me), n => n + "번"));
+      const hd = [...d.querySelectorAll("h4")].find(x => x.textContent.trim() === "문항별 메모"), ul = hd && hd.nextElementSibling, pq = {}; (me.ai.per_q || []).forEach(p => { pq[+p.no] = p; });
+      if (ul) [...ul.children].forEach((li, i) => { const t = li.querySelector("details"), q = me.res[i] && me.res[i].blob ? sailQ(pq[i + 1]) : ""; if (t) t.insertAdjacentHTML("beforebegin", q); else li.insertAdjacentHTML("beforeend", q); });
+      return d.innerHTML;
+    } catch (e) { console.warn(e); return h; } }; }
+  if (typeof mockGrade === "function") { const _mg = mockGrade; window.mockGrade = mockGrade = async function (btn) {
+    const me = M, was = me && me.ai; const r = await _mg.apply(this, arguments);
+    try { if (me && me.ai && me.ai !== was) sailSave(mkRid(me), /^r\d+$/.test(me.key) ? "mock" + me.key.slice(1) : String((MOCK_INFO[me.key] || {}).title || me.key), me.ai, mkN(me)); } catch (e) { console.warn(e); }
+    return r; }; }
+
   /* ===== (2.6.5) 🤖 묶음 녹음 Gemini 채점 — v1 모의테스트 채점(ACTFL 등급)과 같은 기준 · 녹음 한 파일을 통째로 보내고 문항별로 나눠 듣게 함 ===== */
   function fbPrompt(R) {
     const rs = R.list.map(c => ({ label: c.v2k || c.tag, card: c, blob: 1, total: 0 }));
@@ -390,8 +452,7 @@ IMPORTANT — THIS SAMPLE IS DIFFERENT FROM THE USUAL FORMAT:
 - The answers are in ONE continuous audio file (it comes after the question list). The learner answered the questions in the listed order, one after another, without saying the question number. The question audio was not recorded. Use the content to find where each answer starts and ends.
 - per_q: number the items 1 to ${rs.length} in the listed order (item 1 = Q${R.a}). Add to each item:
   "start": "m:ss" where that answer starts in the audio,
-  "sec": the answer length in seconds,
-  "errors": up to 8 grammar or word errors heard in that answer, most important first, each {"said": "exact words heard", "fix": "corrected English", "tip": "very short Korean reason"}. Look hard at articles (a/an/the), prepositions, plural -s, he/she -s, past tense in past stories, word order, and wrong word choice. Only errors you actually hear.
+  "sec": the answer length in seconds.
 - If an answer seems to be missing, still give its per_q item with task "❌" and say so in note.`;
   }
   async function fbGrade() {
@@ -408,6 +469,7 @@ IMPORTANT — THIS SAMPLE IS DIFFERENT FROM THE USUAL FORMAT:
       const txt = await geminiCall(parts, true, m => say(`🤖 Gemini가 녹음을 듣고 채점하는 중이에요… (${MODEL_NAME(m)})`));
       const res = JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g, "").trim());
       R.ai = res; R.aiModel = AI_LASTMODEL;
+      try { const o = fbOf(R.key); sailSave(fbRid(R), `${o ? o.f.name : ""} Q${R.a}~${R.b}`, res, R.list.length); } catch (e) { console.warn(e); }
       const k = recKey(R.key, R.a, R.b), old = await IDB.get(k);
       if (old) { old.ai = res; old.aiModel = R.aiModel; old.aiDate = new Date().toISOString().slice(5, 10).replace("-", "/"); await IDB.put(k, old); }
     } catch (e) {
@@ -416,6 +478,7 @@ IMPORTANT — THIS SAMPLE IS DIFFERENT FROM THE USUAL FORMAT:
     }
     R.grading = 0; if (FR === R) fbPaint();
   }
+  const fbRid = R => `fb:${R.key}:${R.a}:${Math.round(R.acc / 1000)}`;
   function fbAiHTML(R) {
     const r = R.ai || {}, crit = r.criteria || {}, pq = {}; (r.per_q || []).forEach(p => { pq[+p.no] = p; });
     const CR = [["task", "과제 수행"], ["text_type", "문장 → 문단"], ["time_frames", "시제"], ["accuracy", "정확도 (문법)"], ["fluency", "유창성"], ["vocabulary", "어휘·표현"], ["comprehensibility", "발음·알아듣기"]];
@@ -423,10 +486,11 @@ IMPORTANT — THIS SAMPLE IS DIFFERENT FROM THE USUAL FORMAT:
     const low = typeof MOCK_LV !== "undefined" && MOCK_LV.indexOf(r.level) < MOCK_LV.indexOf("IH");
     return `<div class="ai"><h4 style="margin-top:0">🤖 Gemini 채점 · Q${R.a}~${R.b} <span class="aimodel">${E(MODEL_NAME(R.aiModel || ""))}</span></h4>
       <div class="row"><div class="grade${low ? " low" : ""}"><b>${E(r.level || "-")}</b><small>이 묶음 등급</small></div><div class="score"><p style="margin:0">${E(r.level_reason || "")}</p><p class="note">녹음 한 파일을 통째로 듣고 매긴 참고 등급이에요 (스크립트 비교 없음 · 문항 구분은 Gemini가 내용으로 나눔).</p></div></div>
+      ${sailTop(r, fbRid(R), R.list.length, n => "Q" + ((R.list[n - 1] || {}).v2fbno || n))}
       <h4>다음 등급까지 막힌 점</h4><p>${E(r.next_gap || "")}</p>
-      <h4>문항별 고칠 곳</h4><ul class="mlist">${R.list.map((c, i) => { const p = pq[i + 1] || {}, er = p.errors || [];
+      <h4>문항별 고칠 곳</h4><ul class="mlist">${R.list.map((c, i) => { const p = pq[i + 1] || {};
         return `<li><b>Q${c.v2fbno}</b> ${E((c.v2k || "").replace(/^Q\d+\s*/, ""))} ${E(p.task || "")}${p.start ? ` <small>(${E(p.start)}부터${p.sec ? " · 약 " + mmss(+p.sec) : ""})</small>` : ""}<br><small>${E(p.note || "")}</small>${p.pauses !== undefined ? `<br><small>⏸ 멈춤 ${+p.pauses || 0}번 (3초+ ${+p.long_pauses || 0}) · 음/어 ${+p.fillers || 0} · 다시 말하기 ${+p.restarts || 0}</small>` : ""}
-          ${er.length ? `<ul class="bad">${er.map(x => `<li>❌ ${E(x.said || "")}<br>⭕ <b>${E(x.fix || "")}</b>${x.tip ? ` <small>· ${E(x.tip)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+          ${sailQ(p)}
           ${p.transcript ? `<details><summary><small>들은 그대로 받아쓰기 ( (...) = 멈춤 )</small></summary><p class="note mktr">${E(p.transcript)}</p></details>` : ""}</li>`; }).join("")}</ul>
       <h4>여러 답변에서 반복된 실수</h4>${L(r.patterns, x => `<li><b>${E(x.issue || "")}</b>${x.where ? ` <small>(${E(x.where)})</small>` : ""}<br>${x.said ? `❌ ${E(x.said)}<br>` : ""}${x.fix ? `⭕ ${E(x.fix)}` : ""}</li>`, "bad")}
       <h4>강점</h4>${L(r.strengths, x => `<li>${E(x)}</li>`, "good")}

@@ -88,6 +88,11 @@
         <h4>새 문제</h4>${p.nw.map(itemRow).join("") || `<p class="note">남은 새 문제가 없어요.</p>`}
         ${sg === 3 ? `<h4>이번 주 모의테스트</h4><button type="button" class="v3i ${wk >= 2 ? "ok" : ""}" data-v3="tab" data-k="mock"><span class="v3dot">${wk >= 2 ? "✓" : wk}</span><span><b>모의테스트 2번</b><small>이번 주 ${wk}번 채점함</small></span></button>` : ""}
         <div class="acts"><button type="button" class="b" data-v3="more">＋ 한 문제 더</button></div></div>
+      <details class="card v3how" data-how${(() => { try { return localStorage.getItem("v3how") === "0" ? "" : " open"; } catch (e) { return " open"; } })()}><summary>하는 순서</summary>
+        <h4>시제 문장 8개 <small>녹음 안 해도 돼요</small></h4><p>먼저 소리 내어 말하고, 그다음 정답을 봐요.</p>
+        <h4>새 문제 하나</h4><ol><li>질문 듣고 시제 고르기</li><li>스크립트 없이 녹음하고 채점</li><li>고친 문장(최대 3개)을 5번씩 소리 내어 말하기</li><li>고친 문장을 <b>보지 않고</b> 처음부터 다시 녹음하고 채점</li><li>실수가 남으면 한 번만 더, 그리고 '오늘은 끝내기'</li></ol>
+        <h4>전에 한 문제 다시</h4><p>새 문제만큼 중요해요. 하루 지나고도 맞아야 진짜 고쳐진 거예요.</p>
+        <h4>시간이 없는 날</h4><p>전에 한 문제 다시 → 새 문제 1개. 시제 문장은 건너뛰어도 돼요.</p></details>
       <details class="card v3set"><summary>계획 바꾸기</summary>
         <label>시작하는 날 <input type="date" data-v3in="start" value="${E(s.start)}"></label>
         <label>하루 새 문제 <select data-v3in="per">${[1, 2, 3].map(k => `<option value="${k}"${k === s.per ? " selected" : ""}>${k}개</option>`).join("")}</select></label>
@@ -361,6 +366,7 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
   document.addEventListener("click", e => { if (e.target.id === "v3q" && P) { const b = $q('[data-v3="show"]'); if (b) b.click(); } });
   document.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.v3in; if (!k) return; const s = st(); if (k === "start") { if (!e.target.value) return; s.start = e.target.value; } else s[k] = +e.target.value; save(); home(); });
 
+  document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("[data-how]")) try { localStorage.setItem("v3how", e.target.open ? "1" : "0"); } catch (er) {} }, true);
   V2.v3 = { plan, orderOf, deck, ITEMS: D.ITEMS, home };
   document.documentElement.classList.remove("v3boot"); home();
 })();

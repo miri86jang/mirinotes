@@ -81,3 +81,4 @@ html.v3boot #main{visibility:hidden}
 .v3rec .b{flex:1;max-width:330px;min-height:52px;font-size:17px;font-weight:700}.v3rec .b.test{background:var(--teal);border-color:var(--teal);color:var(--onteal)}.v3rec .b.rec{background:var(--alert);border-color:var(--alert);color:#fff}
 .v3:has(.v3rec){padding-bottom:96px}
 .v3rec .b{justify-content:center;text-align:center}
+.v3how summary{font-weight:700;font-size:17px;min-height:28px}.v3how p,.v3how li{font-size:15px;line-height:1.5}.v3how p{margin:2px 0}.v3how ol{margin:4px 0;padding-left:22px}.v3how li{margin:0 0 4px}.v3how h4{color:var(--teal)}

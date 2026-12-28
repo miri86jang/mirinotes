@@ -7,7 +7,8 @@
                  작은 글씨는 과거형에서 다른 시제로 바뀌는 곳에만. 원본 카드 문장을 고치면 mk도 같이 확인 (못 찾은 표시는 그냥 안 나옴)
    NEW    = 미리노트에 없는 낯선 질문 (연습용으로 새로 쓴 질문 · 기출 아님). type: now(현재) / past(과거) / cmp(과거→현재) / op(의견)
             cmp의 pair = 이어서 나오는 15번 질문 · fit = 이어 쓰기 좋은 이야기
-   BASE   = 1단계에서 이야기와 번갈아 쓰는 기존 카드 (루틴·비교)
+   BASE   = 1단계에서 이야기와 번갈아 쓰는 기존 카드 (루틴·비교). 이야기 탭 아래쪽에도 나옴 — 첫 문장·끝 문장·순서는 카드에서 자동, al·mk는 STORY와 같은 방식
+            현재가 기본인 답변이라 작은 글씨는 시제가 바뀌는 곳마다 (과거 ↔ 현재)
    TENSE  = 시제 바꿔 말하기 [기준, 한국어, 정답, 이유]
    카드 스크립트는 여기서 고치지 않는다. v1 카드를 고치면 자동 반영 */
 (function () {
@@ -168,7 +169,51 @@
     ["n10", "now", "아이들 주말", "What do families with young children usually do on weekends in your country? Where do they go, and what do they do there?"]
   ];
 
-  const BASE = [["d1-c2", "now"], ["d1-c3", "cmp"], ["d2-mu2", "now"], ["d2-mv14", "cmp"], ["d3-c2", "now"], ["d4-k3", "cmp"], ["d4-k2", "now"], ["d7-se3", "cmp"], ["d12-fv1", "now"], ["d12-f1", "cmp"], ["d11-n2", "now"], ["d8-b3", "cmp"], ["d9-re2", "now"], ["d12-t3", "cmp"]];
+  const BASE = [
+    { k: "d1-c2", type: "now", icon: "🧹", name: "집안일 루틴", use: "집에서 하루 · 청소 · 집안일",
+      al: ["it's all about my son", "that's when I finally do my chores", "take care of the bigger chores", "there's nothing better than"],
+      mk: [["t", "I [[leave]] for work"], ["t", "I just [[let]] my robot"], ["v", "Once my son [[falls]] asleep"], ["t", "I finally [[do]] my chores"], ["v", "my husband [[takes]] out the trash"], ["v", "or [[cleans]] the robot vacuum"], ["v", "while the dryer [[is]] running"], ["t", "I [[take care of]] the bigger"], ["w", "[[On]] weekdays"], ["w", "[[In the]] evening"], ["w", "load [[the]] dishwasher"], ["w", "the bigger chore[[s]]"], ["w", "my son's toy[[s]]"], ["w", "prepping meal[[s]]"], ["w", "for [[the]] week"], ["w", "than [[a]] clean house"]] },
+    { k: "d1-c3", type: "cmp", icon: "🏠", name: "집 변화", use: "어릴 때 집 vs 지금 집 · 주거 변화",
+      al: ["had plenty of space", "make life easy", "much more modern and convenient than before"],
+      mk: [["v", "My home [[has changed]] a lot", "현재완료"], ["t", "When I [[was]] younger", "과거"], ["t", "I [[lived]] in a house"], ["t", "it [[didn't have]] many"], ["t", "I [[live]] in an apartment", "현재"], ["v", "My home [[has]] smart devices"], ["v", "so housework [[is]] much easier"], ["v", "homes in Korea [[are]] much"], ["w", "over [[the]] years"], ["w", "in [[a]] small town"], ["w", "many of [[the]] things"], ["w", "in [[an]] apartment"], ["w", "in [[a]] much busier area"], ["w", "smart device[[s]]"], ["w", "[[with]] my phone"], ["w", "kids' café[[s]]"]] },
+    { k: "d2-mu2", type: "now", icon: "🎧", name: "음악 듣는 습관", use: "언제 · 어디서 음악을 듣는지",
+      al: ["a great way to kill time", "on the move", "in the background", "put me to sleep"],
+      mk: [["t", "I often [[listen]] to music"], ["v", "It [[takes]] me about"], ["t", "so I [[get]] bored"], ["v", "Listening to music [[is]] a great"], ["t", "I just [[put on]] the popular"], ["v", "from the music charts [[are]]"], ["t", "because they [[help]] me"], ["w", "listen [[to]] music on my way"], ["w", "[[in]] my car"], ["w", "35 minute[[s]]"], ["w", "is [[a]] great way"], ["w", "[[on]] the move"], ["w", "using [[a]] music streaming app"], ["w", "put on [[the]] popular"], ["w", "[[at]] home"]] },
+    { k: "d2-mv14", type: "cmp", icon: "🎬", name: "영화 변화", use: "예전 영화 vs 요즘 영화",
+      al: ["pretty poor", "far more impressive", "That being said", "how far Korean movies have come"],
+      mk: [["t", "Korean movies [[have changed]] a lot", "현재완료"], ["v", "the computer graphics [[were]] pretty", "과거"], ["v", "the technology [[was]] limited"], ["t", "movies mostly [[relied on]]"], ["t", "Korean movies [[have]] much better", "현재"], ["t", "movies [[have]] bigger"], ["v", "a strong story [[is]] still"], ["w", "over [[the]] years"], ["w", "computer graphic[[s]]"], ["w", "on [[a]] good story"], ["w", "visual effect[[s]]"], ["w", "thanks [[to]] new"], ["w", "bigger budget[[s]]"], ["w", "[[a]] strong story"], ["w", "[[the]] biggest strength"]] },
+    { k: "d3-c2", type: "now", icon: "🧳", name: "여행 준비", use: "여행 전에 하는 일 · 챙기는 것",
+      al: ["not super particular about", "pick it up on the spot", "half the fun of traveling"],
+      mk: [["t", "Before I [[go]] on"], ["t", "I usually [[get]] a few"], ["t", "I [[book]] my flight"], ["t", "I [[care about]] whether"], ["v", "Then [[comes]] packing"], ["t", "I [[don't pack]] a lot"], ["t", "because hotels [[have]]"], ["v", "packing [[doesn't take]] me"], ["w", "go on [[a]] trip"], ["w", "a few thing[[s]]"], ["w", "based [[on]] my itinerary"], ["w", "particular [[about]] hotels"], ["w", "basic amenit[[ies]]"], ["w", "it up [[on the]] spot"], ["w", "a few outfit[[s]]"], ["w", "half [[the]] fun"]] },
+    { k: "d4-k3", type: "cmp", icon: "🥐", name: "카페 변화", use: "예전 카페 vs 요즘 카페",
+      al: ["health-conscious", "tons of bakery cafés", "way more choices"],
+      mk: [["t", "cafés [[have changed]] a lot", "현재완료"], ["v", "most cafés [[were]] small", "과거"], ["t", "People just [[went]] there"], ["v", "there [[are]] a lot of big", "현재"], ["t", "they [[serve]] lots"], ["v", "People [[are]] more health"], ["t", "many cafés [[offer]]"], ["t", "They [[sell]] lots"], ["w", "over [[the]] years"], ["w", "local shop[[s]]"], ["w", "for [[a]] quick coffee"], ["w", "catch up [[with]] friends"], ["w", "lots [[of]] different"], ["w", "food and drink[[s]]"], ["w", "outside [[the]] city"], ["w", "way more choice[[s]]"]] },
+    { k: "d4-k2", type: "now", icon: "☕", name: "카페 가는 이유", use: "카페에 가는 이유 · 카페에서 하는 일",
+      al: ["Come to think of it", "stay focused", "my go-to spot", "long story short"],
+      mk: [["t", "I always [[stop by]]"], ["v", "it [[opens]] super early"], ["t", "I [[start]] my day"], ["t", "I first [[started]] going", "과거"], ["t", "somewhere quiet [[made]] me"], ["t", "so I [[needed]] a little"], ["t", "most people [[use]] cafés", "현재"], ["t", "cafés [[have become]]", "현재완료"], ["w", "[[On]] my way"], ["w", "by [[the]] coffee shop"], ["w", "closest [[to]] my office"], ["w", "with [[a]] cup of coffee"], ["w", "inside [[the]] library"], ["w", "needed [[a]] little"], ["w", "in [[a]] similar way"], ["w", "[[on]] their laptops"], ["w", "become [[an]] everyday part"]] },
+    { k: "d7-se3", type: "cmp", icon: "🌦️", name: "날씨 변화", use: "예전 날씨 vs 요즘 날씨 · 지구 온난화",
+      al: ["completely unpredictable", "in the blink of an eye", "record-breaking heat waves"],
+      mk: [["v", "weather in Korea [[has changed]] a lot", "현재완료"], ["v", "the four seasons [[were]] very", "과거"], ["v", "Spring and fall [[were]] long"], ["v", "the weather [[has become]]", "현재완료"], ["v", "It [[feels]] like", "현재"], ["v", "summers [[are]] getting"], ["t", "I [[used to]] turn on", "과거"], ["t", "now I [[turn]] it on", "현재"], ["v", "the weather [[is]] changing"], ["w", "over [[the]] years"], ["w", "[[the]] four seasons"], ["w", "in [[the]] blink"], ["w", "[[On]] top of that"], ["w", "heat wave[[s]]"], ["w", "turn on [[the]] air conditioner"], ["w", "[[in]] mid-July"], ["w", "Many expert[[s]]"], ["w", "because [[of]] global"]] },
+    { k: "d12-fv1", type: "now", icon: "👭", name: "친구 만나면 하는 일", use: "친구 · 가족 집에 가면 하는 일",
+      al: ["grab a bite to eat", "laughing our heads off", "pick up right where we left off"],
+      mk: [["t", "When I [[visit]] my"], ["t", "we usually [[don't stay]]"], ["v", "[[We're]] all tied up"], ["t", "so we [[don't get]] to see"], ["t", "We [[share]] each other's"], ["t", "things we [[did]] back then", "과거"], ["t", "where we [[left off]]", "과거"], ["v", "it [[doesn't]] really matter"], ["v", "What [[matters]] is"], ["w", "[[at]] their place"], ["w", "grab [[a]] bite"], ["w", "at [[a]] nice restaurant"], ["w", "at [[a]] cozy café"], ["w", "tied up [[with]] hectic"], ["w", "look forward [[to]] our"], ["w", "reminisce [[about]] our"], ["w", "At [[the]] end of"]] },
+    { k: "d12-f1", type: "cmp", icon: "🏖️", name: "여가시간 변화", use: "예전 여가 vs 요즘 여가",
+      al: ["work-life balance", "pretty much in the same boat", "experiencing new cultures"],
+      mk: [["v", "their free time [[has changed]]", "현재완료"], ["t", "people [[have]] more free time", "현재"], ["t", "many people [[worked]]", "과거"], ["t", "they [[didn't have]] much"], ["t", "Most families [[took]]"], ["v", "work-life balance [[is]] more", "현재"], ["t", "many [[choose]] to go"], ["t", "I [[used to]] travel", "과거"], ["t", "I [[prefer]] overseas", "현재"], ["w", "over [[the]] years"], ["w", "[[on]] Saturdays"], ["w", "took short trip[[s]]"], ["w", "visiting mountain[[s]]"], ["w", "have weekend[[s]] off"], ["w", "[[As a]] result"], ["w", "in [[the]] same boat"], ["w", "prefer overseas trip[[s]]"], ["w", "new culture[[s]]"]] },
+    { k: "d11-n2", type: "now", icon: "🌐", name: "인터넷 습관", use: "인터넷 · 스마트폰 · 앱",
+      al: ["rely heavily on", "on the go", "my go-to platform", "with just a few taps"],
+      mk: [["v", "my smartphone [[is]] my main"], ["t", "I [[rely]] heavily"], ["t", "I [[use]] a wide"], ["t", "I [[use]] KakaoTalk"], ["v", "YouTube [[is]] my"], ["t", "I [[spend]] a lot"], ["v", "[[They're]] great"], ["v", "the most [[is]] that"], ["t", "I [[can't live]]"], ["w", "heavily [[on]] it"], ["w", "use [[a]] wide variety"], ["w", "in touch [[with]] family"], ["w", "mobile banking app[[s]]"], ["w", "[[on]] the go"], ["w", "spend [[a]] lot"], ["w", "great [[for]] unwinding"], ["w", "after [[a]] long day"], ["w", "appreciate [[the]] most"]] },
+    { k: "d8-b3", type: "cmp", icon: "🏦", name: "은행 변화", use: "어릴 때 은행 vs 요즘 은행",
+      al: ["in ages", "in person", "with just a few taps"],
+      mk: [["t", "I [[haven't been]] to a", "현재완료"], ["t", "last time I [[visited]] one", "과거"], ["t", "I [[rely]] heavily", "현재"], ["t", "I almost never [[go]]"], ["t", "people [[had to]] go", "과거"], ["t", "most people [[use]] mobile", "현재"], ["v", "change in banking [[is]]"], ["t", "services [[have become]]", "현재완료"], ["t", "they [[used to]] be", "과거"], ["w", "been to [[a]] bank"], ["w", "remember [[the]] last time"], ["w", "heavily [[on]] mobile"], ["w", "go to [[a]] branch"], ["w", "go to [[the]] bank"], ["w", "[[in]] person"], ["w", "open [[an]] account"], ["w", "for [[a]] credit card"], ["w", "a few tap[[s]]"]] },
+    { k: "d9-re2", type: "now", icon: "♻️", name: "재활용 방법", use: "내가 재활용하는 방법",
+      al: ["make it a point to", "doing my part", "pile up quickly", "takes some effort"],
+      mk: [["t", "I [[make]] it a point"], ["t", "I [[take care of]] all"], ["t", "I [[order]] a lot"], ["t", "so boxes [[pile up]]"], ["t", "I [[flatten]] them"], ["v", "Next [[come]] the cans"], ["v", "so that [[takes]] care of"], ["v", "it [[takes]] some effort"], ["v", "it [[feels]] great"], ["w", "make it [[a]] point"], ["w", "for [[the]] environment"], ["w", "all [[the]] cardboard"], ["w", "cardboard box[[es]]"], ["w", "a lot of thing[[s]]"], ["w", "quickly [[at]] my place"], ["w", "I'm [[a]] big fan"], ["w", "empty can[[s]]"], ["w", "have [[a]] food decomposer"]] },
+    { k: "d12-t3", type: "cmp", icon: "🚄", name: "교통 변화", use: "어릴 때 교통 vs 요즘 교통",
+      al: ["used to take the train", "The downside is that", "spend hours on the road"],
+      mk: [["v", "transportation in Korea [[has changed]] a lot", "현재완료"], ["t", "When I [[was]] young", "과거"], ["t", "I [[used to]] take"], ["t", "We [[took]] a regular"], ["t", "the trip [[took]] about"], ["t", "people [[can take]]", "현재"], ["v", "trip only [[takes]] about"], ["v", "It [[saves]] a lot"], ["t", "fares [[have increased]]", "현재완료"], ["w", "over [[the]] years"], ["w", "take [[the]] train"], ["w", "took [[a]] regular"], ["w", "six hour[[s]]"], ["w", "like [[the]] KTX"], ["w", "three hour[[s]]"], ["w", "[[The]] downside"], ["w", "because [[of]] inflation"], ["w", "hours [[on the]] road"]] }
+  ];
+  BASE.forEach(b => { b.card = b.k; });
 
   const TENSE = [
     ["now", "아들이 잠들면 저는 빨래를 시작해요. (매일)", "When my son **falls** asleep, I **start** the laundry.", "매일 하는 일 = 현재형. 과거 fell로 새기 쉬운 자리"],
@@ -217,7 +262,7 @@
   const add = (id, q, tag, x) => { cards.push({ id, tag, src: ["miri"], q, text: "", ko: "", up: [], ul: [], v2origQ: 1 }); ITEMS[id] = Object.assign({ id, q }, x); };
   STORY.forEach(s => s.qs.forEach((x, i) => add(`v3-s-${s.k}-${i + 1}`, x[0], `이야기 · ${s.name}`, { kind: "story", type: "past", name: s.name, story: s.k, first: x[1] || s.first, script: s.card })));
   NEW.forEach(([k, type, name, q, pair, fit]) => add("v3-" + k, q, `낯선 질문 · ${name}`, { kind: "new", type, name, pair: pair ? "v3-" + pair : "", fit: fit || [] }));
-  BASE.forEach(([id, type]) => { ITEMS[id] = { id, kind: "base", type, script: id }; });
+  BASE.forEach(b => { ITEMS[b.k] = { id: b.k, kind: "base", type: b.type, name: b.name, script: b.k }; });
   window.V3D = { STORY, NEW, BASE, TENSE, TYPE, ITEMS, NEWIDS: NEW.map(x => "v3-" + x[0]) };
 
   const _b = V2.build;

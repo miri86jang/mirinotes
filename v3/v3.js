@@ -23,7 +23,7 @@
   function orderOf(sg) {   // 단계별 새 문제 순서
     if (sg === 1) {
       const ss = D.STORY.filter(isCore), a = []; for (let i = 0; i < 4; i++) ss.forEach(s => { if (s.qs[i]) a.push(`v3-s-${s.k}-${i + 1}`); });
-      const b = D.BASE.map(x => x[0]), out = []; for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); } return out;
+      const b = D.BASE.map(x => x.k), out = []; for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); } return out;
     }
     const g = { c: [], p: [], n: [] }; D.NEW.forEach(x => { if (x[1] === "cmp") g.c.push(["v3-" + x[0], "v3-" + x[4]]); else if (x[1] === "past") g.p.push("v3-" + x[0]); else if (x[1] === "now") g.n.push("v3-" + x[0]); });
     const out = []; for (let i = 0; i < 14; i++) { if (g.p[i]) out.push(g.p[i]); if (g.n[i]) out.push(g.n[i]); if (g.c[i]) out.push(...g.c[i]); } return out;
@@ -233,10 +233,13 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
   function stories() {
     const row = s => { const n = s.qs.filter((_, i) => (st().rec[`v3-s-${s.k}-${i + 1}`] || {}).ok).length;
       return `<button type="button" class="v3i" data-v3="st" data-k="${s.k}"><span class="v3dot ic">${s.icon}</span><span><b>${E(s.name)}</b><small>${E(s.use)}</small></span><em>${n} / ${s.qs.length}</em></button>`; };
+    const brow = x => { const r = st().rec[x.k]; return `<button type="button" class="v3i" data-v3="bst" data-k="${x.k}"><span class="v3dot ic">${x.icon}</span><span><b>${E(x.name)}</b><small>${E(x.use)}</small></span><em>${r ? (r.ok ? "✓" : md(r.last)) : ""}</em></button>`; };
     const a = D.STORY.filter(isCore), b = D.STORY.filter(s => !isCore(s));
-    page("story", `<div class="card"><h3>핵심 이야기 <small>${a.length}개</small></h3><p class="note">첫 문장과 끝 문장만 외우고, 가운데는 순서만 기억해요. 문장은 매번 달라도 돼요.</p>${a.map(row).join("")}</div>${b.length ? `<div class="card"><h3>예비 이야기 <small>${b.length}개</small></h3>${b.map(row).join("")}</div>` : ""}`, "이야기");
+    page("story", `<div class="card"><h3>핵심 이야기 <small>${a.length}개</small></h3><p class="note">첫 문장과 끝 문장만 외우고, 가운데는 순서만 기억해요. 문장은 매번 달라도 돼요.</p>${a.map(row).join("")}</div>${b.length ? `<div class="card"><h3>예비 이야기 <small>${b.length}개</small></h3>${b.map(row).join("")}</div>` : ""}
+      <div class="card"><h3>루틴 · 비교 <small>${D.BASE.length}개</small></h3><p class="note">'오늘'에 '기존 주제'로 나오는 질문이에요.</p>${[["cmp", "비교 (예전 → 요즘)"], ["now", "루틴 (현재)"]].map(([ty, h]) => `<h4>${h}</h4>${D.BASE.filter(x => x.type === ty).map(brow).join("")}`).join("")}</div>`, "이야기");
   }
   let KO = false;
+  const scBox = (s, c) => c && c.text ? `<div class="card" ><details class="v2dr-sc v3nb" id="${E(s.card)}" data-id="${E(s.card)}"><summary>📄 원래 스크립트 보기</summary><button type="button" class="b sm" data-v3="sc2" data-id="${E(s.card)}">🔊 스크립트 듣기</button>${s.mk ? `<p class="v3mkl"><span>전체 화면 표시</span><button type="button" data-v3="fk" data-k="u" aria-pressed="${!FSO.u}"><u>동사</u></button><button type="button" data-v3="fk" data-k="w" aria-pressed="${!FSO.w}"><em>관사·전치사·복수</em></button></p>` : ""}<div class="script" data-script>${scriptBody(c)}</div></details></div>` : "";
   function story(k) {
     const s = D.STORY.find(x => x.k === k), c = CARDS[s.card]; if (!s) return; const mine = c && (c.src || []).includes("miri");
     page("story", `<div class="card v3s${KO ? " ko" : ""}"><div class="v3top"><button type="button" class="b sm" data-v3="tab" data-k="story">← 이야기</button><span>${mine ? "Miri Note" : "Script"}</span></div>
@@ -247,16 +250,29 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
       <p class="v3first">끝 문장 <button type="button" class="v3sp" data-v3="sp">${E(s.last)}</button></p>
       <p class="v3first">꼭 넣을 표현</p><p class="v3al">${s.al.map(x => `<button type="button" data-v3="sp">${E(x)}</button>`).join("")}</p></div>
       <div class="card"><h3>이 질문들을 막아요</h3>${s.qs.map((x, i) => { const id = `v3-s-${k}-${i + 1}`, r = st().rec[id]; return `<div class="v3qq"><p>${E(x[0])}</p>${x[1] ? `<p class="v3first">바꿔 말할 첫 문장 <button type="button" class="v3sp" data-v3="sp">${E(x[1])}</button></p>` : ""}<button type="button" class="b sm test" data-v3="go" data-id="${id}">🎤 이 질문으로 말하기${r ? (r.ok ? " ✓" : ` · ${md(r.last)}`) : ""}</button></div>`; }).join("")}</div>
-      ${c && c.text ? `<div class="card" ><details class="v2dr-sc v3nb" id="${E(s.card)}" data-id="${E(s.card)}"><summary>📄 원래 스크립트 보기</summary><button type="button" class="b sm" data-v3="sc2" data-id="${E(s.card)}">🔊 스크립트 듣기</button>${s.mk ? `<p class="v3mkl"><span>전체 화면 표시</span><button type="button" data-v3="fk" data-k="u" aria-pressed="${!FSO.u}"><u>동사</u></button><button type="button" data-v3="fk" data-k="w" aria-pressed="${!FSO.w}"><em>관사·전치사·복수</em></button></p>` : ""}<div class="script" data-script>${scriptBody(c)}</div></details></div>` : ""}`, s.name);
+      ${scBox(s, c)}`, s.name);
+  }
+  function base(k) {   // 루틴·비교: 첫 문장·끝 문장·순서는 카드에서 그대로 가져옴 (문단 = pb)
+    const s = D.BASE.find(x => x.k === k), c = s && CARDS[k]; if (!c) return; const ss = sentences(c.text), r = st().rec[k], sp = x => `<button type="button" class="v3sp" data-v3="sp">${E(x)}</button>`;
+    const pb = c.pb || [0], kr = c.kr || [], flow = pb.map((a, i) => kr.slice(a, pb[i + 1] === undefined ? kr.length : pb[i + 1]).join(" ")).filter(Boolean);
+    page("story", `<div class="card v3s${KO ? " ko" : ""}"><div class="v3top"><button type="button" class="b sm" data-v3="tab" data-k="story">← 이야기</button><span>${(c.src || []).includes("miri") ? "Miri Note" : "Script"}</span></div>
+      <h2>${s.icon} ${E(s.name)}</h2><p class="note">${D.TYPE[s.type].name} · 시제는 ${D.TYPE[s.type].tn}</p>
+      <div class="acts"><button type="button" class="b sm" data-v3="ko" data-k="${k}">${KO ? "영어 가림" : "영어 보임"}</button></div>
+      <p class="v3first">첫 문장 ${sp(ss[0])}</p>
+      <ol class="v3beats">${flow.map(x => `<li>${E(x)}</li>`).join("")}</ol>
+      <p class="v3first">끝 문장 ${sp(ss[ss.length - 1])}</p>
+      <p class="v3first">꼭 넣을 표현</p><p class="v3al">${s.al.map(x => `<button type="button" data-v3="sp">${E(x)}</button>`).join("")}</p></div>
+      <div class="card"><h3>질문</h3><div class="v3qq"><p>${E(c.q)}</p><button type="button" class="b sm test" data-v3="go" data-id="${k}">🎤 이 질문으로 말하기${r ? (r.ok ? " ✓" : ` · ${md(r.last)}`) : ""}</button></div></div>
+      ${scBox(s, c)}`, s.name);
   }
 
   /* ===== 이야기 스크립트 듣기: 전체 화면 (v3.1.0) =====
      글씨 크기는 스크립트가 한 화면에 다 들어가는 가장 큰 크기로 자동. 화면을 누르면 일시정지 / 이어 듣기 / 끝났으면 다시 듣기.
-     빨간 밑줄·빨간 글씨 = STORY의 mk, 노란 칠 = STORY의 al */
+     빨간 밑줄·빨간 글씨 = STORY·BASE의 mk, 노란 칠 = al */
   let FS = null, FSO = {};   // FSO = 꺼 둔 표시 (u 동사 밑줄 / w 관사·전치사·복수) — 이야기 화면의 듣기 버튼 아래 이름을 누르면 껐다 켰다 (전체 화면에는 안 보임)
   try { FSO = JSON.parse(localStorage.getItem("v3fso")) || {}; } catch (e) {}
   const fsKinds = el => { el.classList.toggle("no-u", !!FSO.u); el.classList.toggle("no-w", !!FSO.w); };
-  const fsOf = card => D.STORY.find(s => s.card === card && s.mk);
+  const fsOf = card => D.STORY.concat(D.BASE).find(s => s.card === card && s.mk);
   function fsSent(s, x) {   // 문장 하나 → 노란 칠 + 빨간 밑줄 (작은 글씨는 CSS로 그려서 단어 하이라이트 계산에 안 섞임)
     const cut = new Set([0, x.length]), hl = [], mk = [];
     s.al.forEach(a => { const k = x.toLowerCase().indexOf(a.toLowerCase()); if (k >= 0) hl.push([k, k + a.length]); });
@@ -397,11 +413,12 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     else if (a === "five") { const x = cur().say[+b.dataset.i]; x.c = ((x.c || 0) + 1) % 6; b.querySelectorAll("i").forEach((i, j) => i.classList.toggle("on", j < x.c)); b.querySelector("span").textContent = `${x.c} / 5`; P.d = P.d || day(); keep(P).catch(() => {}); }
     else if (a === "fin") { const h = todayRec(P.id); mark(P.id, { fin: h && h.fin ? 0 : 1 }); if ((todayRec(P.id) || {}).fin) { (TAB[P.from] || home)(); } else paint(); }
     else if (a === "sc") { if (TTSX.state !== "idle") TTSX.stopAll(); else TTSX.start("a", P.it.script, "once"); }
+    else if (a === "bst") base(k);
     else if (a === "fk") { FSO[k] = FSO[k] ? 0 : 1; b.setAttribute("aria-pressed", String(!FSO[k])); try { localStorage.setItem("v3fso", JSON.stringify(FSO)); } catch (er) {} }
     else if (a === "sc2" && fsOf(b.dataset.id)) fsOpen(fsOf(b.dataset.id), b);
     else if (a === "sc2") { if (TTSX.state !== "idle") TTSX.stopAll(); else TTSX.start("a", b.dataset.id, "once"); }
     else if (a === "sp") say(b.textContent, b);
-    else if (a === "ko") { KO = !KO; story(k); }
+    else if (a === "ko") { KO = !KO; D.STORY.some(x => x.k === k) ? story(k) : base(k); }
     else if (a === "core") { const x = D.STORY.find(y => y.k === k); s.core[k] = isCore(x) ? 0 : 1; save(); story(k); }
     else if (a === "ans") { $q("[data-ans]").hidden = false; $q("[data-ta]").innerHTML = `<button type="button" class="b sm" data-v3="ten">🔊</button><button type="button" class="b" data-v3="tno">틀렸어요</button><button type="button" class="b test" data-v3="tok">맞았어요</button>`; }
     else if (a === "ten") say(plain(TC.en));

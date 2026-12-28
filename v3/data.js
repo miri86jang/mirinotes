@@ -1,6 +1,8 @@
 /* 미리노트 v3 — 내용 데이터 (2026-12-25)
    STORY  = 순서만 외우는 내 경험. first·last·al은 원본 카드(v1) 문장 그대로. beats = [한글 순서, 영어 동사 흐름]
             qs = 이 이야기로 막을 수 있는 질문 [질문, 바꿔 말할 첫 문장(없으면 원래 첫 문장)]
+            mk = 전체 화면 듣기의 빨간 밑줄 [종류, "앞뒤 말 [[밑줄 칠 말]]", 작은 글씨]. 종류: t(시제) / v(수일치) / p(복수). mk가 있는 이야기만 전체 화면으로 열림.
+                 작은 글씨는 과거형에서 다른 시제로 바뀌는 곳에만. 원본 카드 문장을 고치면 mk도 같이 확인 (못 찾은 밑줄은 그냥 안 나옴)
    NEW    = 미리노트에 없는 낯선 질문 (연습용으로 새로 쓴 질문 · 기출 아님). type: now(현재) / past(과거) / cmp(과거→현재) / op(의견)
             cmp의 pair = 이어서 나오는 15번 질문 · fit = 이어 쓰기 좋은 이야기
    BASE   = 1단계에서 이야기와 번갈아 쓰는 기존 카드 (루틴·비교)
@@ -14,6 +16,7 @@
       first: "Last month, I had a problem with my washing machine.", last: "It works well and makes doing laundry much more convenient.",
       beats: [["빨래하려는데 안 켜짐", "tried to do the laundry → wouldn't start"], ["에러 메시지 → 고객센터", "appeared → called"], ["다음 날 기사님이 옴", "came → looked at → told me"], ["고치느니 새로 사는 게 나음", "would be better → would cost too much"], ["주말에 매장에서 비교하고 삼", "went → compared → decided to buy"], ["지금은 만족 (현재형으로 바꾸기)", "I'm very satisfied → works well"]],
       al: ["the machine wouldn't start", "the repair would cost too much", "After comparing a few models"],
+      mk: [["t", "I [[had]] a problem"], ["t", "the machine [[wouldn't start]]"], ["t", "message [[appeared]]"], ["t", "a technician [[needed]]"], ["t", "a repairman [[came]]"], ["t", "he [[told]] me"], ["t", "it [[would be]] better"], ["t", "the repair [[would cost]]"], ["t", "I [[went]] to a nearby mall"], ["p", "several washing [[machines]]"], ["p", "a few [[models]]"], ["t", "that [[was]] on sale"], ["t", "[[I've been using]] it", "현재완료"], ["t", "and [[I'm]] very satisfied", "현재"], ["v", "It [[works]] well"], ["v", "and [[makes]] doing laundry"]],
       qs: [["Pick one of the problems you had at home and explain everything that happened. When did it happen, and what caused the problem? Explain in detail everything you did to resolve the situation."],
         ["Sometimes we want to change something in our home. Tell me about one change that you made in your home. Tell me why you decided to make that change and everything you had to do to make that change happen.", "One change I made at home recently was buying a new washing machine."],
         ["Tell me about a time when a piece of equipment broke. What exactly happened, and how did you fix the problem? Tell me everything about that experience.", "Last month, my washing machine suddenly broke down."]] },
@@ -21,6 +24,7 @@
       first: "I remember a time when my payment didn't work at a café.", last: "Ever since then, I've made it a habit to carry some cash or a backup credit card, just in case.",
       beats: [["오랜 친구와 브런치", "decided to meet up → spent hours catching up"], ["계산하려는데 앱이 멈춤", "went up to the counter → tried to pay → stopped working"], ["여러 번 해도 안 됨", "tried several times → wouldn't go through"], ["카드도 현금도 없음", "didn't have any cards or cash"], ["친구가 대신 계산", "stepped in → covered the bill"], ["나중에 네트워크 문제였다는 걸 앎", "found out"]],
       al: ["catching up", "out of nowhere", "wouldn't go through", "To make matters worse"],
+      mk: [["t", "I [[remember]] a time", "현재"], ["t", "my payment [[didn't work]]"], ["t", "I [[had]] some free time"], ["t", "we [[hadn't seen]] each other", "과거완료"], ["t", "we [[spent]] hours"], ["t", "things [[took]]"], ["t", "it [[was]] time to pay"], ["t", "I [[went up]] to the counter"], ["t", "the app suddenly [[stopped]]"], ["p", "several [[times]]"], ["t", "[[wouldn't go]] through"], ["t", "I [[didn't have]] any"], ["p", "credit [[cards]] or cash"], ["t", "my friend [[stepped in]]"], ["t", "I [[found out]]"], ["t", "there [[had been]]", "과거완료"], ["t", "[[I've made]] it a habit", "현재완료"]],
       qs: [["Tell me about a memorable incident that happened at a coffee shop. What happened? Who was involved? Tell me everything about what happened from beginning to end."],
         ["Tell me about a time when you had trouble while using your phone. What was the problem, and how did you deal with it?", "One day, the payment app on my phone suddenly stopped working."],
         ["Talk about what you did with your family members or friends recently. Tell me about the activities you did with them.", "A while ago, I had brunch with an old friend at a café."],
@@ -29,6 +33,7 @@
       first: "The most memorable gathering for me was last year's Christmas party, because I couldn't even make it there.", last: "Since then, I always check the weather before I head out.",
       beats: [["매년 친구들과 크리스마스 (여기만 현재형)", "we get together"], ["식당에서 만나기로 함", "planned to meet"], ["폭설, 교통 최악", "hit the area → was terrible"], ["일찍 나왔는데 길에 갇힘", "left early → was stuck"], ["못 가겠다 싶어 미안함", "realized → felt really bad"], ["전화하고 집으로 돌아감", "called → explained → turned around"], ["다른 날 다시 만남", "understood → met another time"]],
       al: ["A heavy snowstorm hit the area", "I was stuck on the road", "I wouldn't make it to the restaurant"],
+      mk: [["t", "for me [[was]] last year's"], ["t", "I [[couldn't]] even make it"], ["p", "my [[friends]] and I get together"], ["t", "and I [[get together]]", "현재"], ["t", "we [[planned]]"], ["t", "something unexpected [[happened]]"], ["t", "snowstorm [[hit]] the area"], ["v", "the traffic [[was]] terrible"], ["t", "I [[left]] home early"], ["t", "I [[was stuck]]"], ["t", "I [[wouldn't make it]]"], ["t", "I [[felt]] really bad"], ["v", "my friends [[were waiting]]"], ["t", "I [[turned around]] and"], ["t", "and [[went]] back home"], ["t", "totally [[understood]]"], ["t", "We [[met]] another time"], ["t", "I always [[check]]", "현재"], ["t", "before I [[head]] out", "현재"]],
       qs: [["Talk about a memorable incident that happened at a gathering or a celebration. Why was it memorable? What made it unforgettable?"],
         ["Problems related to transportation often arise. Cars break down, trains run late, or traffic could get bad. Tell me about a transportation problem that you once had. What did you do to deal with the situation?", "The worst transportation problem I had was last Christmas."],
         ["Was there a time when you had to cancel your plans with someone? Maybe the weather was bad. Maybe you had work that took up your free time. What did you do to deal with the situation?", "Last Christmas, I had to cancel my plans at the last minute."],

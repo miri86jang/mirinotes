@@ -63,8 +63,9 @@
   function leave() { QP.stop(); clearInterval(TM); TM = 0; const R = P && P.rec; if (R) { R.off = 1; clearInterval(R.tick); try { R.mr.state !== "inactive" && R.mr.stop(); } catch (e) {} R.stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); } if (P) P.urls.forEach(u => URL.revokeObjectURL(u)); P = null; }
   const _mc = mockCleanup; window.mockCleanup = mockCleanup = function () { leave(); return _mc.apply(this, arguments); };
   V2.step = () => null;   // 좌우 스와이프로 v2 세트가 열리지 않게
-  { const _sy = SYNC.sync; SYNC.sync = function (r) { return _sy.call(this, r && !P && !(typeof M !== "undefined" && M)); }; }   // 연습·모의테스트 중에는 동기화가 화면을 새로고침하지 않게
+  { const _sy = SYNC.sync; SYNC.sync = function (r) { return _sy.call(this, r && !P && !FS && !(typeof M !== "undefined" && M)); }; }   // 연습·모의테스트 중에는 동기화가 화면을 새로고침하지 않게
   function page(view, html, title) {
+    if (FS) fsClose();
     try { hideReader(); TTSX.stopAll(); stopTest(true); } catch (e) {} mockCleanup(); VIEW = view; document.documentElement.classList.add("v2fbday"); renderRail("v3");
     $m().innerHTML = `<section class="v3 mock">${html}</section>`; document.title = `${title || "오늘"} · Miri Notes 3`; window.scrollTo(0, 0);
   }
@@ -249,6 +250,45 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
       ${c && c.text ? `<div class="card" ><details class="v2dr-sc v3nb" id="${E(s.card)}" data-id="${E(s.card)}"><summary>📄 원래 스크립트 보기</summary><button type="button" class="b sm" data-v3="sc2" data-id="${E(s.card)}">🔊 스크립트 듣기</button><div class="script" data-script>${scriptBody(c)}</div></details></div>` : ""}`, s.name);
   }
 
+  /* ===== 이야기 스크립트 듣기: 전체 화면 (v3.1.0) =====
+     글씨 크기는 스크립트가 한 화면에 다 들어가는 가장 큰 크기로 자동. 화면을 누르면 일시정지 / 이어 듣기 / 끝났으면 다시 듣기.
+     빨간 밑줄 = STORY의 mk, 노란 칠 = STORY의 al */
+  let FS = null;
+  const fsOf = card => D.STORY.find(s => s.card === card && s.mk);
+  function fsSent(s, x) {   // 문장 하나 → 노란 칠 + 빨간 밑줄 (작은 글씨는 CSS로 그려서 단어 하이라이트 계산에 안 섞임)
+    const cut = new Set([0, x.length]), hl = [], mk = [];
+    s.al.forEach(a => { const k = x.toLowerCase().indexOf(a.toLowerCase()); if (k >= 0) hl.push([k, k + a.length]); });
+    s.mk.forEach(([ty, ph, tag]) => { const o = ph.indexOf("[["), w = ph.slice(o + 2, ph.indexOf("]]")), k = x.indexOf(ph.replace("[[", "").replace("]]", "")); if (k >= 0) mk.push([k + o, k + o + w.length, ty, tag || ""]); });
+    hl.concat(mk).forEach(r => { cut.add(r[0]); cut.add(r[1]); }); const c = [...cut].sort((a, b) => a - b); let out = "";
+    for (let i = 0; i < c.length - 1; i++) { const m = mk.find(r => r[0] <= c[i] && r[1] >= c[i + 1]); let h = E(x.slice(c[i], c[i + 1]));
+      if (m) h = `<u class="${m[2]}"${m[3] && m[1] === c[i + 1] ? ` data-t="${m[3]}"` : ""}>${h}</u>`; if (hl.some(r => r[0] <= c[i] && r[1] >= c[i + 1])) h = `<mark>${h}</mark>`; out += h; }
+    return out;
+  }
+  function fsFit() {
+    const b = FS && FS.el.querySelector(".v3fs-b"); if (!b) return; let lo = 13, hi = 34;
+    while (hi - lo > 0.25) { const m = (lo + hi) / 2; b.style.fontSize = m + "px"; if (b.scrollHeight <= b.clientHeight) lo = m; else hi = m; } b.style.fontSize = lo + "px";
+  }
+  function fsPaint() {
+    if (!FS) return; const b = FS.el.querySelector(".v3fs-p"), on = TTSX.id === FS.s.card && TTSX.state !== "idle" ? TTSX.state : "end";
+    FS.el.dataset.s = on; b.textContent = { playing: "▶ 재생 중", paused: "⏸ 일시정지됨", end: "🔄 다시 듣기" }[on];
+  }
+  function fsPlay() { const T = TTSX, el = FS.el; T.start("a", FS.s.card, "once"); T.queue.forEach(q => { q.el = el.querySelector(`.s[data-i="${q.si}"]`); q.pel = null; }); fsPaint(); }
+  function fsTap() { if (TTSX.id !== FS.s.card || TTSX.state === "idle") fsPlay(); else if (TTSX.state === "playing") TTSX.pause(); else TTSX.resume(); fsPaint(); }
+  function fsOpen(s, from) {
+    if (FS) fsClose(); const c = CARDS[s.card], ss = sentences(c.text), el = document.createElement("div");
+    el.className = "v3fs"; el.dataset.id = s.card; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", s.name + " 스크립트 듣기");
+    el.innerHTML = `<button type="button" class="b sm v3fs-x">✕ 닫기</button><b class="v3fs-n">${s.icon} ${E(s.name)}</b><p class="v3fs-l"><u class="t">시제</u><u class="v">수일치</u><u class="p">복수</u></p><button type="button" class="b sm v3fs-p"></button>
+      <div class="v3fs-b"><div>${paras(c.text).map(p => `<p>${p.map(i => `<span class="s" data-i="${i}">${fsSent(s, ss[i])}</span>`).join(" ")}</p>`).join("")}</div></div>`;
+    document.body.appendChild(el); FS = { s, el, from, of: document.documentElement.style.overflow }; document.documentElement.style.overflow = "hidden";
+    el.addEventListener("click", e => { e.stopPropagation(); if (e.target.closest(".v3fs-x")) fsClose(); else fsTap(); });
+    ["touchstart", "touchend", "mousedown"].forEach(n => el.addEventListener(n, e => e.stopPropagation(), { passive: true }));   // 길게 눌러 복사·스와이프가 끼어들지 않게
+    fsFit(); fsPlay(); el.querySelector(".v3fs-p").focus({ preventScroll: true });
+  }
+  function fsClose() { const f = FS; if (!f) return; FS = null; TTSX.stopAll(); f.el.remove(); document.documentElement.style.overflow = f.of; if (f.from && f.from.isConnected) f.from.focus({ preventScroll: true }); }
+  { const _pt = paintTTS; window.paintTTS = paintTTS = function () { const r = _pt.apply(this, arguments); fsPaint(); return r; }; }
+  window.addEventListener("resize", () => { fsFit(); setTimeout(fsFit, 300); });   // 가로·세로로 돌리면 글씨 크기 다시 맞춤 (아이폰은 주소창이 늦게 접혀서 한 번 더)
+  window.addEventListener("keydown", e => { if (!FS) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fsClose(); } else if (e.key === " " || e.key === "Enter") { if (e.target.closest && e.target.closest(".v3fs-x")) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) fsTap(); } }, true);
+
   /* ===== 낯선 질문 ===== */
   let NT = "all", QVB = 0;
   const qvMiss = () => D.NEWIDS.concat(D.STORY.flatMap(s => s.qs.map((_, i) => `v3-s-${s.k}-${i + 1}`))).filter(id => { try { return CARDS[id] && !QV.has(id); } catch (e) { return false; } });
@@ -354,6 +394,7 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     else if (a === "five") { const x = cur().say[+b.dataset.i]; x.c = ((x.c || 0) + 1) % 6; b.querySelectorAll("i").forEach((i, j) => i.classList.toggle("on", j < x.c)); b.querySelector("span").textContent = `${x.c} / 5`; P.d = P.d || day(); keep(P).catch(() => {}); }
     else if (a === "fin") { const h = todayRec(P.id); mark(P.id, { fin: h && h.fin ? 0 : 1 }); if ((todayRec(P.id) || {}).fin) { (TAB[P.from] || home)(); } else paint(); }
     else if (a === "sc") { if (TTSX.state !== "idle") TTSX.stopAll(); else TTSX.start("a", P.it.script, "once"); }
+    else if (a === "sc2" && fsOf(b.dataset.id)) fsOpen(fsOf(b.dataset.id), b);
     else if (a === "sc2") { if (TTSX.state !== "idle") TTSX.stopAll(); else TTSX.start("a", b.dataset.id, "once"); }
     else if (a === "sp") say(b.textContent, b);
     else if (a === "ko") { KO = !KO; story(k); }

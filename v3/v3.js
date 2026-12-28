@@ -252,8 +252,10 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
 
   /* ===== 이야기 스크립트 듣기: 전체 화면 (v3.1.0) =====
      글씨 크기는 스크립트가 한 화면에 다 들어가는 가장 큰 크기로 자동. 화면을 누르면 일시정지 / 이어 듣기 / 끝났으면 다시 듣기.
-     빨간 밑줄 = STORY의 mk, 노란 칠 = STORY의 al */
-  let FS = null;
+     빨간 밑줄·빨간 글씨 = STORY의 mk, 노란 칠 = STORY의 al */
+  let FS = null, FSO = {};   // FSO = 꺼 둔 표시 (u 동사 밑줄 / w 관사·전치사·복수) — 위 이름을 누르면 껐다 켰다
+  try { FSO = JSON.parse(localStorage.getItem("v3fso")) || {}; } catch (e) {}
+  const fsKinds = el => { el.classList.toggle("no-u", !!FSO.u); el.classList.toggle("no-w", !!FSO.w); };
   const fsOf = card => D.STORY.find(s => s.card === card && s.mk);
   function fsSent(s, x) {   // 문장 하나 → 노란 칠 + 빨간 밑줄 (작은 글씨는 CSS로 그려서 단어 하이라이트 계산에 안 섞임)
     const cut = new Set([0, x.length]), hl = [], mk = [];
@@ -261,7 +263,8 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     s.mk.forEach(([ty, ph, tag]) => { const o = ph.indexOf("[["), w = ph.slice(o + 2, ph.indexOf("]]")), k = x.indexOf(ph.replace("[[", "").replace("]]", "")); if (k >= 0) mk.push([k + o, k + o + w.length, ty, tag || ""]); });
     hl.concat(mk).forEach(r => { cut.add(r[0]); cut.add(r[1]); }); const c = [...cut].sort((a, b) => a - b); let out = "";
     for (let i = 0; i < c.length - 1; i++) { const m = mk.find(r => r[0] <= c[i] && r[1] >= c[i + 1]); let h = E(x.slice(c[i], c[i + 1]));
-      if (m) h = `<u class="${m[2]}"${m[3] && m[1] === c[i + 1] ? ` data-t="${m[3]}"` : ""}>${h}</u>`; if (hl.some(r => r[0] <= c[i] && r[1] >= c[i + 1])) h = `<mark>${h}</mark>`; out += h; }
+      if (m && m[2] === "w") h = `<em>${h}</em>`;
+      else if (m) h = `<u class="${m[2]}"${m[3] && m[1] === c[i + 1] ? ` data-t="${m[3]}"` : ""}>${m[2] === "v" ? h.replace(/^(?!was\b|is\b)(\w+)s\b/, "$1<em>s</em>") : h}</u>`; if (hl.some(r => r[0] <= c[i] && r[1] >= c[i + 1])) h = `<mark>${h}</mark>`; out += h; }
     return out;
   }
   function fsFit() {
@@ -276,18 +279,18 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
   function fsTap() { if (TTSX.id !== FS.s.card || TTSX.state === "idle") fsPlay(); else if (TTSX.state === "playing") TTSX.pause(); else TTSX.resume(); fsPaint(); }
   function fsOpen(s, from) {
     if (FS) fsClose(); const c = CARDS[s.card], ss = sentences(c.text), el = document.createElement("div");
-    el.className = "v3fs"; el.dataset.id = s.card; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", s.name + " 스크립트 듣기");
-    el.innerHTML = `<button type="button" class="b sm v3fs-x">✕ 닫기</button><b class="v3fs-n">${s.icon} ${E(s.name)}</b><p class="v3fs-l"><u class="t">시제</u><u class="v">수일치</u><u class="p">복수</u></p><button type="button" class="b sm v3fs-p"></button>
+    el.className = "v3fs"; fsKinds(el); el.dataset.id = s.card; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", s.name + " 스크립트 듣기");
+    el.innerHTML = `<button type="button" class="b sm v3fs-x">✕ 닫기</button><b class="v3fs-n">${s.icon} ${E(s.name)}</b><p class="v3fs-l"><button type="button" data-fk="u" aria-pressed="${!FSO.u}"><u>동사</u></button><button type="button" data-fk="w" aria-pressed="${!FSO.w}"><em>관사·전치사·복수</em></button></p><button type="button" class="b sm v3fs-p"></button>
       <div class="v3fs-b"><div>${paras(c.text).map(p => `<p>${p.map(i => `<span class="s" data-i="${i}">${fsSent(s, ss[i])}</span>`).join(" ")}</p>`).join("")}</div></div>`;
     document.body.appendChild(el); FS = { s, el, from, of: document.documentElement.style.overflow }; document.documentElement.style.overflow = "hidden";
-    el.addEventListener("click", e => { e.stopPropagation(); if (e.target.closest(".v3fs-x")) fsClose(); else fsTap(); });
+    el.addEventListener("click", e => { e.stopPropagation(); if (e.target.closest(".v3fs-x")) fsClose(); else { const k = e.target.closest("[data-fk]"); if (!k) return fsTap(); FSO[k.dataset.fk] = FSO[k.dataset.fk] ? 0 : 1; k.setAttribute("aria-pressed", String(!FSO[k.dataset.fk])); fsKinds(el); fsFit(); try { localStorage.setItem("v3fso", JSON.stringify(FSO)); } catch (er) {} } });
     ["touchstart", "touchend", "mousedown"].forEach(n => el.addEventListener(n, e => e.stopPropagation(), { passive: true }));   // 길게 눌러 복사·스와이프가 끼어들지 않게
     fsFit(); fsPlay(); el.querySelector(".v3fs-p").focus({ preventScroll: true });
   }
   function fsClose() { const f = FS; if (!f) return; FS = null; TTSX.stopAll(); f.el.remove(); document.documentElement.style.overflow = f.of; if (f.from && f.from.isConnected) f.from.focus({ preventScroll: true }); }
   { const _pt = paintTTS; window.paintTTS = paintTTS = function () { const r = _pt.apply(this, arguments); fsPaint(); return r; }; }
   window.addEventListener("resize", () => { fsFit(); setTimeout(fsFit, 300); });   // 가로·세로로 돌리면 글씨 크기 다시 맞춤 (아이폰은 주소창이 늦게 접혀서 한 번 더)
-  window.addEventListener("keydown", e => { if (!FS) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fsClose(); } else if (e.key === " " || e.key === "Enter") { if (e.target.closest && e.target.closest(".v3fs-x")) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) fsTap(); } }, true);
+  window.addEventListener("keydown", e => { if (!FS) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fsClose(); } else if (e.key === " " || e.key === "Enter") { if (e.target.closest && e.target.closest(".v3fs-x,[data-fk]")) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) fsTap(); } }, true);
 
   /* ===== 낯선 질문 ===== */
   let NT = "all", QVB = 0;

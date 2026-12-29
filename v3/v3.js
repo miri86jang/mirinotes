@@ -60,7 +60,7 @@
     el.innerHTML = `<div class="v2r v3tabs">${TABS.map(([k, t]) => `<button type="button" class="day v3tab${k === on ? " on" : ""}" data-v3="tab" data-k="${k}">${t}</button>`).join("")}</div>${row}`;
     requestAnimationFrame(() => el.querySelectorAll(".v2r").forEach(r => { const o = r.querySelector(".day.on"); if (o) r.scrollLeft += o.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - o.offsetWidth) / 2; }));
   };
-  function leave() { QP.stop(); clearInterval(TM); TM = 0; const R = P && P.rec; if (R) { R.off = 1; clearInterval(R.tick); try { R.mr.state !== "inactive" && R.mr.stop(); } catch (e) {} R.stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); } if (P) P.urls.forEach(u => URL.revokeObjectURL(u)); P = null; }
+  function leave() { QP.stop(); clearInterval(TM); TM = 0; const R = P && P.rec; if (R) { R.off = 1; clearInterval(R.tick); try { R.mr.state !== "inactive" && R.mr.stop(); } catch (e) {} R.stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); } if (P && (R || P.mic)) V3MIC.off(); if (P) P.urls.forEach(u => URL.revokeObjectURL(u)); P = null; }
   const _mc = mockCleanup; window.mockCleanup = mockCleanup = function () { leave(); return _mc.apply(this, arguments); };
   V2.step = () => null;   // 좌우 스와이프로 v2 세트가 열리지 않게
   { const _sy = SYNC.sync; SYNC.sync = function (r) { return _sy.call(this, r && !P && !FS && !(typeof M !== "undefined" && M)); }; }   // 연습·모의테스트 중에는 동기화가 화면을 새로고침하지 않게
@@ -121,16 +121,17 @@
     if (P === me && me.tries.length && !me.rec) paint();
   }
   /* 질문 재생: Gemini 질문 음성 → 없으면 기기 음성. 소리가 막히면 화면에 알려 줌 */
-  const QP = { a: new Audio(), on: 0, tk: 0,
-    stop() { this.tk++; this.on = 0; try { this.a.pause(); } catch (e) {} if (synth) synth.cancel(); qmsg(); },
+  const QP = { a: new Audio(), on: 0, tk: 0, wd: 0,
+    stop() { this.tk++; this.on = 0; clearInterval(this.wd); try { this.a.pause(); } catch (e) {} if (synth) synth.cancel(); qmsg(); },
     play(id, text) {
       try { if (TTSX.state !== "idle") TTSX.stopAll(); } catch (e) {} this.stop(); const T = this, k = T.tk, a = T.a; T.on = 1; T.heard = 0; qmsg();
-      const end = () => { if (T.tk === k) { T.on = 0; qmsg(); } }, bad = () => { if (T.tk === k) { T.on = 0; qmsg("소리가 막혔어요. '질문 듣기'를 한 번 더 눌러 주세요."); } };
+      const end = () => { if (T.tk === k) { clearInterval(T.wd); T.on = 0; qmsg(); } }, bad = () => { if (T.tk === k) { T.tk++; clearInterval(T.wd); T.on = 0; try { a.pause(); } catch (e) {} T.a = new Audio(); qmsg("소리가 막혔어요. '질문 듣기'를 한 번 더 눌러 주세요."); } };
       const dev = () => { if (T.tk !== k) return; if (!synth) return bad(); const u = T.u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = TS.rate || 1; if (TS.voice) { u.voice = TS.voice; u.lang = TS.voice.lang; }
         u.onstart = () => { T.heard = 1; }; u.onend = end; u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") bad(); };
         setTimeout(() => { if (T.tk === k) { synth.resume(); synth.speak(u); } }, 60); setTimeout(() => { if (T.tk === k && T.on && !T.heard) { synth.cancel(); bad(); } }, 3500); };
       let src = null; try { src = QV.src(id); } catch (e) {} if (!src) return dev();
       a.onended = end; a.onerror = () => { a.onerror = null; dev(); }; a.src = src; a.playbackRate = TS.rate || 1;
+      let pos = -1, same = 0; T.wd = setInterval(() => { if (T.tk !== k) return; if (a.ended) return end(); if (a.currentTime !== pos) { pos = a.currentTime; same = 0; } else if (++same >= (a.readyState < 2 ? 16 : 8)) bad(); }, 500);   // (v3.2.1) 4초(아직 받는 중이면 8초) 동안 재생이 안 움직이면 멈춘 것 → 알리고 20초 준비는 그대로 시작
       const p = a.play(); if (p && p.catch) p.catch(e => { if (T.tk === k && e.name !== "AbortError" && a.onerror) bad(); });
     } };
   function qmsg(t) { const m = $q("[data-qm]"), b = $q('[data-v3="q"]'); if (m) { m.hidden = !t; m.textContent = t || ""; } if (b) b.textContent = QP.on ? "🔊 듣는 중…" : "🔊 질문 듣기"; }
@@ -151,7 +152,7 @@
   const blobOf = async (me, n) => { if (me.blobs && me.blobs[n]) return me.blobs[n]; const b = await DB.get("aud", `${me.id}|${me.d || day()}|${n}`); return b ? new Blob([b.buf], { type: b.type }) : null; };
   async function paint() {
     const me = P, A = $q("[data-acts]"), R = $q("[data-res]"); if (!me || !A) return; const t = cur(), n = me.tries.length, h = todayRec(me.id);
-    A.innerHTML = me.rec ? `<button type="button" class="b test rec" data-v3="stop">■ 다 말했어요</button>` : me.busy ? `<button type="button" class="b" disabled>⏳ 채점하는 중…</button>`
+    A.innerHTML = me.rec ? `<button type="button" class="b test rec" data-v3="stop">■ 다 말했어요</button>` : me.mic ? `<button type="button" class="b" disabled>🎙 마이크 켜는 중…</button>` : me.busy ? `<button type="button" class="b" disabled>⏳ 채점하는 중…</button>`
       : `<button type="button" class="b${t && !t.p ? "" : " test"}" data-v3="rec">${n ? "🔄 다시 녹음" : "● 녹음 시작"}</button>${t && !t.p ? `<button type="button" class="b test" data-v3="grade">🤖 채점</button>` : ""}`;
     const sc = $q("[data-sc]"); if (sc) sc.hidden = !n || !!me.rec;   // 스크립트는 한 번 말한 뒤에만
     if (me.rec || !t) { R.innerHTML = ""; return; }
@@ -172,32 +173,43 @@
       <details><summary>틀린 곳 모두 보기</summary><p class="note">${E(t.p.note || "")}</p><div class="v2dr-fb">${S.sailQ(t.p).replace(/^<br>/, "")}</div>${t.p.transcript ? `<p class="note mktr">${E(t.p.transcript)}</p>` : ""}</details>`;
   }
 
+  /* (v3.2.1) 녹음할 때마다 마이크를 새로 켜고, 끝나면 완전히 끔. 응답이 없으면 기다리지 않고 알려 줌 */
+  const wait = (p, ms, m) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(m)), ms); })]).finally(() => clearTimeout(t)); };
+  let micOK = false;
+  const warn = t => { const w = $q("[data-warn]"); if (w) { w.hidden = !t; w.textContent = t || ""; } };
   async function recStart() {
-    const me = P; if (!me || me.rec || me.busy) return; clearInterval(TM);
+    const me = P; if (!me || me.rec || me.busy || me.mic) return; clearInterval(TM);
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert("이 브라우저는 녹음을 지원하지 않아요."); return; }
     QP.stop(); try { TTSX.stopAll(); } catch (e) {} document.querySelectorAll(".v3 audio").forEach(a => a.pause());
-    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { alert("마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용한 뒤 다시 눌러 주세요."); return; }
-    if (P !== me || me.rec) { stream.getTracks().forEach(t => t.stop()); return; }
-    const mime = pickMime(), mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream), R = me.rec = { mr, stream, ch: [], t0: Date.now(), heard: 0 };
+    V3MIC.off(); me.mic = 1; paint(); warn("");
+    let stream, late = 0; const ask = V3MIC.get({ audio: { echoCancellation: true, noiseSuppression: true } }); ask.then(x => { if (late) x.getTracks().forEach(t => t.stop()); }, () => {});
+    try { stream = await wait(ask, micOK ? 6000 : 30000, "slow"); micOK = true; }
+    catch (e) { late = 1; me.mic = 0; if (P !== me) return; paint(); warn(e.message === "slow" ? "마이크가 응답하지 않아요. '녹음'을 한 번 더 눌러 주세요. 그래도 안 되면 앱을 완전히 닫았다가 다시 여세요." : e.name === "NotAllowedError" ? "마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용한 뒤 다시 눌러 주세요." : `마이크를 켜지 못했어요. 한 번 더 눌러 주세요. (${e.name || e.message})`); return; }
+    me.mic = 0; if (P !== me || me.rec) { stream.getTracks().forEach(t => t.stop()); return; }
+    let mime = pickMime(), mr, R;
+    try { mr = mime ? new V3MIC.MR(stream, { mimeType: mime }) : new V3MIC.MR(stream); mr.start(1000); } catch (e) { V3MIC.off(); paint(); warn(`녹음을 시작하지 못했어요. 한 번 더 눌러 주세요. (${e.name || e.message})`); return; }
+    R = me.rec = { mr, stream, ch: [], t0: Date.now(), heard: 0 };
     me.err = ""; me.d = day(); mr.ondataavailable = e => { if (e.data && e.data.size) R.ch.push(e.data); };
+    stream.getAudioTracks().forEach(t => { t.onended = () => { if (P === me && me.rec === R && !R.sec) { R.cut = 1; recStop(); } }; });   // 전화 등으로 마이크가 끊기면 거기까지 저장
     try { const AC = window.AudioContext || window.webkitAudioContext; R.ac = new AC(); R.an = R.ac.createAnalyser(); R.an.fftSize = 2048; R.ac.createMediaStreamSource(stream).connect(R.an); if (R.ac.state === "suspended") R.ac.resume(); R.buf = new Float32Array(2048); } catch (e) { R.an = null; }
-    mr.onstop = async () => {
-      clearInterval(R.tick); stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); if (R.off || P !== me) return; me.rec = null;
+    mr.onstop = R.fin = () => {
+      if (R.end) return; R.end = 1; clearTimeout(R.wd);
+      clearInterval(R.tick); stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); if (R.off || P !== me) return; V3MIC.off(); me.rec = null;
       ["[data-meter]", "[data-warn]"].forEach(x => { const el = $q(x); if (el) el.hidden = true; });
-      const blob = new Blob(R.ch, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] }); if (!blob.size) { paint(); return; }
+      const blob = new Blob(R.ch, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] }); if (!blob.size) { paint(); warn("소리가 녹음되지 않았어요. 한 번 더 눌러 주세요."); return; }
       me.tries.push({ at: Date.now(), sec: R.sec, p: null });
       const no = me.tries.length; (me.blobs = me.blobs || {})[no] = blob;
       blob.arrayBuffer().then(buf => DB.put("aud", `${me.id}|${me.d}|${no}`, { buf, type: blob.type })).then(() => keep(me)).catch(e => console.warn("녹음 저장 실패", e));
-      mark(me.id, { k: me.tries.length, sec: Math.round(R.sec) }); if (P === me) paint();
+      mark(me.id, { k: me.tries.length, sec: Math.round(R.sec) }); if (P === me) { paint(); if (R.cut) warn("마이크가 중간에 끊겨서 거기까지만 저장했어요."); }
     };
-    mr.start(1000); document.querySelectorAll(".v3fr").forEach(f => { f.open = false; }); paint(); $q("[data-clk]").scrollIntoView({ block: "center", behavior: "smooth" });
+    document.querySelectorAll(".v3fr").forEach(f => { f.open = false; }); paint(); $q("[data-clk]").scrollIntoView({ block: "center", behavior: "smooth" });
     R.tick = setInterval(() => { if (P !== me) return; const s = (Date.now() - R.t0) / 1000, c = $q("[data-clk]"), w = $q("[data-warn]"), m = $q("[data-meter]");
       $q("[data-time]").textContent = mmss(s); $q("[data-fill]").style.width = Math.min(100, s / MAX * 100) + "%"; c.className = "v3clk " + (s >= LIMIT ? "over" : s >= GOOD ? "ok" : "on");
       $q("[data-tmsg]").textContent = s >= LIMIT ? "80초 넘었어요. 마무리 문장으로 끝내기" : s >= GOOD ? "좋아요. 이제 느낀 점 한 문장" : "녹음 중 · 목표 1:00~1:20";
       if (R.an) { m.hidden = false; R.an.getFloatTimeDomainData(R.buf); let q = 0, pk = 0; for (const v of R.buf) { q += v * v; pk = Math.max(pk, Math.abs(v)); } m.firstElementChild.style.width = Math.min(100, Math.sqrt(q / R.buf.length) * 600) + "%"; if (pk > 0.01) R.heard = 1; w.hidden = R.heard || s < 8; w.textContent = "마이크 소리가 안 들어와요. 마이크 설정을 확인해 주세요."; }
       if (s >= MAX) recStop(); }, 250);
   }
-  function recStop() { const R = P && P.rec; if (!R || R.sec) return; R.sec = Math.min(MAX, (Date.now() - R.t0) / 1000); try { R.mr.stop(); } catch (e) { R.mr.onstop(); } }
+  function recStop() { const R = P && P.rec; if (!R || R.sec) return; R.sec = Math.min(MAX, (Date.now() - R.t0) / 1000); R.wd = setTimeout(R.fin, 2500); try { R.mr.stop(); } catch (e) { R.fin(); } }   // 2.5초 안에 끝났다는 신호가 없으면 받은 데까지로 마무리
 
   /* 채점: 모의테스트와 같은 기준(v1 + SAIL 5종) + 지난 실수 확인 + 따라 말할 문장 3개 */
   function prompt1(me, prev) {
@@ -219,8 +231,8 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     me.err = ""; me.busy = 1; me.d = me.d || day(); const n = me.tries.length, prev = me.tries.slice(0, -1).filter(x => x.p).pop() || me.base; paint();
     try {
       const a = await blobOf(me, n); if (!a) throw new Error("저장된 녹음을 찾지 못했어요.");
-      const wav = await toWav16k(a), mp3 = await mockMp3(new Int16Array(await wav.arrayBuffer(), 44), 32);
-      const txt = await geminiCall([{ text: prompt1(me, prev) }, { text: `Q1 [${me.ty.name}]\nQUESTION: ${me.it.q}\nANSWER (${Math.round(t.sec)} seconds) — audio follows:` }, { inlineData: { mimeType: "audio/mp3", data: await b64(mp3) } }], true);
+      const wav = await wait(toWav16k(a), 20000, "녹음 파일을 읽지 못했어요. 다시 녹음해 주세요."), mp3 = await wait(mockMp3(new Int16Array(await wav.arrayBuffer(), 44), 32), 60000, "녹음을 변환하지 못했어요. 채점을 다시 눌러 주세요.");
+      const txt = await wait(geminiCall([{ text: prompt1(me, prev) }, { text: `Q1 [${me.ty.name}]\nQUESTION: ${me.it.q}\nANSWER (${Math.round(t.sec)} seconds) — audio follows:` }, { inlineData: { mimeType: "audio/mp3", data: await b64(mp3) } }], true), 180000, "Gemini가 3분 동안 응답하지 않았어요. 채점을 다시 눌러 주세요.");
       const r = JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g, "").trim()), p = (r.per_q || [])[0]; if (!p) throw new Error("채점 결과가 비어 있어요. 다시 눌러 주세요.");
       t.p = p; t.re = prev && Array.isArray(r.recheck) ? r.recheck : []; t.say = Array.isArray(r.say) ? r.say : []; await keep(me).catch(() => {});
       const c = {}; S.ERT.forEach(([k]) => { c[k] = cnt(p, k); }); mark(me.id, { t: c.tense, v: c.sv, a: S.ERT.reduce((x, [k]) => x + c[k], 0) });

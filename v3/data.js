@@ -1,3 +1,11 @@
+/* (v3.2.1) 마이크 원본: v1은 마이크를 한 번 잡으면 페이지를 닫을 때까지 켜 둠 → 아이폰에서 첫 녹음 뒤 소리·마이크가 멈춤.
+   v1 코드보다 먼저 불려서 원래 함수를 챙겨 두고, 켜진 마이크를 모두 기억했다가 V3MIC.off()로 완전히 끔 (끈 뒤 v1이 다시 필요하면 스스로 새로 잡음) */
+window.V3MIC = (function () {
+  const P = window.MediaDevices && MediaDevices.prototype, raw = P && P.getUserMedia, on = new Set();
+  const get = c => raw.call(navigator.mediaDevices, c).then(s => { on.add(s); return s; });
+  if (raw) P.getUserMedia = function (c) { return get(c); };
+  return { get, MR: window.MediaRecorder, off() { on.forEach(s => s.getTracks().forEach(t => t.stop())); on.clear(); } };
+})();
 /* 미리노트 v3 — 내용 데이터 (2026-12-25)
    STORY  = 순서만 외우는 내 경험. first·last·al은 원본 카드(v1) 문장 그대로. beats = [한글 순서, 영어 동사 흐름]
             qs = 이 이야기로 막을 수 있는 질문 [질문, 바꿔 말할 첫 문장(없으면 원래 첫 문장)]

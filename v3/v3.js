@@ -120,19 +120,22 @@
     try { const s = await slow(DB.get("sess", id + "|" + day())); if (s && !me.tries.length && !me.rec) me.tries = s.tries; const h = (st().rec[id] || { h: [] }).h.filter(x => x.d < day()).pop(); if (h) { const o = await slow(DB.get("sess", id + "|" + h.d)); if (o) me.base = o.tries.filter(t => t.p).pop() || null; } } catch (e) { console.warn(e); }
     if (P === me && me.tries.length && !me.rec) paint();
   }
-  /* 질문 재생: Gemini 질문 음성 → 없으면 기기 음성. 소리가 막히면 화면에 알려 줌 */
+  /* 질문 재생: Gemini 질문 음성 → 미리 만든 음성 파일(v3/q) → 그래도 없으면 기기 음성. 소리가 막히면 질문 글자를 보여 줌
+     (v3.2.2) 아이폰 기기 음성은 마이크를 한 번 쓴 뒤 멈추는 일이 있어서, 음성이 없던 질문은 파일로 만들어 둠. 질문 글을 고치면 번호표(h)가 안 맞아 파일을 안 씀 */
+  const _qsrc = QV.src;
+  QV.src = function (id) { const u = _qsrc.call(QV, id); if (u) return u; const h = (window.V3QA || {})[id]; return h && CARDS[id] && h === QV.sig(id) ? `v3/q/${id}.mp3` : null; };
   const QP = { a: new Audio(), on: 0, tk: 0, wd: 0,
     stop() { this.tk++; this.on = 0; clearInterval(this.wd); try { this.a.pause(); } catch (e) {} if (synth) synth.cancel(); qmsg(); },
     play(id, text) {
       try { if (TTSX.state !== "idle") TTSX.stopAll(); } catch (e) {} this.stop(); const T = this, k = T.tk, a = T.a; T.on = 1; T.heard = 0; qmsg();
-      const end = () => { if (T.tk === k) { clearInterval(T.wd); T.on = 0; qmsg(); } }, bad = () => { if (T.tk === k) { T.tk++; clearInterval(T.wd); T.on = 0; try { a.pause(); } catch (e) {} T.a = new Audio(); qmsg("소리가 막혔어요. '질문 듣기'를 한 번 더 눌러 주세요."); } };
-      const dev = () => { if (T.tk !== k) return; if (!synth) return bad(); const u = T.u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = TS.rate || 1; if (TS.voice) { u.voice = TS.voice; u.lang = TS.voice.lang; }
-        u.onstart = () => { T.heard = 1; }; u.onend = end; u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") bad(); };
-        setTimeout(() => { if (T.tk === k) { synth.resume(); synth.speak(u); } }, 60); setTimeout(() => { if (T.tk === k && T.on && !T.heard) { synth.cancel(); bad(); } }, 3500); };
+      const end = () => { if (T.tk === k) { clearInterval(T.wd); T.on = 0; qmsg(); } }, bad = w => { if (T.tk === k) { T.tk++; clearInterval(T.wd); T.on = 0; try { a.pause(); } catch (e) {} T.a = new Audio(); qmsg(`소리가 안 나와서 질문을 글자로 보여 드려요. '질문 듣기'를 누르면 다시 시도해요. (${w || "막힘"})`); const x = $q('[data-v3="show"]'); if (P && !P.show && x) x.click(); } };
+      const dev = () => { if (T.tk !== k) return; if (!synth) return bad("음성 없음"); const u = T.u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = TS.rate || 1; if (TS.voice) { u.voice = TS.voice; u.lang = TS.voice.lang; }
+        u.onstart = () => { T.heard = 1; }; u.onend = end; u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") bad("기기 음성 " + e.error); };
+        setTimeout(() => { if (T.tk === k) { synth.resume(); synth.speak(u); } }, 60); setTimeout(() => { if (T.tk === k && T.on && !T.heard) { synth.cancel(); bad("기기 음성 무응답"); } }, 3500); };
       let src = null; try { src = QV.src(id); } catch (e) {} if (!src) return dev();
       a.onended = end; a.onerror = () => { a.onerror = null; dev(); }; a.src = src; a.playbackRate = TS.rate || 1;
-      let pos = -1, same = 0; T.wd = setInterval(() => { if (T.tk !== k) return; if (a.ended) return end(); if (a.currentTime !== pos) { pos = a.currentTime; same = 0; } else if (++same >= (a.readyState < 2 ? 16 : 8)) bad(); }, 500);   // (v3.2.1) 4초(아직 받는 중이면 8초) 동안 재생이 안 움직이면 멈춘 것 → 알리고 20초 준비는 그대로 시작
-      const p = a.play(); if (p && p.catch) p.catch(e => { if (T.tk === k && e.name !== "AbortError" && a.onerror) bad(); });
+      let pos = -1, same = 0; T.wd = setInterval(() => { if (T.tk !== k) return; if (a.ended) return end(); if (a.currentTime !== pos) { pos = a.currentTime; same = 0; } else if (++same >= (a.readyState < 2 ? 16 : 8)) bad(a.readyState < 2 ? "파일 못 받음" : "재생 멈춤"); }, 500);   // (v3.2.1) 4초(아직 받는 중이면 8초) 동안 재생이 안 움직이면 멈춘 것 → 알리고 20초 준비는 그대로 시작
+      const p = a.play(); if (p && p.catch) p.catch(e => { if (T.tk === k && e.name !== "AbortError" && a.onerror) bad(e.name); });
     } };
   function qmsg(t) { const m = $q("[data-qm]"), b = $q('[data-v3="q"]'); if (m) { m.hidden = !t; m.textContent = t || ""; } if (b) b.textContent = QP.on ? "🔊 듣는 중…" : "🔊 질문 듣기"; }
   const beatsHTML = (s, it) => `<details class="v3fr"><summary>${s.icon} 순서가 기억 안 날 때만 보기</summary><p class="v3first">첫 문장 <b>${E((it && it.first) || s.first)}</b></p><ol>${s.beats.map(([a, b]) => `<li>${E(a)}<small>${E(b)}</small></li>`).join("")}</ol><p class="v3first">끝 문장 <b>${E(s.last)}</b></p></details>`;
@@ -328,9 +331,9 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     page("new", `<div class="card"><h3>낯선 질문 <small>${D.NEWIDS.length}개</small></h3><p class="note">미리노트에 없는 주제예요. 연습용으로 새로 쓴 질문이고 기출은 아니에요. 스크립트를 만들지 말고 그 자리에서 말하세요.</p>
       <div class="acts"><button type="button" class="b test" data-v3="rnd">🎲 아무거나 하나</button></div>
       <div class="v3ch wrap">${g.map(([k, t]) => `<button type="button" class="${k === NT ? "on" : ""}" data-v3="nt" data-k="${k}">${t}</button>`).join("")}</div>${ids.map(itemRow).join("")}</div>
-      ${miss ? `<div class="card"><p class="note">질문 음성 ${miss}개가 아직 Gemini 음성이 아니라 기기 음성으로 나와요.</p><div class="acts"><button type="button" class="b" data-v3="qv"${QVB ? " disabled" : ""}>${QVB ? "⏳ 만드는 중…" : `🔊 질문 음성 ${miss}개 만들기`}</button></div></div>` : ""}`, "낯선 질문");
+      ${miss ? `<div class="card"><p class="note">질문 음성 ${miss}개가 아직 Gemini 음성이 아니라 다른 목소리로 나와요.</p><div class="acts"><button type="button" class="b" data-v3="qv"${QVB ? " disabled" : ""}>${QVB ? "⏳ 만드는 중…" : `🔊 질문 음성 ${miss}개 만들기`}</button></div></div>` : ""}`, "낯선 질문");
   }
-  const qvNo = id => { try { return !!CARDS[id] && !QV.src(id); } catch (e) { return false; } };
+  const qvNo = id => { try { return !!CARDS[id] && !_qsrc.call(QV, id); } catch (e) { return false; } };
   async function makeQ1(b) {
     const me = P; if (!AI.key()) { alert("먼저 위쪽 🔑 API 키에 Gemini 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
     b.disabled = true; b.textContent = "⏳ 만드는 중…";

@@ -2,9 +2,10 @@
    v1 코드보다 먼저 불려서 원래 함수를 챙겨 두고, 켜진 마이크를 모두 기억했다가 V3MIC.off()로 완전히 끔 (끈 뒤 v1이 다시 필요하면 스스로 새로 잡음) */
 window.V3MIC = (function () {
   const P = window.MediaDevices && MediaDevices.prototype, raw = P && P.getUserMedia, on = new Set();
-  const get = c => raw.call(navigator.mediaDevices, c).then(s => { on.add(s); return s; });
+  const as = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };   // (v3.2.2) 아이폰: 녹음용 ↔ 재생용 소리 길을 직접 바꿔 줌
+  const get = c => { as("play-and-record"); return raw.call(navigator.mediaDevices, c).then(s => { on.add(s); return s; }); };
   if (raw) P.getUserMedia = function (c) { return get(c); };
-  return { get, MR: window.MediaRecorder, off() { on.forEach(s => s.getTracks().forEach(t => t.stop())); on.clear(); } };
+  return { get, MR: window.MediaRecorder, off() { on.forEach(s => s.getTracks().forEach(t => t.stop())); on.clear(); as("playback"); } };
 })();
 /* 미리노트 v3 — 내용 데이터 (2026-12-25)
    STORY  = 순서만 외우는 내 경험. first·last·al은 원본 카드(v1) 문장 그대로. beats = [한글 순서, 영어 동사 흐름]

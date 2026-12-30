@@ -305,23 +305,32 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
   function fsPaint() {
     if (!FS) return; const b = FS.el.querySelector(".v3fs-p"), on = TTSX.id === FS.s.card && TTSX.state !== "idle" ? TTSX.state : "end";
     FS.el.dataset.s = on; b.textContent = { playing: "▶ 재생 중", paused: "⏸ 일시정지됨", end: "🔄 다시 듣기" }[on];
+    FS.el.querySelectorAll("[data-l]").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.l === FS.loop)));
   }
-  function fsPlay() { const T = TTSX, el = FS.el; T.start("a", FS.s.card, "once"); T.queue.forEach(q => { q.el = el.querySelector(`.s[data-i="${q.si}"]`); q.pel = null; }); fsPaint(); }
-  function fsTap() { if (TTSX.id !== FS.s.card || TTSX.state === "idle") fsPlay(); else if (TTSX.state === "playing") TTSX.pause(); else TTSX.resume(); fsPaint(); }
+  function fsPlay() { const T = TTSX; T.start("a", FS.s.card, FS.loop ? "loop" : "once"); fsBind(); fsPaint(); }
+  function fsBind() { TTSX.queue.forEach(q => { q.el = FS.el.querySelector(`.s[data-i="${q.si}"]`); q.pel = null; }); }
+  function fsTap() { if (TTSX.id !== FS.s.card || TTSX.state === "idle") fsPlay(); else if (TTSX.state === "playing") TTSX.pause(); else resume(); fsPaint(); }
+  function resume() { if (TTSX.inQ && !TTSX.withQ) TTSX.start("a", TTSX.id, TTSX.mode), FS && fsBind(); else TTSX.resume(); }   // 반복 사이 쉬는 0.8초에 멈췄으면 처음부터 (v1은 이때 질문을 읽음)
+  /* (v3.3.0) 1회 ↔ 무한 반복: 듣는 중에 바꾸면 끊지 않고 이어서, 다 끝난 뒤에 무한 반복을 누르면 바로 다시 시작. 열 때는 항상 1회 */
+  function fsLoop(n) { FS.loop = n; if (TTSX.id === FS.s.card && TTSX.state !== "idle") { TTSX.mode = n ? "loop" : "once"; paintTTS(); } else if (n) fsPlay(); else fsPaint(); }
   function fsOpen(s, from) {
     if (FS) fsClose(); const c = CARDS[s.card], ss = sentences(c.text), el = document.createElement("div");
     el.className = "v3fs"; fsKinds(el); el.dataset.id = s.card; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", s.name + " 스크립트 듣기");
-    el.innerHTML = `<button type="button" class="b sm v3fs-x">✕ 닫기</button><b class="v3fs-n">${s.icon} ${E(s.name)}</b><button type="button" class="b sm v3fs-p"></button>
+    el.innerHTML = `<button type="button" class="b sm v3fs-x">✕ 닫기</button><b class="v3fs-n">${s.icon} ${E(s.name)}</b><div class="v3fs-c"><div class="v3fs-l" role="group" aria-label="반복"><button type="button" data-l="0">1회</button><button type="button" data-l="1">🔁 무한 반복</button></div><button type="button" class="b sm v3fs-p"></button></div>
       <div class="v3fs-b"><div>${paras(c.text).map(p => `<p>${p.map(i => `<span class="s" data-i="${i}">${fsSent(s, ss[i])}</span>`).join(" ")}</p>`).join("")}</div></div>`;
-    document.body.appendChild(el); FS = { s, el, from, of: document.documentElement.style.overflow }; document.documentElement.style.overflow = "hidden";
-    el.addEventListener("click", e => { e.stopPropagation(); if (e.target.closest(".v3fs-x")) fsClose(); else fsTap(); });
+    document.body.appendChild(el); FS = { s, el, from, loop: 0, of: document.documentElement.style.overflow }; document.documentElement.style.overflow = "hidden";
+    el.addEventListener("click", e => { e.stopPropagation(); const l = e.target.closest("[data-l]"); if (e.target.closest(".v3fs-x")) fsClose(); else if (l) fsLoop(+l.dataset.l); else if (!e.target.closest(".v3fs-l")) fsTap(); });
     ["touchstart", "touchend", "mousedown"].forEach(n => el.addEventListener(n, e => e.stopPropagation(), { passive: true }));   // 길게 눌러 복사·스와이프가 끼어들지 않게
     fsFit(); fsPlay(); el.querySelector(".v3fs-p").focus({ preventScroll: true });
   }
   function fsClose() { const f = FS; if (!f) return; FS = null; TTSX.stopAll(); f.el.remove(); document.documentElement.style.overflow = f.of; if (f.from && f.from.isConnected) f.from.focus({ preventScroll: true }); }
-  { const _pt = paintTTS; window.paintTTS = paintTTS = function () { const r = _pt.apply(this, arguments); fsPaint(); return r; }; }
+  { const _pt = paintTTS; window.paintTTS = paintTTS = function () { const r = _pt.apply(this, arguments); fsPaint(); scPaint(); return r; }; }
+  /* (v3.3.0) 전체 화면이 아닌 '스크립트 듣기' 버튼: 1번 1회 · 2번 무한 반복 · 3번 정지 (v1과 같은 방식) */
+  const scId = b => b.dataset.id || (P && P.it.script);
+  function scPaint() { document.querySelectorAll('[data-v3="sc"],[data-v3="sc2"]').forEach(b => { const on = TTSX.kind === "a" && TTSX.state !== "idle" && TTSX.id === scId(b); b.textContent = !on ? "🔊 스크립트 듣기" : TTSX.state === "paused" ? "⏸ 일시정지됨" : TTSX.mode === "loop" ? "🔁 무한 반복 중" : "▶ 1회 재생 중"; }); }
+  function scTap(b) { const T = TTSX, id = scId(b); if (T.kind !== "a" || T.id !== id || T.state === "idle") T.start("a", id, "once"); else if (T.state === "paused") resume(); else if (T.mode === "once") { T.mode = "loop"; paintTTS(); } else T.stopAll(); }
   window.addEventListener("resize", () => { fsFit(); setTimeout(fsFit, 300); });   // 가로·세로로 돌리면 글씨 크기 다시 맞춤 (아이폰은 주소창이 늦게 접혀서 한 번 더)
-  window.addEventListener("keydown", e => { if (!FS) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fsClose(); } else if (e.key === " " || e.key === "Enter") { if (e.target.closest && e.target.closest(".v3fs-x")) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) fsTap(); } }, true);
+  window.addEventListener("keydown", e => { if (!FS) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fsClose(); } else if (e.key === " " || e.key === "Enter") { if (e.target.closest && e.target.closest(".v3fs-x,[data-l]")) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) fsTap(); } }, true);
 
   /* ===== 낯선 질문 ===== */
   let NT = "all", QVB = 0;
@@ -427,11 +436,11 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
     else if (a === "say") say(cur().say[+b.dataset.i].en, b.closest("li").querySelector("p"));
     else if (a === "five") { const x = cur().say[+b.dataset.i]; x.c = ((x.c || 0) + 1) % 6; b.querySelectorAll("i").forEach((i, j) => i.classList.toggle("on", j < x.c)); b.querySelector("span").textContent = `${x.c} / 5`; P.d = P.d || day(); keep(P).catch(() => {}); }
     else if (a === "fin") { const h = todayRec(P.id); mark(P.id, { fin: h && h.fin ? 0 : 1 }); if ((todayRec(P.id) || {}).fin) { (TAB[P.from] || home)(); } else paint(); }
-    else if (a === "sc") { if (TTSX.state !== "idle") TTSX.stopAll(); else TTSX.start("a", P.it.script, "once"); }
+    else if (a === "sc") scTap(b);
     else if (a === "bst") base(k);
     else if (a === "fk") { FSO[k] = FSO[k] ? 0 : 1; b.setAttribute("aria-pressed", String(!FSO[k])); try { localStorage.setItem("v3fso", JSON.stringify(FSO)); } catch (er) {} }
     else if (a === "sc2" && fsOf(b.dataset.id)) fsOpen(fsOf(b.dataset.id), b);
-    else if (a === "sc2") { if (TTSX.state !== "idle") TTSX.stopAll(); else TTSX.start("a", b.dataset.id, "once"); }
+    else if (a === "sc2") scTap(b);
     else if (a === "sp") say(b.textContent, b);
     else if (a === "ko") { KO = !KO; D.STORY.some(x => x.k === k) ? story(k) : base(k); }
     else if (a === "core") { const x = D.STORY.find(y => y.k === k); s.core[k] = isCore(x) ? 0 : 1; save(); story(k); }

@@ -12,7 +12,8 @@
   const PREP = 20, GOOD = 60, LIMIT = 80, MAX = 120;
 
   /* ===== 진도 (동기화됨) ===== */
-  const st = () => { const s = store._v3 || (store._v3 = {}); s.start = s.start || "2026-12-28"; s.per = s.per || 2; s.stage = s.stage || 0; ["core", "rec", "ten", "day"].forEach(k => { s[k] = s[k] || {}; }); s.err = s.err || []; return s; };
+  const st = () => { const s = store._v3 || (store._v3 = {}); s.start = s.start || "2026-12-28"; s.per = s.per || 2; s.stage = s.stage || 0; ["core", "rec", "ten", "day", "hard", "memo", "lis"].forEach(k => { s[k] = s[k] || {}; }); s.err = s.err || []; s.say = s.say || []; return s; };
+  const W = () => V2.v3w || null;   // 🎧 회사 모드 (listen.js)
   const isCore = x => { const v = st().core[x.k]; return v === undefined ? !!x.core : !!v; };
   const STAGE = { 1: ["1단계 · 동사", "내 이야기를 스크립트 없이 말하고, 틀린 동사만 고쳐요."], 2: ["2단계 · 낯선 질문", "처음 듣는 질문에 20초 안에 시제와 이야기를 정해요."], 3: ["3단계 · 실전", "일주일에 모의테스트 2번. 답변은 80초에서 끊어요."] };
   const autoStage = () => { const n = gap(st().start, day()); return n < 14 ? 1 : n < 28 ? 2 : 3; };
@@ -63,9 +64,9 @@
   function leave() { QP.stop(); clearInterval(TM); TM = 0; const R = P && P.rec; if (R) { R.off = 1; clearInterval(R.tick); try { R.mr.state !== "inactive" && R.mr.stop(); } catch (e) {} R.stream.getTracks().forEach(t => t.stop()); if (R.ac) R.ac.close().catch(() => {}); } if (P && (R || P.mic)) V3MIC.off(); if (P) P.urls.forEach(u => URL.revokeObjectURL(u)); P = null; }
   const _mc = mockCleanup; window.mockCleanup = mockCleanup = function () { leave(); return _mc.apply(this, arguments); };
   V2.step = () => null;   // 좌우 스와이프로 v2 세트가 열리지 않게
-  { const _sy = SYNC.sync; SYNC.sync = function (r) { return _sy.call(this, r && !P && !FS && !(typeof M !== "undefined" && M)); }; }   // 연습·모의테스트 중에는 동기화가 화면을 새로고침하지 않게
+  { const _sy = SYNC.sync; SYNC.sync = function (r) { return _sy.call(this, r && !P && !FS && !(W() && W().busy()) && !(typeof M !== "undefined" && M)); }; }   // 연습·모의테스트 중에는 동기화가 화면을 새로고침하지 않게
   function page(view, html, title) {
-    if (FS) fsClose();
+    if (FS) fsClose(); if (W()) W().close();
     try { hideReader(); TTSX.stopAll(); stopTest(true); } catch (e) {} mockCleanup(); VIEW = view; document.documentElement.classList.add("v2fbday"); renderRail("v3");
     $m().innerHTML = `<section class="v3 mock">${html}</section>`; document.title = `${title || "오늘"} · Miri Notes 3`; window.scrollTo(0, 0);
   }
@@ -79,14 +80,16 @@
     const s = h && h.fin ? "ok" : h ? "ing" : "", ty = D.TYPE[it.type];
     return `<button type="button" class="v3i ${s}" data-v3="go" data-id="${id}"><span class="v3dot">${s === "ok" ? "✓" : s === "ing" ? "…" : ""}</span><span><b>${E(it.name)}</b><small>${kind(it)} · ${ty.name}${h && h.t !== undefined ? ` · 시제 실수 ${h.t}개` : n && !h ? ` · ${md(n.last)}에 연습함` : ""}</small></span></button>`; };
   function home() {
+    if (W() && W().on()) return W().work();
     const s = st(), p = plan(), sg = stage(), d = day(), n = gap(s.start, d), tq = tenseQueue().length, td = (s.tday && s.tday.d === d && s.tday.n) || 0;
-    const wk = mocks().filter(h => h.d >= monday()).length, all = p.redo.concat(p.nw), fin = all.filter(id => (todayRec(id) || {}).fin).length;
-    page("home", `<div class="v3st"><p class="v3k">${n < 0 ? `${md(s.start)}에 시작해요 · 지금은 미리 해 보기` : `${n + 1}일째`}</p><h2>${STAGE[sg][0]}</h2><p>${STAGE[sg][1]}</p>
+    const memos = Object.keys(s.memo).filter(id => Q(id) && (!s.rec[id] || s.rec[id].last === d) && !p.redo.concat(p.nw).includes(id)).sort((a, b) => s.memo[a].d < s.memo[b].d ? 1 : -1).slice(0, 2), wk = mocks().filter(h => h.d >= monday()).length, all = p.redo.concat(p.nw), fin = all.filter(id => (todayRec(id) || {}).fin).length;
+    page("home", `${W() ? W().bar() : ""}<div class="v3st"><p class="v3k">${n < 0 ? `${md(s.start)}에 시작해요 · 지금은 미리 해 보기` : `${n + 1}일째`}</p><h2>${STAGE[sg][0]}</h2><p>${STAGE[sg][1]}</p>
       <ol class="v3bar">${[1, 2, 3].map(k => `<li class="${k === sg ? "on" : k < sg ? "past" : ""}">${["동사", "낯선 질문", "실전"][k - 1]}<small>${md(addDay(s.start, (k - 1) * 14))}~</small></li>`).join("")}</ol></div>
       <div class="card"><h3>오늘 할 일 <small>${fin} / ${all.length}</small></h3>
         <button type="button" class="v3i ${td >= 8 || !tq ? "ok" : ""}" data-v3="tab" data-k="tense"><span class="v3dot">${td >= 8 || !tq ? "✓" : ""}</span><span><b>시제 문장 8개</b><small>몸풀기 · 오늘 ${td}개</small></span></button>
         ${p.redo.length ? `<h4>전에 한 문제 다시</h4>${p.redo.map(itemRow).join("")}` : ""}
         <h4>새 문제</h4>${p.nw.map(itemRow).join("") || `<p class="note">남은 새 문제가 없어요.</p>`}
+        ${memos.length ? `<h4>회사에서 순서를 적은 질문</h4>${memos.map(itemRow).join("")}` : ""}
         ${sg === 3 ? `<h4>이번 주 모의테스트</h4><button type="button" class="v3i ${wk >= 2 ? "ok" : ""}" data-v3="tab" data-k="mock"><span class="v3dot">${wk >= 2 ? "✓" : wk}</span><span><b>모의테스트 2번</b><small>이번 주 ${wk}번 채점함</small></span></button>` : ""}
         <div class="acts"><button type="button" class="b" data-v3="more">＋ 한 문제 더</button></div></div>
       <details class="card v3how" data-how${(() => { try { return localStorage.getItem("v3how") === "0" ? "" : " open"; } catch (e) { return " open"; } })()}><summary>하는 순서</summary>
@@ -111,7 +114,7 @@
       <div class="acts"><button type="button" class="b sm" data-v3="q">🔊 질문 듣기</button><button type="button" class="b sm" data-v3="show">🙈 글자 숨김</button>${qvNo(id) ? `<button type="button" class="b sm" data-v3="qv1">✨ Gemini 음성 만들기</button>` : ""}</div><p class="v3warn" data-qm hidden></p>
       <div class="v3prep"><div class="v3cd" data-cd><b>${PREP}</b><small>초 준비</small></div><div><p class="v3ask">이 질문의 시제는?</p><div class="v3ch">${[["now", "현재"], ["past", "과거"], ["mix", "과거 → 현재"]].map(([k, t]) => `<button type="button" data-v3="tense" data-k="${k}">${t}</button>`).join("")}</div><p class="v3fb" data-tfb hidden></p></div></div>
       ${it.kind === "new" && it.type === "past" ? `<p class="v3ask">어떤 이야기를 쓸까?</p><div class="v3ch wrap">${ss.map(s => `<button type="button" data-v3="pick" data-k="${s.k}">${s.icon} ${E(s.name)}</button>`).join("")}</div><div data-pick></div>` : ""}
-      ${it.kind === "story" ? beatsHTML(D.STORY.find(s => s.k === it.story), it) : `<details class="v3fr"${stage() === 1 ? " open" : ""}><summary>말하는 순서</summary><ol>${ty.frame.map(([a, b]) => `<li>${a}${b ? `<small>${E(b)}</small>` : ""}</li>`).join("")}</ol></details>`}</div>
+      ${it.kind === "story" ? beatsHTML(D.STORY.find(s => s.k === it.story), it) : `<details class="v3fr"${stage() === 1 ? " open" : ""}><summary>말하는 순서</summary><ol>${ty.frame.map(([a, b]) => `<li>${a}${b ? `<small>${E(b)}</small>` : ""}</li>`).join("")}</ol></details>`}${memoHTML(id)}</div>
       <div class="card v3p"><div class="v3clk" data-clk><b data-time>0:00</b><span data-tmsg>목표 1:00~1:20</span></div><div class="v3tb"><i data-fill></i><em></em></div>
         <div class="v2fb-meter" data-meter hidden><i></i></div><p class="v3warn" data-warn hidden></p><div data-res></div>
         ${sc && sc.text ? `<details class="v2dr-sc" data-sc id="${E(it.script)}" data-id="${E(it.script)}" hidden><summary>📄 원래 스크립트 보기</summary><button type="button" class="b sm" data-v3="sc">🔊 스크립트 듣기</button><div class="script" data-script>${scriptBody(sc)}</div></details>` : ""}</div><div class="v3rec" data-acts></div>`;
@@ -138,6 +141,7 @@
       const p = a.play(); if (p && p.catch) p.catch(e => { if (T.tk === k && e.name !== "AbortError" && a.onerror) bad(e.name); });
     } };
   function qmsg(t) { const m = $q("[data-qm]"), b = $q('[data-v3="q"]'); if (m) { m.hidden = !t; m.textContent = t || ""; } if (b) b.textContent = QP.on ? "🔊 듣는 중…" : "🔊 질문 듣기"; }
+  const memoHTML = id => { const m = st().memo[id], a = (m && m.a) || []; return a.some(Boolean) ? `<details class="v3fr"><summary>📝 회사에서 적은 순서 · 막힐 때만 보기</summary><ol>${a.filter(Boolean).map(x => `<li>${E(x)}</li>`).join("")}</ol></details>` : ""; };
   const beatsHTML = (s, it) => `<details class="v3fr"><summary>${s.icon} 순서가 기억 안 날 때만 보기</summary><p class="v3first">첫 문장 <b>${E((it && it.first) || s.first)}</b></p><ol>${s.beats.map(([a, b]) => `<li>${E(a)}<small>${E(b)}</small></li>`).join("")}</ol><p class="v3first">끝 문장 <b>${E(s.last)}</b></p></details>`;
   function askQ() {   // 질문 → 끝나면 20초
     const me = P; if (!me || me.rec) return; clearInterval(TM); me.left = PREP; cd();
@@ -228,6 +232,8 @@ ${e0.length ? `- Count the errors of THIS recording first. Then add a top-level 
 EARLIER MISTAKES:
 ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correct "${x.fix || ""}"`).join("\n")}` : ""}`;
   }
+  function addSay(l, d) { const s = st(); let n = 0; (l || []).forEach(x => { if (x && x.en && x.ko && !s.say.some(y => y.en === x.en)) { s.say.push({ en: String(x.en), ko: String(x.ko), w: String(x.why || ""), d: d || day() }); n++; } }); s.say = s.say.slice(-30); return n; }   // (v3.4.0) 채점에서 나온 '고친 문장' → 🎧 한글 → 영어
+  async function oldSay() { let n = 0; try { for (const k of (await DB.keys("sess")).sort((a, b) => String(a).split("|")[1] < String(b).split("|")[1] ? -1 : 1)) { const o = await DB.get("sess", k); ((o && o.tries) || []).forEach(t => { n += addSay(t.say, String(k).split("|")[1]); }); } } catch (e) {} if (n) save(); return n; }   // 이 기기에 남은 예전 채점에서도 한 번 모음
   async function grade() {
     const me = P, t = me && cur(); if (!t || me.busy || me.rec) return;
     if (!AI.keys().length) { alert("채점은 Gemini API 키가 필요해요. 🔑 버튼에서 키를 넣어 주세요."); try { openKeyBox(); } catch (e) {} return; }
@@ -239,7 +245,7 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
       const r = JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g, "").trim()), p = (r.per_q || [])[0]; if (!p) throw new Error("채점 결과가 비어 있어요. 다시 눌러 주세요.");
       t.p = p; t.re = prev && Array.isArray(r.recheck) ? r.recheck : []; t.say = Array.isArray(r.say) ? r.say : []; await keep(me).catch(() => {});
       const c = {}; S.ERT.forEach(([k]) => { c[k] = cnt(p, k); }); mark(me.id, { t: c.tense, v: c.sv, a: S.ERT.reduce((x, [k]) => x + c[k], 0) });
-      const s = st(); errs(p).filter(x => ["tense", "sv"].includes(S.erType(x)) && x.said && x.fix).forEach(x => { if (!s.err.some(y => y.a === x.said)) s.err.push({ a: x.said, b: x.fix, w: x.tip || "", d: day() }); }); s.err = s.err.slice(-40); save();   // 시제 탭 '내가 틀린 말'
+      const s = st(); errs(p).filter(x => ["tense", "sv"].includes(S.erType(x)) && x.said && x.fix).forEach(x => { if (!s.err.some(y => y.a === x.said)) s.err.push({ a: x.said, b: x.fix, w: x.tip || "", d: day() }); }); s.err = s.err.slice(-40); addSay(t.say); save();   // 시제 탭 '내가 틀린 말' + 🎧 회사 모드
     } catch (e) { me.err = (e && e.message) || String(e); }
     me.busy = 0; if (P === me) paint();
   }
@@ -453,6 +459,6 @@ ${e0.map((x, i) => `${i + 1}. [${S.erType(x)}] said "${x.said || ""}" → correc
   document.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.v3in; if (!k) return; const s = st(); if (k === "start") { if (!e.target.value) return; s.start = e.target.value; } else s[k] = +e.target.value; save(); home(); });
 
   document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("[data-how]")) try { localStorage.setItem("v3how", e.target.open ? "1" : "0"); } catch (er) {} }, true);
-  V2.v3 = { plan, orderOf, deck, ITEMS: D.ITEMS, home };
+  V2.v3 = { plan, orderOf, deck, ITEMS: D.ITEMS, home, page, st, Q, day, oldSay, tab: k => TAB[k](), busyLeave };
   document.documentElement.classList.remove("v3boot"); home();
 })();

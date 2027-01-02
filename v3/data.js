@@ -19,6 +19,8 @@ window.V3MIC = (function () {
    BASE   = 1단계에서 이야기와 번갈아 쓰는 기존 카드 (루틴·비교). 이야기 탭 아래쪽에도 나옴 — 첫 문장·끝 문장·순서는 카드에서 자동, al·mk는 STORY와 같은 방식
             현재가 기본인 답변이라 작은 글씨는 시제가 바뀌는 곳마다 (과거 ↔ 현재)
    TENSE  = 시제 바꿔 말하기 [기준, 한국어, 정답, 이유]
+   LISTEN = 🎧 회사 모드 '한글 → 영어'에만 나오는 문장 (강사가 고쳐 준 실수 중 TENSE에 없는 것) [한국어, 정답, 이유]
+            TENSE·LISTEN 문장이나 이야기 첫 문장을 고치면 소리 파일(v3/a)이 안 맞아서 기기 음성으로 나옴 → v3/a/make.py로 다시 만들기
    카드 스크립트는 여기서 고치지 않는다. v1 카드를 고치면 자동 반영 */
 (function () {
   document.documentElement.classList.add("v3boot"); setTimeout(() => document.documentElement.classList.remove("v3boot"), 5000);
@@ -259,6 +261,20 @@ window.V3MIC = (function () {
     ["mix", "그 이야기는 작년 일이지만, 아직도 기억나요.", "It **happened** last year, but I still **remember** it.", "happened → remember"]
   ];
 
+  const LISTEN = [
+    ["남편이 아들과 나가 있는 동안, 저는 집안일을 해요.", "While my husband **is out** with my son, I **do** the housework.", "while 뒤에도 동사(is)가 있어야 해요"],
+    ["그때는 생활을 편하게 해 주는 게 아무것도 없었어요.", "Back then, there **wasn't** anything that **made** life easier.", "옛날이야기 = wasn't, made 둘 다 과거"],
+    ["그건 한국에서 아주 유명해요. (지금도)", "It **is** very famous in Korea.", "지금도 유명 = 현재형 is"],
+    ["표를 구하기가 정말 어려웠어요.", "It **was** really hard to **get** tickets.", "to 뒤는 원래 모양 get"],
+    ["비행기가 결항됐어요.", "The flight **was canceled**.", "was + canceled"],
+    ["자세한 내용을 보내 주실 수 있나요?", "Could you **send** me the **details**?", "could you 뒤는 원래 모양 send"],
+    ["할인이 있는지 궁금해요.", "**I'm** wondering if there **are** any discounts.", "I wondering이 아니라 I'm wondering"],
+    ["날씨가 훨씬 더 더워졌어요.", "The weather **has become** much hotter.", "is become이 아니라 has become"],
+    ["그건 분명히 우리 일상에 영향을 줘요.", "It definitely **affects** our daily **lives**.", "it → affects, 여러 사람의 삶 = lives"],
+    ["사람들은 더위를 피하려고 공원이나 호수에 갔어요.", "People **went** to a park or a lake to cool off.", "지난 일은 went 하나로"],
+    ["그 뉴스를 보고 정신이 확 들었어요.", "Watching that news **was** a wake-up call.", "지난 일 = was"]
+  ];
+
   const TYPE = {
     now: { name: "묘사·루틴", tense: "now", tn: "현재", frame: [["핵심 한 문장", ""], ["언제 · 어디서 · 누구랑", ""], ["자세한 것 두 개", "Another thing is…"], ["왜 좋은지 한 문장", "So yeah, …"]] },
     past: { name: "경험", tense: "past", tn: "과거", frame: [["무슨 일인지 한 문장", ""], ["언제 · 어디서 · 누구랑", ""], ["일어난 일 순서대로", "At first… / Then… / Suddenly…"], ["어떻게 끝났는지", "In the end, …"], ["느낀 점 한 문장", "Looking back, …"]] },
@@ -272,7 +288,7 @@ window.V3MIC = (function () {
   STORY.forEach(s => s.qs.forEach((x, i) => add(`v3-s-${s.k}-${i + 1}`, x[0], `이야기 · ${s.name}`, { kind: "story", type: "past", name: s.name, story: s.k, first: x[1] || s.first, script: s.card })));
   NEW.forEach(([k, type, name, q, pair, fit]) => add("v3-" + k, q, `낯선 질문 · ${name}`, { kind: "new", type, name, pair: pair ? "v3-" + pair : "", fit: fit || [] }));
   BASE.forEach(b => { ITEMS[b.k] = { id: b.k, kind: "base", type: b.type, name: b.name, script: b.k }; });
-  window.V3D = { STORY, NEW, BASE, TENSE, TYPE, ITEMS, NEWIDS: NEW.map(x => "v3-" + x[0]) };
+  window.V3D = { STORY, NEW, BASE, TENSE, LISTEN, TYPE, ITEMS, NEWIDS: NEW.map(x => "v3-" + x[0]) };
 
   const _b = V2.build;
   V2.build = function () { const out = _b.apply(this, arguments); out.push({ n: 998, hid: 1, title: "v3 질문", groups: [{ topic: "v3 질문", cards }] }); return out; };

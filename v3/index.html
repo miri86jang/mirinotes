@@ -13,9 +13,9 @@
 <script>
 /* 미리노트 v3 로더 — v2 로더(../v2/index.html)를 그대로 불러와서 v3 파일 3개만 끼워 넣는다.
    → 카드·Gemini 음성·API 키·동기화·모의테스트 채점은 v1·v2 것을 그대로 씀 (v1·v2를 고치면 v3에도 자동 반영)
-   v3/data.js = 이야기·새 질문·시제 문장 / v3/v3.js = 화면·연습 / v3/v3.css */
+   v3/data.js = 이야기·새 질문·시제 문장 / v3/v3.js = 화면·연습 / v3/listen.js = 🎧 회사 모드 (소리 파일 v3/a) / v3/v3.css */
 (async function () {
-  const V3 = "3.3.0", T3 = Date.now();
+  const V3 = "3.4.0", T3 = Date.now();
   const fail = m => { document.getElementById("ld").innerHTML = "<b>Miri Notes 3</b>불러오기 실패: " + m + "<br><a href=\"../v2/\">v2 미리노트 열기</a>"; };
   try {
     const r = await fetch("../v2/index.html?t=" + T3, { cache: "no-store" });
@@ -24,8 +24,8 @@
     if (!c) return fail("v2 로더를 찾지 못함");
     const miss = [], rep = (a, b, must) => { if (!c.includes(a)) { if (must) miss.push(a.slice(0, 40)); return; } c = c.split(a).join(b); };
     const q = `?v=${V3}&t=${T3}`, E = "<\\/script>";
-    rep('<script src="v2/v2.js?v=${V}&t=${T}">' + E, '<script src="v2/v2.js?v=${V}&t=${T}">' + E + '<link rel="stylesheet" href="v3/v3.css' + q + '"><script src="v3/data.js' + q + '">' + E + '<script src="v3/q/index.js' + q + '">' + E, true);
-    rep('<script src="v2/v2drill.js?v=${V}&t=${T}">' + E, '<script src="v2/v2drill.js?v=${V}&t=${T}">' + E + '<script src="v3/v3.js' + q + '">' + E, true);
+    rep('<script src="v2/v2.js?v=${V}&t=${T}">' + E, '<script src="v2/v2.js?v=${V}&t=${T}">' + E + '<link rel="stylesheet" href="v3/v3.css' + q + '"><script src="v3/data.js' + q + '">' + E + '<script src="v3/q/index.js' + q + '">' + E + '<script src="v3/a/index.js' + q + '">' + E, true);
+    rep('<script src="v2/v2drill.js?v=${V}&t=${T}">' + E, '<script src="v2/v2drill.js?v=${V}&t=${T}">' + E + '<script src="v3/v3.js' + q + '">' + E + '<script src="v3/listen.js' + q + '">' + E, true);
     rep("v2/manifest.json", "v3/manifest.json");
     rep("미리노트2", "미리노트3");
     rep("Miri Notes 2", "Miri Notes 3");
